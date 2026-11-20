@@ -1,0 +1,294 @@
+{
+  "status": "PROPOSED",
+  "date": "2026-11-19",
+  "currency": "BRL",
+  "fx_brl_per_usd": "5.50",
+  "fx_kind": "hypothesis_not_market_quote",
+  "tax_rate": "0",
+  "tax_note": "not estimated; totals before unquoted purchase taxes/FX fees",
+  "reserve_rate": "0.10",
+  "roles": {
+    "F": {
+      "rate": 140
+    },
+    "A": {
+      "rate": 160
+    },
+    "S": {
+      "rate": 110
+    },
+    "P": {
+      "rate": 130
+    }
+  },
+  "capacity": {
+    "weeks": 4,
+    "people": 4,
+    "hours_per_person_week": 10
+  },
+  "allocations": [
+    {
+      "week": 1,
+      "task": "T01",
+      "hours": {
+        "F": 6,
+        "A": 0,
+        "S": 0,
+        "P": 0
+      }
+    },
+    {
+      "week": 1,
+      "task": "T02",
+      "hours": {
+        "F": 2,
+        "A": 2,
+        "S": 4,
+        "P": 0
+      }
+    },
+    {
+      "week": 1,
+      "task": "T03.1",
+      "hours": {
+        "F": 0,
+        "A": 7,
+        "S": 2,
+        "P": 6
+      }
+    },
+    {
+      "week": 1,
+      "task": "T04",
+      "hours": {
+        "F": 0,
+        "A": 0,
+        "S": 4,
+        "P": 4
+      }
+    },
+    {
+      "week": 2,
+      "task": "T03.2",
+      "hours": {
+        "F": 0,
+        "A": 6,
+        "S": 0,
+        "P": 1
+      }
+    },
+    {
+      "week": 2,
+      "task": "T05",
+      "hours": {
+        "F": 4,
+        "A": 4,
+        "S": 8,
+        "P": 6
+      }
+    },
+    {
+      "week": 2,
+      "task": "T07.1",
+      "hours": {
+        "F": 0,
+        "A": 0,
+        "S": 2,
+        "P": 2
+      }
+    },
+    {
+      "week": 2,
+      "task": "T09",
+      "hours": {
+        "F": 4,
+        "A": 0,
+        "S": 0,
+        "P": 0
+      }
+    },
+    {
+      "week": 3,
+      "task": "T03.2",
+      "hours": {
+        "F": 0,
+        "A": 4,
+        "S": 0,
+        "P": 0
+      }
+    },
+    {
+      "week": 3,
+      "task": "T06-N",
+      "hours": {
+        "F": 4,
+        "A": 4,
+        "S": 8,
+        "P": 6
+      }
+    },
+    {
+      "week": 3,
+      "task": "T06-F",
+      "hours": {
+        "F": 4,
+        "A": 0,
+        "S": 2,
+        "P": 4
+      }
+    },
+    {
+      "week": 3,
+      "task": "T09",
+      "hours": {
+        "F": 0,
+        "A": 1,
+        "S": 0,
+        "P": 0
+      }
+    },
+    {
+      "week": 4,
+      "task": "T06-F",
+      "hours": {
+        "F": 2,
+        "A": 4,
+        "S": 8,
+        "P": 4
+      }
+    },
+    {
+      "week": 4,
+      "task": "T07.2",
+      "hours": {
+        "F": 0,
+        "A": 0,
+        "S": 0,
+        "P": 4
+      }
+    },
+    {
+      "week": 4,
+      "task": "T08",
+      "hours": {
+        "F": 2,
+        "A": 0,
+        "S": 1,
+        "P": 1
+      }
+    },
+    {
+      "week": 4,
+      "task": "T09",
+      "hours": {
+        "F": 2,
+        "A": 1,
+        "S": 0,
+        "P": 0
+      }
+    },
+    {
+      "week": 4,
+      "task": "T10",
+      "hours": {
+        "F": 2,
+        "A": 5,
+        "S": 1,
+        "P": 0
+      }
+    }
+  ],
+  "models": {
+    "M01": {
+      "id": "gpt-6.1-terra",
+      "input_per_million_usd": "1",
+      "output_per_million_usd": "5"
+    },
+    "M02": {
+      "id": "claude-sonnet-5-5",
+      "input_per_million_usd": "2",
+      "output_per_million_usd": "10"
+    },
+    "M03": {
+      "id": "gemini-3.5-flash-lite",
+      "input_per_million_usd": "0.30",
+      "output_per_million_usd": "2.50"
+    }
+  },
+  "releases": {
+    "R0": {
+      "weeks": [
+        1
+      ],
+      "executions": 4,
+      "reviews": 2,
+      "retries": 1,
+      "evaluation_calls_per_model": 2,
+      "infrastructure_fraction": "0.25"
+    },
+    "R1": {
+      "weeks": [
+        2
+      ],
+      "executions": 6,
+      "reviews": 3,
+      "retries": 1,
+      "evaluation_calls_per_model": 0,
+      "infrastructure_fraction": "0.25"
+    },
+    "R2": {
+      "weeks": [
+        3,
+        4
+      ],
+      "executions": 10,
+      "reviews": 5,
+      "retries": 2,
+      "evaluation_calls_per_model": 0,
+      "infrastructure_fraction": "0.50"
+    }
+  },
+  "call_shapes": {
+    "planning": {
+      "model": "M01",
+      "calls_per_execution": 1,
+      "input_tokens": 8000,
+      "output_tokens": 2000
+    },
+    "execution": {
+      "model": "M02",
+      "calls_per_execution": 2,
+      "input_tokens": 12000,
+      "output_tokens": 3000
+    },
+    "review": {
+      "model": "M03",
+      "input_tokens": 10000,
+      "output_tokens": 2000
+    },
+    "retry": {
+      "model": "M02",
+      "input_tokens": 12000,
+      "output_tokens": 3000
+    },
+    "evaluation": {
+      "input_tokens": 4000,
+      "output_tokens": 1000
+    }
+  },
+  "infrastructure": {
+    "months": 1,
+    "droplet_monthly_usd": "12",
+    "weekly_backup_fraction": "0.20"
+  },
+  "operation": {
+    "months": 3,
+    "support_hours_monthly": {
+      "F": 1,
+      "A": 0,
+      "S": 2,
+      "P": 2
+    },
+    "production_ai_usd_monthly": "0"
+  }
+}

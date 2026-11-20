@@ -1,0 +1,6 @@
+---
+description: Princípios e entrada do agente no projeto
+alwaysApply: true
+---
+
+Leia AGENTS.md e docs/00-QUICKSTART/QUICKSTART.md. Inspecione antes de mudar; preserve trabalho existente. Separe evidências de hipóteses e não invente requisitos, aprovações ou resultados. Siga a governança e atualize documentos afetados.

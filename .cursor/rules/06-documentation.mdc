@@ -1,0 +1,7 @@
+---
+description: Evolução e rastreabilidade documental
+globs: "docs/**,README.md,.cursor/**"
+alwaysApply: false
+---
+
+Mantenha uma fonte canônica para cada informação e use links nas entradas curtas. Preserve IDs e atualize versão, histórico, índice e estado quando afetados. Mudança de requisito deve reconciliar plano, tarefas, aceite e custo; não reescrever fonte original para eliminar divergência.

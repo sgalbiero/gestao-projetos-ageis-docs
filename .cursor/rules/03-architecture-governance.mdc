@@ -1,0 +1,7 @@
+---
+description: Propostas e impactos em arquitetura, dados e contratos
+globs: "docs/03-ARCHITECTURE/**,docs/04-DATA/**"
+alwaysApply: false
+---
+
+Ao propor mudança estrutural, aplique a matriz de [governança](../../docs/09-GOVERNANCE/GOVERNANCE.md). Registre alternativas, consequências e dependências; cite a evidência de aprovação quando existir. Separe o exemplo específico do produto das instruções reutilizáveis.

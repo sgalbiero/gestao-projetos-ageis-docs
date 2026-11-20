@@ -1,0 +1,7 @@
+---
+description: Execução de verificações e registro de evidências
+globs: "docs/07-QUALITY/**,**/tests/**,scripts/**"
+alwaysApply: false
+---
+
+Use a estratégia de validação identificada no índice do projeto. Diferencie caso planejado, simulação e execução observada; registre comando/passos, versão, resultado e limite real. Um teste não executado permanece pendente. Revise falhas antes de repetir verificações sem mudança.

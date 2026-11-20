@@ -1,0 +1,6 @@
+---
+description: Retomada do projeto e passagem entre fases do quickstart
+alwaysApply: false
+---
+
+Use o fluxo e os critérios de passagem de [QUICKSTART](../../docs/00-QUICKSTART/QUICKSTART.md). Se a tarefa revelar falta de requisito ou decisão, registre a dependência e continue apenas o trabalho independente. Escolha a skill pelo entregável necessário; uma lista de arquivos não comprova conclusão de fase.

@@ -1,0 +1,9 @@
+# Checkout reproduzivel para scripts, documentos e hashes
+* text=auto eol=lf
+
+# Preservar bytes dos artefatos
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.jpeg binary

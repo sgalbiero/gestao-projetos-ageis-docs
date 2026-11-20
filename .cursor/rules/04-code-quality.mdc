@@ -1,0 +1,7 @@
+---
+description: Implementação e manutenção de código ou scripts do projeto
+globs: "**/src/**,**/tests/**,scripts/**"
+alwaysApply: false
+---
+
+Ao alterar código, inspecione convenções e contratos existentes; mantenha a mudança dentro do requisito e evite criar camadas sem necessidade demonstrada. Para scripts documentais, prefira dependências já disponíveis e entrada/saída reproduzível. Relacione a verificação ao comportamento afetado.

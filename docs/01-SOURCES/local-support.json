@@ -1,0 +1,10 @@
+{
+  "policy": "optional_local_sources_verify_hash_when_present",
+  "files": [
+    "19-11-2026.md",
+    "ARQUITETURA-DOCUMENTACAO.md.md",
+    "Parte_2_SDD_Harness_Arquitetura_IA.pdf",
+    "Planejamento_SDD_Backlog_Especificacoes_Tarefas_Custos.docx",
+    "Trabalho_SDD_Custos_Plataforma_Estudantil.pdf"
+  ]
+}

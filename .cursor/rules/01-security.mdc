@@ -1,0 +1,6 @@
+---
+description: Segurança e privacidade em todas as alterações
+alwaysApply: true
+---
+
+Não exponha segredos nem dados pessoais. Aplique menor privilégio, validação e autorização no servidor conforme o contexto. Mudanças em autenticação, autorização ou dados destrutivos exigem aprovação prévia; consulte AGENTS.md.
