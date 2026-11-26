@@ -1,0 +1,241 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+  PROFESSOR
+  FINANCE
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+model Account {
+  id                  String               @id @default(uuid()) @db.Uuid
+  name                String               @db.VarChar(120)
+  login               String               @db.VarChar(254)
+  loginNormalized     String               @unique @map("login_normalized") @db.VarChar(254)
+  role                Role
+  passwordHash        String               @map("password_hash") @db.Text
+  status              AccountStatus        @default(ACTIVE)
+  mustChangePassword  Boolean              @default(true) @map("must_change_password")
+  version             Int                  @default(1)
+  disabledAt          DateTime?            @map("disabled_at") @db.Timestamptz(6)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student             Student?
+  professor           Professor?
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[] @relation("ResetTokenAccount")
+  createdResetTokens  PasswordResetToken[] @relation("ResetTokenCreator")
+  idempotencyRecords  IdempotencyRecord[]
+  auditEvents         AuditEvent[]
+
+  @@map("accounts")
+}
+
+model Student {
+  id          String              @id @default(uuid()) @db.Uuid
+  accountId   String              @unique @map("account_id") @db.Uuid
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  account     Account             @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  enrollments StudentEnrollment[]
+
+  @@map("students")
+}
+
+model Professor {
+  id          String                @id @default(uuid()) @db.Uuid
+  accountId   String                @unique @map("account_id") @db.Uuid
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  account     Account               @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  assignments ProfessorAssignment[]
+
+  @@map("professors")
+}
+
+model Course {
+  id          String              @id @default(uuid()) @db.Uuid
+  code        String              @unique @db.VarChar(40)
+  name        String              @db.VarChar(160)
+  active      Boolean             @default(true)
+  version     Int                 @default(1)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offerings   SubjectOffering[]
+  enrollments StudentEnrollment[]
+
+  @@map("courses")
+}
+
+model AcademicPeriod {
+  id          String              @id @default(uuid()) @db.Uuid
+  code        String              @unique @db.VarChar(40)
+  name        String              @db.VarChar(120)
+  active      Boolean             @default(true)
+  version     Int                 @default(1)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offerings   SubjectOffering[]
+  enrollments StudentEnrollment[]
+
+  @@map("academic_periods")
+}
+
+model Subject {
+  id        String            @id @default(uuid()) @db.Uuid
+  code      String            @unique @db.VarChar(40)
+  name      String            @db.VarChar(160)
+  active    Boolean           @default(true)
+  version   Int               @default(1)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offerings SubjectOffering[]
+
+  @@map("subjects")
+}
+
+model SubjectOffering {
+  id          String                @id @default(uuid()) @db.Uuid
+  courseId    String                @map("course_id") @db.Uuid
+  periodId    String                @map("period_id") @db.Uuid
+  subjectId   String                @map("subject_id") @db.Uuid
+  active      Boolean               @default(true)
+  version     Int                   @default(1)
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  course      Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  period      AcademicPeriod        @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  subject     Subject               @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  assignments ProfessorAssignment[]
+
+  @@unique([courseId, periodId, subjectId])
+  @@index([periodId, active])
+  @@map("subject_offerings")
+}
+
+model StudentEnrollment {
+  id        String         @id @default(uuid()) @db.Uuid
+  studentId String         @map("student_id") @db.Uuid
+  courseId  String         @map("course_id") @db.Uuid
+  periodId  String         @map("period_id") @db.Uuid
+  active    Boolean        @default(true)
+  version   Int            @default(1)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student   Student        @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  period    AcademicPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, courseId, periodId])
+  @@index([courseId, periodId, active])
+  @@map("student_enrollments")
+}
+
+model ProfessorAssignment {
+  id          String          @id @default(uuid()) @db.Uuid
+  professorId String          @map("professor_id") @db.Uuid
+  offeringId  String          @map("offering_id") @db.Uuid
+  active      Boolean         @default(true)
+  version     Int             @default(1)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  professor   Professor       @relation(fields: [professorId], references: [id], onDelete: Restrict)
+  offering    SubjectOffering @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+
+  @@unique([professorId, offeringId])
+  @@index([offeringId, active])
+  @@map("professor_assignments")
+}
+
+model Session {
+  sid               String    @id @db.VarChar(255)
+  accountId         String?   @map("account_id") @db.Uuid
+  data              Json
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastActivityAt    DateTime  @map("last_activity_at") @db.Timestamptz(6)
+  idleExpiresAt     DateTime  @map("idle_expires_at") @db.Timestamptz(6)
+  absoluteExpiresAt DateTime  @map("absolute_expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+  account           Account?  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId])
+  @@index([idleExpiresAt])
+  @@index([absoluteExpiresAt])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id                 String    @id @default(uuid()) @db.Uuid
+  accountId          String    @map("account_id") @db.Uuid
+  tokenHash          String    @unique @map("token_hash") @db.VarChar(128)
+  createdByAccountId String    @map("created_by_account_id") @db.Uuid
+  expiresAt          DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt             DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  account            Account   @relation("ResetTokenAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  createdByAccount   Account   @relation("ResetTokenCreator", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model LoginThrottle {
+  id              String    @id @default(uuid()) @db.Uuid
+  keyHash         String    @unique @map("key_hash") @db.VarChar(128)
+  windowStartedAt DateTime  @map("window_started_at") @db.Timestamptz(6)
+  failureCount    Int       @default(0) @map("failure_count")
+  blockedUntil    DateTime? @map("blocked_until") @db.Timestamptz(6)
+  lastFailureAt   DateTime? @map("last_failure_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([blockedUntil])
+  @@map("login_throttles")
+}
+
+model IdempotencyRecord {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorAccountId String   @map("actor_account_id") @db.Uuid
+  scope          String   @db.VarChar(120)
+  key            String   @db.Uuid
+  requestHash    String   @map("request_hash") @db.VarChar(128)
+  responseStatus Int?     @map("response_status")
+  responseBody   Json?    @map("response_body")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  actorAccount   Account  @relation(fields: [actorAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([actorAccountId, scope, key])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
+
+model AuditEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorAccountId String?  @map("actor_account_id") @db.Uuid
+  action         String   @db.VarChar(120)
+  resourceType   String   @map("resource_type") @db.VarChar(80)
+  resourceId     String?  @map("resource_id") @db.VarChar(120)
+  result         String   @db.VarChar(40)
+  correlationId  String   @map("correlation_id") @db.Uuid
+  metadata       Json?
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  actorAccount   Account? @relation(fields: [actorAccountId], references: [id], onDelete: Restrict)
+
+  @@index([actorAccountId, occurredAt])
+  @@index([resourceType, resourceId])
+  @@index([correlationId])
+  @@map("audit_events")
+}

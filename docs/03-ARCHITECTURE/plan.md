@@ -1,12 +1,16 @@
 # Arquitetura proposta da plataforma e da engenharia com IA
 
-> Identificador: DOC-008 | Versão: 0.4 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-008 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-11-25
 
 ## Aplicação — proposta específica da plataforma
 
-R1-DEC01 aprova React/JavaScript + Material UI Community, Node/Express e PostgreSQL, preservando a direção da [Parte 1](../01-SOURCES/SOURCE_CATALOG.md#src-01), seção 2.4. Evidência nas [decisões aprovadas](../09-GOVERNANCE/R1_APPROVED_DECISIONS.md). Alternativa: aplicação web integrada em um único serviço, com menos componentes de implantação, mas revisão de competências e interfaces. A proposta documental preserva a stack original para avaliação; não instala dependências nem impõe stack ao quickstart.
+R1-DEC01 aprovou React/JavaScript + Material UI Community, Node/Express e PostgreSQL. [IMP-DEC01](../09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md) substitui JavaScript puro por TypeScript estrito, preservando React/Node. IMP-DEC02–06 aprovam npm workspaces, Vite, Node LTS/Express, Prisma, Zod, sessões PostgreSQL, OpenAPI e ferramentas de qualidade/teste. Versões exatas serão resolvidas no preflight oficial e fixadas no lockfile.
 
 Refinamento de produto confirmado pelo usuário: [piloto](../02-REQUIREMENTS/PILOT_DEFINITION.md), DEC-P01–08. A tela de contas/perfis, bolsas administrativas, faltas em lote e publicação docente precisam refletir-se nos contratos/modelo. ADR-004 está APPROVED para o caminho A; demais alternativas ficam registradas como não selecionadas. Nenhuma dependência foi instalada. R1-DEC08 aprova a abordagem sequencial e H02 como referência, com homologação de modelos e controles ainda pendente.
+
+Em 25/11/2026, [FND-DEC01–07](../09-GOVERNANCE/FOUNDATION_APPROVED_DECISIONS.md) aprovaram monorepo com `apps/web`, `apps/api` e compartilhamento somente quando real; sessão no servidor; bootstrap controlado; API `/api/v1`; fundamentos de persistência/transação; cadastros mínimos e segregação de revisão. Versões, gerenciador, bibliotecas e esquema físico completo permanecem pendentes.
+
+No mesmo dia, IMP-DEC01–08 aprovaram o pacote executável e o [prompt de quick start](../00-QUICKSTART/IMPLEMENTATION_QUICKSTART_PROMPT.md). O preflight não instala PostgreSQL/Docker e interrompe se PostgreSQL fictício não estiver disponível.
 
 ~~~mermaid
 flowchart LR
@@ -22,7 +26,7 @@ Limite de confiança: navegador não determina papel, aluno ou permissão; o ser
 
 ## Dados e contratos lógicos para revisão
 
-Modelo conceitual proposto: usuário/perfil/permissão, aluno/vínculo/período, professor/disciplina/vínculo, avaliação/nota, lançamento de falta, cobrança/desconto/confirmação e evento de auditoria. Não é esquema de banco aprovado. Professor autorizado se relaciona com disciplina; nota se relaciona com avaliação e vínculo; cobrança com aluno e referência. Chaves, retenção, constraints e migrations serão detalhadas após Q02–Q06.
+Modelo conceitual: usuário/perfil, aluno/vínculo/curso/período, professor/disciplina/vínculo, avaliação/nota, lançamento de falta, cobrança/desconto/confirmação e evento de auditoria. FND-DEC05/06 aprovam UUID público, UTC, `numeric` para dinheiro, versão otimista, constraints, auditoria transacional, migrations imutáveis e seed separado. Tabelas, chaves internas, índices, precisão e retenção final ainda não são esquema físico aprovado.
 
 Impactos conceituais a detalhar: curso/vínculo coberto pela bolsa, benefício percentual e alcance/vigência, aplicação do benefício na mensalidade, etapa acadêmica e registro de publicação. Administração concede benefício; financeiro mantém cobrança/confirmação segundo permissões. Bolsa de 100% usa Isento por bolsa, sem recebimento, e benefícios não acumulam; lote é atômico. Transições completas e repetição ainda exigem contrato. A prova interdisciplinar tem nota única compartilhada entre disciplinas do período: modelar avaliação transversal/associação, sem copiar notas independentes; responsável por sua publicação ainda a definir. Esses itens não são migrations ou contratos públicos selecionados.
 
@@ -33,7 +37,7 @@ Impactos conceituais a detalhar: curso/vínculo coberto pela bolsa, benefício p
 | Criar/ajustar cobrança ou desconto | Sessão do financeiro, referência, valor/justificativa e versão | Valor monetário de precisão fixa; regras configuradas; mutação inválida não altera cobrança |
 | Confirmar pagamento manual | Financeiro autorizado, cobrança, chave de repetição e versão | Uma confirmação/auditoria; repetição não duplica efeito. Requisição interrompida exige reconciliação antes de repetir |
 
-Convenção HTTP candidata: 401 sem sessão; 403 sem permissão; recurso inacessível pode usar 404 conforme política a aprovar; 422 para entrada inválida; 409 para versão conflitante; erro inesperado com ID de correlação sem detalhes internos. Paths, payloads, método de sessão (cookie seguro/CSRF ou token), escala numérica, chave de repetição e política 403/404 aguardam aprovação. Evitar fixá-los em código antes da decisão.
+Convenção aprovada em FND-DEC02/04/05: REST JSON em `/api/v1`; sessão no servidor com cookie protegido e CSRF; 401 sem sessão, 403 sem capacidade do papel, 404 inexistente ou fora do vínculo, 409 para concorrência/duplicidade/transição, 422 para entrada semântica, 429 para limite e 500 sanitizado com correlação. Paginação máxima inicial de 50 e allowlist de filtros/ordenação. Payloads por recurso, CORS/origens, precisão monetária e formato da idempotência ainda serão especificados.
 
 ## Ambientes e verificação
 
@@ -71,4 +75,4 @@ R1-DEC08 aprova ADR-001 na direção H02 e ADR-003 na abordagem sequencial/revis
 
 Responsáveis propostos pela elaboração: AI Engineer (001–002), Platform e Software (003); aprovador: grupo, a identificar. Aprovações do usuário em 19/11/2026: registro R1-DEC01–08. Nome nominal do aprovador não informado; grupo atua em conjunto, sem titulares individuais definidos. Não confundir recomendação com aprovação. Ver [governança](../09-GOVERNANCE/GOVERNANCE.md) e [questões](../09-GOVERNANCE/OPEN_QUESTIONS.md).
 
-Histórico: 2026-11-19 — v0.4 direção aprovada e avaliação interdisciplinar compartilhada; v0.1 visões iniciais; v0.2 contratos lógicos, limites, ambientes e alternativas para revisão; v0.3 impacto dos requisitos do piloto e referência a ADR-004, sem seleção técnica.
+Histórico: 2026-11-25 — v0.5 FND-DEC01–07 e IMP-DEC01–08 sincronizadas; 2026-11-19 — v0.1–0.4 evolução anterior.

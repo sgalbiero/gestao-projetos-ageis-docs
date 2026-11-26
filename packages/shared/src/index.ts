@@ -1,0 +1,28 @@
+export {
+  apiErrorCodeSchema,
+  apiErrorResponseSchema,
+  type ApiErrorCode,
+  type ApiErrorResponse,
+} from './contracts/api-error.js';
+export {
+  changePasswordRequestSchema,
+  consumePasswordResetRequestSchema,
+  createStudentAccountRequestSchema,
+  createStudentAccountResponseSchema,
+  createPasswordResetRequestSchema,
+  csrfResponseSchema,
+  disableAccountRequestSchema,
+  identitySchema,
+  loginRequestSchema,
+  passwordSchema,
+  roleSchema,
+  sessionResponseSchema,
+  type ChangePasswordRequest,
+  type ConsumePasswordResetRequest,
+  type CreateStudentAccountRequest,
+  type CreateStudentAccountResponse,
+  type DisableAccountRequest,
+  type Identity,
+  type LoginRequest,
+  type SessionResponse,
+} from './contracts/access.js';

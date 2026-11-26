@@ -64,6 +64,21 @@ def main():
             check((path.parent / location).resolve().exists(), f"Link quebrado: {path.relative_to(ROOT)} -> {target}")
             links += 1
     check(all(n == 1 for n in Counter(ids).values()), "IDs documentais duplicados")
+    required_docs = [
+        "docs/09-GOVERNANCE/AI_ENGINEERING_POLICY.md",
+        "docs/09-GOVERNANCE/CONTEXT_MAP.md",
+        "docs/09-GOVERNANCE/DEVELOPMENT_WORKFLOW.md",
+        "docs/03-ARCHITECTURE/ENGINEERING_STANDARDS.md",
+        "docs/04-DESIGN/UI_GUIDELINES.md",
+        "docs/07-QUALITY/QUALITY_GATES.md",
+        "docs/08-OPERATIONS/OPERATIONS_POLICY.md",
+        "docs/00-QUICKSTART/PROJECT_REGISTRY.md",
+    ]
+    for relative in required_docs:
+        check((ROOT / relative).is_file(), f"Documento metodológico ausente: {relative}")
+    agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    for expected in ["CONTEXT_MAP.md", "DEVELOPMENT_WORKFLOW.md", "AI_ENGINEERING_POLICY.md"]:
+        check(expected in agents_text, f"AGENTS sem rota obrigatória: {expected}")
     for path in skill_paths:
         fields = frontmatter(path)
         check(set(fields).issubset({"name", "description", "license", "metadata", "allowed-tools"}), f"Campo desconhecido: {path}")
@@ -123,6 +138,27 @@ def main():
     for path in docs:
         for case in re.findall(r"TEST-\d+", path.read_text(encoding="utf-8")):
             check(case in cases, f"Caso inexistente: {case}")
+    catalog_text = (ROOT / "docs/02-REQUIREMENTS/USE_CASES_AND_EXCEPTIONS.md").read_text(encoding="utf-8")
+    security_text = (ROOT / "docs/07-QUALITY/SECURITY_BASELINE.md").read_text(encoding="utf-8")
+    for label, text, pattern, expected in [
+        ("casos de uso", catalog_text, r"^\| UC-\d+ \|", 12),
+        ("exceções", catalog_text, r"^\| EX-\d+ \|", 10),
+        ("controles de segurança", security_text, r"^\| SEC-\d+ \|", 12),
+        ("casos de abuso", security_text, r"^\| ABUSE-\d+ \|", 12),
+    ]:
+        identifiers = re.findall(pattern, text, re.M)
+        check(len(identifiers) == expected, f"Quantidade divergente de {label}")
+    foundation_text = (ROOT / "docs/09-GOVERNANCE/FOUNDATION_APPROVED_DECISIONS.md").read_text(encoding="utf-8")
+    foundation_decisions = re.findall(r"^\| (FND-DEC\d+) \|", foundation_text, re.M)
+    check(len(foundation_decisions) == len(set(foundation_decisions)) == 7,
+          "Decisões aprovadas da fundação ausentes ou duplicadas")
+    implementation_text = (ROOT / "docs/09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md").read_text(encoding="utf-8")
+    implementation_decisions = re.findall(r"^\| (IMP-DEC\d+) \|", implementation_text, re.M)
+    check(len(implementation_decisions) == len(set(implementation_decisions)) == 8,
+          "Decisões aprovadas de implementação ausentes ou duplicadas")
+    quickstart_prompt = (ROOT / "docs/00-QUICKSTART/IMPLEMENTATION_QUICKSTART_PROMPT.md").read_text(encoding="utf-8")
+    for phase in ["FASE A", "FASE B", "FASE C", "FASE D", "FASE E", "FASE F"]:
+        check(phase in quickstart_prompt, f"Prompt executável sem {phase}")
 
     manifest = json.loads((ROOT / "docs/07-QUALITY/source-hashes.json").read_text(encoding="utf-8"))
     local_support = set(json.loads((ROOT / "docs/01-SOURCES/local-support.json").read_text(encoding="utf-8"))["files"])
@@ -137,7 +173,11 @@ def main():
         preserved_sources += 1
     print(json.dumps({"result": "PASS", "markdown_files": len(markdown), "documents_with_unique_ids": len(ids),
                       "local_links": links, "rules": len(rule_paths), "skills": len(skill_paths),
-                      "planned_product_harness_cases": len(cases), "source_hashes_preserved": preserved_sources,
+                      "planned_product_harness_cases": len(cases), "use_cases": 12, "exceptions": 10,
+                      "security_controls": 12, "abuse_cases": 12, "methodology_documents": len(required_docs),
+                      "approved_foundation_decisions": len(foundation_decisions),
+                      "approved_implementation_decisions": len(implementation_decisions),
+                      "source_hashes_preserved": preserved_sources,
                       "optional_local_support_absent": absent_support,
                       "hours": str(result["total_hours"]), "free_hours": str(result["free_hours"]),
                       "construction_brl": money(result["construction"]),

@@ -1,6 +1,6 @@
 # Evolução incremental e reutilização do quickstart
 
-> Identificador: DOC-017 | Versão: 0.1 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-017 | Versão: 0.2 | Status: DRAFT | Atualização: 2026-11-25
 
 ## Escopo deste incremento
 
@@ -53,4 +53,10 @@ Esses incrementos não são esforço adicional automaticamente incluído nas 148
 
 Estado: estrutura e links podem ser validados localmente; descoberta/carregamento de rules/skills e comportamento no Cursor continuam sem evidência. Nenhuma execução de aplicação ou contrato de harness é comprovada por estes arquivos.
 
-Histórico: 2026-11-19 — sete rules e quatro skills incrementais, roteiro de reutilização e aceite pendente.
+## Metodologia documental incorporada
+
+Em 25/11 foram incorporados os fatores prioritários da conversa compartilhada sobre engenharia orientada por IA. Para evitar dezenas de arquivos vazios/redundantes, responsabilidades correlatas foram agrupadas: autonomia/restrições/antipadrões; mapa de contexto; workflow/impacto/handoff; padrões de arquitetura/invariantes/estados; UI/estados/acessibilidade; DoR/DoD/gates/rastreabilidade; operação/recuperação; e registro de funcionalidades/componentes/dívidas. Documentos existentes continuam canônicos para segurança, validação, decisões e estado.
+
+A recomendação externa é tratada como proposta metodológica, não como aprovação automática de regra do produto. Mecanismos executáveis foram ampliados no validador documental; lint, contratos, análise de dependências, testes e CI de produto só podem existir quando houver aplicação e escolhas aprovadas.
+
+Histórico: 2026-11-25 — v0.2 fatores prioritários de engenharia por agentes agrupados e conectados; 2026-11-19 — sete rules e quatro skills incrementais, roteiro de reutilização e aceite pendente.

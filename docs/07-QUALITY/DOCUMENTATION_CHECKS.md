@@ -1,6 +1,6 @@
 # Evidências de verificação documental
 
-> Identificador: DOC-018 | Versão: 0.6 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-018 | Versão: 1.0 | Status: DRAFT | Atualização: 2026-11-25
 
 Verificações locais desta revisão, em 19/11/2026. Responsável pela execução: agente desta sessão; os checks não aprovam requisitos ou arquitetura e não houve liberação do produto. Requisitos explicitamente confirmados pelo usuário estão identificados em DEC-P01–08, separadamente da execução dos checks.
 
@@ -59,4 +59,28 @@ Casos de produto/harness [TEST-001–017](VALIDATION.md), chamadas de API dos mo
 
 Questões institucionais, nomes, escolha de modelos/harness, interface/reuso e autorizações seguem em [Q01–Q13](../09-GOVERNANCE/OPEN_QUESTIONS.md). O [estado](../00-QUICKSTART/PROJECT_STATUS.md) informa a próxima ação independente.
 
-Histórico: 2026-11-19 — v0.1 fontes/verificações; v0.2 diagnóstico; v0.3 piloto; v0.4 opções R1; v0.5 aprovações/equipe/PDF; v0.6 publicação sem originais de apoio e checagem em cópia limpa.
+## Rodada adicional — casos, exceções e segurança
+
+Em 25/11/2026 foram inspecionados o estado Git, quickstart, estado, governança, índice, spec, piloto, decisões aprovadas, questões, arquitetura, tarefas, validação, rules e skills pertinentes. Foram acrescentados DOC-024, DOC-025 e DOC-026: baseline de segurança, prontidão para começar hoje e catálogo de casos/exceções. Nenhum contrato protegido foi marcado como aprovado e nenhuma dependência foi instalada.
+
+A primeira execução de `python scripts/validate_docs.py` falhou corretamente por colisão entre o novo catálogo e o DOC-023 existente. O novo documento foi renumerado para DOC-026 e a execução posterior passou: 26 documentos com IDs únicos, 208 links locais, 7 rules, 4 skills e 17 casos TEST da baseline. Nesta cópia, o hash obrigatório de AGENTS foi preservado e os cinco arquivos de apoio local opcionais foram reportados como ausentes; isso é esperado para a cópia publicável. `python scripts/planning_report.py` passou com 148 h, 12 h livres e R$ 21.994,53 na baseline histórica. `git diff --check` passou. Essas verificações cobrem estrutura documental e cálculos, não os 12 casos de uso, 10 exceções, 12 controles ou 12 abusos, que permanecem `NOT_RUN`.
+
+## Rodada adicional — metodologia orientada por agentes
+
+A conversa compartilhada indicada pelo usuário foi lida em 25/11/2026. Suas recomendações foram tratadas como proposta metodológica, não como fonte de novas regras do produto. O incremento criou oito documentos agrupados em vez de dezenas de arquivos vazios: política/restrições, mapa de contexto, workflow/impacto/handoff, engenharia/invariantes/estados, UI, gates, operações e registro vivo. AGENTS, quickstart, índice, estado, rules e README foram conectados a essas fontes.
+
+O validador foi ampliado para exigir os oito documentos, conferir as três rotas obrigatórias em AGENTS e contar UC/EX/SEC/ABUSE. A primeira rodada falhou apenas porque o hash de AGENTS registrava a versão anterior; como a alteração foi autorizada nesta tarefa, o manifesto foi atualizado para o novo conteúdo. Rodada final: `PASS`, 47 arquivos Markdown/instruções, 34 documentos com IDs únicos, 263 links locais, 7 rules, 4 skills, 17 TEST, 12 UC, 10 EX, 12 SEC, 12 ABUSE e 8 documentos metodológicos. `planning_report.py` manteve 148 h/12 h livres/R$ 21.994,53. `git diff --check` passou. Nenhum teste de produto, IDE, CI, modelo ou ambiente foi executado.
+
+## Rodada adicional — aprovação da fundação
+
+Em 25/11/2026, o usuário aprovou explicitamente as recomendações D1–D7. DOC-035 registra FND-DEC01–07 como `APPROVED`, com evidência, limites e pendências. Segurança, arquitetura, padrões, operações, questões, prontidão, status, registro e índice foram sincronizados. A aprovação não foi ampliada para versões, gerenciador, bibliotecas, esquema completo, produção ou regras dos módulos ainda abertas.
+
+`python scripts/validate_docs.py`: `PASS`, 48 arquivos Markdown/instruções, 35 documentos com IDs únicos, 266 links e todas as contagens anteriores preservadas. O validador passou a exigir sete FND-DEC únicas. `planning_report.py` manteve 148 h, 12 h livres e R$ 21.994,53. `git diff --check` passou. Nenhuma dependência foi instalada e nenhum teste de produto foi executado.
+
+## Rodada adicional — pacote final e prompt executável
+
+O usuário aprovou explicitamente o pacote final com `PACOTE FINAL ACEITO`. DOC-036 registra IMP-DEC01–08 e DOC-037 contém o prompt em seis fases: preflight, scaffold, modelo/migration, fatia vertical, verificação e handoff. TypeScript estrito substitui JavaScript puro sem alterar React/Node; dependências, segurança e ferramentas aprovadas foram sincronizadas. O prompt não instala PostgreSQL/Docker, não prossegue sem PostgreSQL fictício e não autoriza deploy.
+
+`python scripts/validate_docs.py`: `PASS`, 50 arquivos Markdown/instruções, 37 documentos com IDs únicos, 274 links, 7 FND-DEC e 8 IMP-DEC. O validador também exige FASE A–F do prompt. `planning_report.py` preservou 148 h, 12 h livres e R$ 21.994,53; `git diff --check` passou. Nenhuma instalação, migration, aplicação ou teste de produto foi executado.
+
+Histórico: 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/casos/segurança; 2026-11-19 — v0.1–0.6.

@@ -11,6 +11,10 @@ __pycache__/
 *.py[cod]
 .venv/
 node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
 
 # Publicar somente o PDF de entrega da R1
 /output/*

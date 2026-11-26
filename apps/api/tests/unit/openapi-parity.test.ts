@@ -1,0 +1,120 @@
+import { readFile } from 'node:fs/promises';
+
+import { apiErrorCodeSchema } from '@gestao/shared';
+import { describe, expect, it } from 'vitest';
+
+interface Operation {
+  parameters?: { $ref?: string }[];
+  requestBody?: { content?: { 'application/json'?: { schema?: { $ref?: string } } } };
+  responses?: Record<
+    string,
+    { $ref?: string; content?: { 'application/json'?: { schema?: { $ref?: string } } } }
+  >;
+}
+
+interface OpenApiDocument {
+  paths: Record<string, Record<string, Operation>>;
+  components: {
+    schemas: Record<
+      string,
+      {
+        additionalProperties?: boolean;
+        properties?: {
+          error?: {
+            properties?: {
+              code?: { enum?: string[] };
+              fields?: {
+                type?: string;
+                items?: { additionalProperties?: boolean; required?: string[] };
+              };
+            };
+          };
+        };
+      }
+    >;
+  };
+}
+
+const requestSchemas = {
+  'post /api/v1/session': 'LoginRequest',
+  'post /api/v1/session/password': 'ChangePasswordRequest',
+  'post /api/v1/admin/student-accounts': 'CreateStudentAccountRequest',
+  'post /api/v1/admin/accounts/{accountId}/disable': 'DisableAccountRequest',
+  'post /api/v1/admin/accounts/{accountId}/password-resets': 'CreatePasswordResetRequest',
+  'post /api/v1/password-resets/consume': 'ConsumePasswordResetRequest',
+};
+
+async function loadDocument(): Promise<OpenApiDocument> {
+  const content = await readFile(
+    new URL('../../../../docs/api/openapi.json', import.meta.url),
+    'utf8',
+  );
+  return JSON.parse(content) as OpenApiDocument;
+}
+
+async function implementedOperations() {
+  const source = await readFile(new URL('../../src/app.ts', import.meta.url), 'utf8');
+  const operations: Record<string, string[]> = {};
+  for (const match of source.matchAll(/app\.(get|post|delete)\(\s*['`]([^'`]+)['`]/g)) {
+    const method = match[1];
+    const expressPath = match[2];
+    if (!method || !expressPath) continue;
+    const openApiPath = expressPath.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+    (operations[openApiPath] ??= []).push(method);
+  }
+  return Object.fromEntries(
+    Object.entries(operations).map(([path, methods]) => [path, methods.sort()]),
+  );
+}
+
+describe('paridade manual verificável do OpenAPI', () => {
+  it('documenta exatamente os métodos e paths implementados', async () => {
+    const openapi = await loadDocument();
+    const observed = Object.fromEntries(
+      Object.entries(openapi.paths).map(([path, operations]) => [
+        path,
+        Object.keys(operations).sort(),
+      ]),
+    );
+    expect(observed).toEqual(await implementedOperations());
+  });
+
+  it('liga cada mutação ao corpo estrito e às defesas de origem/CSRF', async () => {
+    const openapi = await loadDocument();
+    for (const [signature, schemaName] of Object.entries(requestSchemas)) {
+      const [method, path] = signature.split(' ');
+      if (!method || !path) throw new Error(`Assinatura inválida: ${signature}`);
+      const operation = openapi.paths[path]?.[method];
+      expect(operation?.requestBody?.content?.['application/json']?.schema?.$ref).toBe(
+        `#/components/schemas/${schemaName}`,
+      );
+      expect(openapi.components.schemas[schemaName]?.additionalProperties).toBe(false);
+      expect(operation?.parameters?.map((item) => item.$ref)).toEqual(
+        expect.arrayContaining(['#/components/parameters/Origin', '#/components/parameters/Csrf']),
+      );
+    }
+  });
+
+  it('mantém os códigos de erro iguais ao contrato Zod compartilhado', async () => {
+    const openapi = await loadDocument();
+    const codes = openapi.components.schemas.ApiError?.properties?.error?.properties?.code?.enum;
+    expect(codes).toEqual(apiErrorCodeSchema.options);
+  });
+
+  it('documenta os campos de validação e a resposta compartilhada de criação', async () => {
+    const openapi = await loadDocument();
+    const fields = openapi.components.schemas.ApiError?.properties?.error?.properties?.fields;
+    expect(fields).toMatchObject({
+      type: 'array',
+      items: { additionalProperties: false, required: ['path', 'code'] },
+    });
+    expect(
+      openapi.paths['/api/v1/admin/student-accounts']?.post?.responses?.['201']?.content?.[
+        'application/json'
+      ]?.schema?.$ref,
+    ).toBe('#/components/schemas/CreateStudentAccountResponse');
+    expect(openapi.components.schemas.CreateStudentAccountResponse?.additionalProperties).toBe(
+      false,
+    );
+  });
+});

@@ -1,0 +1,311 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Plataforma Estudantil — Acesso", "version": "0.2.0" },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/health": {
+      "get": { "responses": { "200": { "description": "Serviço disponível" } } }
+    },
+    "/api/v1/csrf": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Token sincronizador e sessão anônima",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CsrfResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "responses": {
+          "200": { "$ref": "#/components/responses/Session" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Session" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "delete": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "responses": {
+          "204": { "description": "Sessão revogada" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/session/password": {
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChangePasswordRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Session" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/admin/student-accounts": {
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" },
+          { "$ref": "#/components/parameters/IdempotencyKey" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateStudentAccountRequest" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Conta, aluno, vínculo e auditoria criados atomicamente",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateStudentAccountResponse" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{accountId}/disable": {
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" },
+          { "$ref": "#/components/parameters/AccountId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DisableAccountRequest" } } }
+        },
+        "responses": {
+          "204": { "description": "Conta desabilitada e sessões revogadas" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{accountId}/password-resets": {
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" },
+          { "$ref": "#/components/parameters/AccountId" }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreatePasswordResetRequest" } } }
+        },
+        "responses": {
+          "201": { "description": "Token claro apresentado uma única vez" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/password-resets/consume": {
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConsumePasswordResetRequest" } } }
+        },
+        "responses": {
+          "204": { "description": "Token consumido e sessões revogadas" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ResetTokenInvalid" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/students/me": {
+      "get": {
+        "responses": {
+          "200": { "description": "Identidade e vínculos próprios" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/students/me/subjects": {
+      "get": {
+        "responses": {
+          "200": { "description": "Coleção própria, inclusive vazia" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Origin": { "name": "Origin", "in": "header", "required": true, "schema": { "type": "string", "format": "uri" } },
+      "Csrf": { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string", "minLength": 32 } },
+      "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "format": "uuid" } },
+      "AccountId": { "name": "accountId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+    },
+    "schemas": {
+      "Identity": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "role", "mustChangePassword"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "STUDENT", "PROFESSOR", "FINANCE"] },
+          "mustChangePassword": { "type": "boolean" }
+        }
+      },
+      "CsrfResponse": {
+        "type": "object", "additionalProperties": false, "required": ["csrfToken"],
+        "properties": { "csrfToken": { "type": "string", "minLength": 32 } }
+      },
+      "SessionResponse": {
+        "type": "object", "additionalProperties": false, "required": ["identity", "csrfToken"],
+        "properties": {
+          "identity": { "$ref": "#/components/schemas/Identity" },
+          "csrfToken": { "type": "string", "minLength": 32 }
+        }
+      },
+      "LoginRequest": {
+        "type": "object", "additionalProperties": false, "required": ["login", "password"],
+        "properties": {
+          "login": { "type": "string", "minLength": 1, "maxLength": 254 },
+          "password": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      },
+      "ChangePasswordRequest": {
+        "type": "object", "additionalProperties": false, "required": ["currentPassword", "newPassword"],
+        "properties": {
+          "currentPassword": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "newPassword": { "type": "string", "minLength": 12, "maxLength": 256 }
+        }
+      },
+      "CreateStudentAccountRequest": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "login", "temporaryPassword", "courseId", "periodId"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+          "login": { "type": "string", "minLength": 3, "maxLength": 254 },
+          "temporaryPassword": { "type": "string", "minLength": 12, "maxLength": 256 },
+          "courseId": { "type": "string", "format": "uuid" },
+          "periodId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "CreateStudentAccountResponse": {
+        "type": "object", "additionalProperties": false,
+        "required": ["account", "studentId", "enrollmentId"],
+        "properties": {
+          "account": { "$ref": "#/components/schemas/Identity" },
+          "studentId": { "type": "string", "format": "uuid" },
+          "enrollmentId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "DisableAccountRequest": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion"],
+        "properties": { "expectedVersion": { "type": "integer", "minimum": 1 } }
+      },
+      "CreatePasswordResetRequest": {
+        "type": "object", "additionalProperties": false, "maxProperties": 0
+      },
+      "ConsumePasswordResetRequest": {
+        "type": "object", "additionalProperties": false, "required": ["token", "newPassword"],
+        "properties": {
+          "token": { "type": "string", "minLength": 32, "maxLength": 256 },
+          "newPassword": { "type": "string", "minLength": 12, "maxLength": 256 }
+        }
+      },
+      "ApiError": {
+        "type": "object", "additionalProperties": false, "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object", "additionalProperties": false,
+            "required": ["code", "message", "correlationId"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": ["AUTH_REQUIRED", "AUTH_INVALID_CREDENTIALS", "AUTH_SESSION_EXPIRED", "FORBIDDEN", "MUST_CHANGE_PASSWORD", "CSRF_INVALID", "ORIGIN_NOT_ALLOWED", "RESOURCE_NOT_FOUND", "DUPLICATE_RESOURCE", "VERSION_CONFLICT", "IDEMPOTENCY_CONFLICT", "VALIDATION_FAILED", "RESET_TOKEN_INVALID", "RATE_LIMITED", "INTERNAL_ERROR"]
+              },
+              "message": { "type": "string" },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["path", "code"],
+                  "properties": {
+                    "path": { "type": "string" },
+                    "code": { "type": "string" }
+                  }
+                }
+              },
+              "correlationId": { "type": "string", "format": "uuid" }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Session": {
+        "description": "Identidade e novo token CSRF",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SessionResponse" } } }
+      },
+      "Unauthorized": { "description": "Sessão ou credencial inválida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+      "Forbidden": { "description": "Origem, CSRF, papel ou troca obrigatória impedem a operação", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+      "NotFound": { "description": "Recurso inexistente ou fora do vínculo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+      "Conflict": { "description": "Duplicidade, versão ou idempotência conflitante", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+      "ValidationFailed": { "description": "Entrada inválida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+      "ResetTokenInvalid": { "description": "Token inexistente, expirado, utilizado ou perdido em concorrência", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } },
+      "RateLimited": {
+        "description": "Bloqueio progressivo",
+        "headers": { "Retry-After": { "schema": { "type": "integer", "minimum": 1 } } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "InternalError": { "description": "Falha interna sanitizada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } }
+    }
+  }
+}

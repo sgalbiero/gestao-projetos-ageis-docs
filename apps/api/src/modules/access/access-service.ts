@@ -1,0 +1,47 @@
+import type {
+  ChangePasswordRequest,
+  ConsumePasswordResetRequest,
+  CreateStudentAccountRequest,
+  CreateStudentAccountResponse,
+  Identity,
+  DisableAccountRequest,
+  LoginRequest,
+} from '@gestao/shared';
+
+export type AuthenticationResult =
+  | { status: 'authenticated'; identity: Identity }
+  | { status: 'invalid' }
+  | { status: 'rate-limited'; retryAfterSeconds: number };
+
+export type ServiceResult<T> =
+  | { status: 'ok'; value: T }
+  | { status: 'forbidden' | 'not-found' | 'duplicate' | 'conflict' | 'invalid' };
+
+export interface AccessService {
+  authenticate(input: LoginRequest): Promise<AuthenticationResult>;
+  getIdentity(accountId: string): Promise<Identity | undefined>;
+  changePassword(accountId: string, input: ChangePasswordRequest): Promise<ServiceResult<Identity>>;
+  createStudentAccount(
+    actor: Identity,
+    idempotencyKey: string,
+    input: CreateStudentAccountRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<CreateStudentAccountResponse>>;
+  disableAccount(
+    actor: Identity,
+    accountId: string,
+    input: DisableAccountRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>>;
+  createPasswordReset(
+    actor: Identity,
+    accountId: string,
+    correlationId: string,
+  ): Promise<ServiceResult<{ token: string; expiresAt: string }>>;
+  consumePasswordReset(
+    input: ConsumePasswordResetRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>>;
+  getStudentSelf(accountId: string): Promise<ServiceResult<unknown>>;
+  getStudentSubjects(accountId: string): Promise<ServiceResult<unknown[]>>;
+}

@@ -1,6 +1,6 @@
 # Plano de validação e critérios de liberação
 
-> Identificador: DOC-010 | Versão: 0.4 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-010 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-11-25
 
 **Casos de produto e harness não executados.** As verificações documentais reais são registradas separadamente em [evidências documentais](DOCUMENTATION_CHECKS.md). Simulação não demonstra aplicação, integração, sandbox nem qualidade dos modelos.
 
@@ -28,6 +28,8 @@ Os oito primeiros casos preservam a cobertura mínima da Parte 2 p. 7: três de 
 
 Refinamentos confirmados pelo usuário exigem os cenários adicionais AC-P01–07 em [definição do piloto](../02-REQUIREMENTS/PILOT_DEFINITION.md): administração em tela, lote, etapas, publicação, confirmação fictícia, bolsas e percurso dos quatro perfis. Todos NOT_RUN; detalhes pendentes não contam como aceite. Os 17 IDs TEST são a baseline do plano, não cobertura suficiente demonstrada do piloto ampliado; integrar os novos cenários e reestimar antes da execução. “100% funcional” será avaliado pelo escopo/aceites acordados e persistência real, não por telas fixas ou pagamento real.
 
+A cobertura funcional foi consolidada em [UC-01–12 e EX-01–10](../02-REQUIREMENTS/USE_CASES_AND_EXCEPTIONS.md). A revisão de segurança acrescentou [SEC-01–12 e ABUSE-01–12](SECURITY_BASELINE.md). Esses identificadores complementam, mas não aumentam artificialmente a baseline histórica de 17 casos `TEST`; devem ser convertidos em testes executáveis e associados ao ambiente/versão quando a fundação existir. Todos permanecem `NOT_RUN`.
+
 ## Gates propostos
 
 - R0: acesso/sandbox, orçamento/timeout e caminho vertical mínimo; TEST-004/006/007/013/015 e ensaios dos modelos ativos aplicáveis.
@@ -43,4 +45,4 @@ Para cada caso: ID, requisito/tarefa/release, ambiente e versão/hash da spec/ba
 
 Definition of Done proposta: aceite verificável, testes e revisão pertinentes, nenhum bloqueio crítico, contratos/spec/tarefas/custos sincronizados e recuperação preparada. Falta de requisito/aprovação mantém o item bloqueado.
 
-Histórico: 2026-11-19 — v0.4 exemplo substituído pela regra aprovada e nota compartilhada; v0.1 oito casos; v0.2 casos ampliados, gates, formato de evidência e limites; v0.3 exemplo acadêmico provisório e ligação aos cenários do piloto, ainda não executados.
+Histórico: 2026-11-25 — v0.5 ligação aos casos de uso, exceções, controles e abusos da auditoria; 2026-11-19 — v0.4 exemplo substituído pela regra aprovada e nota compartilhada; v0.1 oito casos; v0.2 casos ampliados, gates, formato de evidência e limites; v0.3 exemplo acadêmico provisório e ligação aos cenários do piloto, ainda não executados.
