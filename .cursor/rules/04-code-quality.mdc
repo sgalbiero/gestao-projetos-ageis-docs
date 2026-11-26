@@ -4,4 +4,4 @@ globs: "**/src/**,**/tests/**,scripts/**"
 alwaysApply: false
 ---
 
-Ao alterar código, inspecione convenções e contratos existentes; mantenha a mudança dentro do requisito e evite criar camadas sem necessidade demonstrada. Para scripts documentais, prefira dependências já disponíveis e entrada/saída reproduzível. Relacione a verificação ao comportamento afetado.
+Ao alterar código, inspecione convenções, referências e [padrões de engenharia](../../docs/03-ARCHITECTURE/ENGINEERING_STANDARDS.md); mantenha a mudança dentro do requisito e evite camadas sem necessidade. Procure reuso antes de criar. Para scripts documentais, prefira dependências disponíveis e entrada/saída reproduzível. Relacione a verificação ao comportamento afetado.

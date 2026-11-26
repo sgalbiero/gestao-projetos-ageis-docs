@@ -3,4 +3,4 @@ description: Segurança e privacidade em todas as alterações
 alwaysApply: true
 ---
 
-Não exponha segredos nem dados pessoais. Aplique menor privilégio, validação e autorização no servidor conforme o contexto. Mudanças em autenticação, autorização ou dados destrutivos exigem aprovação prévia; consulte AGENTS.md.
+Não exponha segredos nem dados pessoais. Aplique a [baseline de segurança](../../docs/07-QUALITY/SECURITY_BASELINE.md): menor privilégio, validação e autorização por recurso no servidor. Mudanças em autenticação, autorização, retenção ou dados destrutivos exigem aprovação prévia; consulte AGENTS.md.
