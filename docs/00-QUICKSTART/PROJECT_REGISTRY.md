@@ -1,6 +1,6 @@
 # Registro de funcionalidades, componentes e continuidade
 
-> Identificador: DOC-034 | Versão: 1.2 | Status: DRAFT | Atualização: 2026-11-26
+> Identificador: DOC-034 | Versão: 1.4 | Status: DRAFT | Atualização: 2026-11-26
 
 ## Funcionalidades
 
@@ -28,7 +28,11 @@ Nenhum componente de aplicação ou implementação de referência existe. Mater
 | _A preencher após primeira fatia_ | — | — | — | Não implementado |
 | Contratos de acesso compartilhados | `packages/shared/src/contracts/access.ts` | Payloads/identidade usados por API e web | Typecheck e testes consumidores | Em validação |
 | API de acesso | `apps/api/src/app.ts` | Sessão, CSRF/CORS, RBAC, catálogo administrativo e erros uniformes | 29 testes API/unidade em 7 arquivos | Em validação |
-| UI de acesso | `apps/web/src/app/App.tsx` | Login, troca de senha, painéis mínimos, catálogo e criação idempotente de aluno | 6 testes RTL | Em validação |
+| Composição web | `apps/web/src/app/App.tsx`, `AppShell.tsx` | Tema, navegação mínima, identidade e composição dos painéis por perfil | Navegação e composição cobertas por RTL | Em validação |
+| Fluxo de acesso | `apps/web/src/features/access` | Login, troca obrigatória, resumo da conta e logout com estados independentes e exclusão mútua entre operações de acesso | Comportamentos integrados e confirmação persistente de senha cobertos nos testes web | Em validação |
+| Cadastro administrativo de aluno | `apps/web/src/features/admin-students` | Catálogo, loading/vazio/erro/repetição, seletores e idempotência próximos ao fluxo | Cadastro, conflito e continuidade de catálogo/chave por navegação cobertos por RTL | Em validação |
+| Consulta de disciplinas | `apps/web/src/features/student-subjects` | Consulta própria do aluno com loading, vazio, erro e lista | Contrato, loading e vazio cobertos; conclusão após desmontagem é ignorada | Em validação |
+| Serviços web | `apps/web/src/services` | CSRF/HTTP/erro centralizados e serviços por capacidade que validam contratos compartilhados | 2 testes isolados e consumidores integrados; web 11/11 | Em validação |
 
 Não cadastrar scaffold vazio como referência. Uma referência deve ter caso real, revisão, testes e limites conhecidos.
 
@@ -58,4 +62,4 @@ Os quatro integrantes atuam conjuntamente e não têm papéis fixos. Não invent
 
 Atualize este registro quando uma capacidade muda de situação, surge componente canônico, dívida ou problema. O estado geral fica em [PROJECT_STATUS](PROJECT_STATUS.md); decisões em governança; evidência em qualidade. Handoff segue o [fluxo](../09-GOVERNANCE/DEVELOPMENT_WORKFLOW.md), sem criar estado concorrente.
 
-Histórico: 2026-11-26 — v1.2 IMP-DEC09 implementada, ISSUE-006 resolvido em código, API 29/29 e web 6/6; v1.1 correções web consolidadas, API 27/27, web 4/4 e evidência manual informada; v1.0 revalidação transacional de autorização/referências, revogação integral na troca de senha e 28 testes; v0.9 rotação/concorrência de senha, bootstrap serializável, 27 testes e ISSUE-005 resolvido; v0.8 regressões de acesso ampliadas e OpenAPI verificável; v0.7 Fase D em validação e ISSUE-004 registrado; v0.6 migration aplicada, ISSUE-003 resolvido e DEBT-007 registrado; v0.4–0.5 scaffold e advisory; 2026-11-25 — v0.1–0.3 fundação/decisões.
+Histórico: 2026-11-26 — v1.4 revisão técnica da IMP-DEC10, correções de feedback/concorrência/desmontagem e web 11/11; v1.3 IMP-DEC10 implementada em fatias por funcionalidade, serviços separados e web 8/8; v1.2 IMP-DEC09 implementada, ISSUE-006 resolvido em código, API 29/29 e web 6/6; v1.1 correções web consolidadas, API 27/27, web 4/4 e evidência manual informada; v1.0 revalidação transacional de autorização/referências, revogação integral na troca de senha e 28 testes; v0.9 rotação/concorrência de senha, bootstrap serializável, 27 testes e ISSUE-005 resolvido; v0.8 regressões de acesso ampliadas e OpenAPI verificável; v0.7 Fase D em validação e ISSUE-004 registrado; v0.6 migration aplicada, ISSUE-003 resolvido e DEBT-007 registrado; v0.4–0.5 scaffold e advisory; 2026-11-25 — v0.1–0.3 fundação/decisões.
