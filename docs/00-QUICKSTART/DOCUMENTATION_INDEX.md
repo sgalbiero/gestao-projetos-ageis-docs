@@ -1,6 +1,6 @@
 # Índice da documentação
 
-> Identificador: DOC-004 | Versão: 1.0 | Status: DRAFT | Atualização: 2026-11-25
+> Identificador: DOC-004 | Versão: 1.1 | Status: DRAFT | Atualização: 2026-11-26
 
 | Documento | Uso |
 | --- | --- |
@@ -18,7 +18,7 @@
 | [Evolução do template](TEMPLATE_EVOLUTION.md) | Rules/skills, cópia e aceite |
 | [Decisões aprovadas da R1](../09-GOVERNANCE/R1_APPROVED_DECISIONS.md) | R1-DEC01–08, aprovação explícita, equipe conjunta e nota interdisciplinar compartilhada |
 | [Decisões aprovadas da fundação](../09-GOVERNANCE/FOUNDATION_APPROVED_DECISIONS.md) | FND-DEC01–07: monorepo, sessão, bootstrap, API, dados, campos mínimos e revisão |
-| [Decisões aprovadas de implementação](../09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md) | IMP-DEC01–08: TypeScript, npm, bibliotecas, segurança, testes e preflight |
+| [Decisões aprovadas de implementação](../09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md) | IMP-DEC01–09: TypeScript, npm, bibliotecas, segurança, testes, preflight e catálogo administrativo |
 | [R1](../10-DELIVERIES/R1.md) | Lacunas, revisão e incrementos acadêmicos |
 | [PDF da R1](../../output/pdf/R1_Plataforma_Estudantil.pdf) | Síntese de oito páginas para revisão, com decisões aprovadas e pendências explícitas |
 | [Opções para fechar a R1](../10-DELIVERIES/R1_DECISION_OPTIONS.md) | Caminhos A/B/C, pacote F1–F8, alternativas e informações humanas faltantes para a entrega |
@@ -52,4 +52,4 @@
 
 Em divergência, consulte a fonte e registre conflito; não modifique original para adequá-lo à proposta. Fontes externas e datas ficam junto às afirmações em seleção/custos/template.
 
-Histórico: 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.
+Histórico: 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.

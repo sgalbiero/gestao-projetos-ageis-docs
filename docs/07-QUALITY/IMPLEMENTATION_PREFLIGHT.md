@@ -1,10 +1,10 @@
 # Preflight da primeira fatia de acesso
 
-> Identificador: DOC-038 | Versão: 0.9 | Status: DRAFT | Atualização: 2026-11-26
+> Identificador: DOC-038 | Versão: 1.1 | Status: DRAFT | Atualização: 2026-11-26
 
 ## Resultado
 
-**G0 `PASS`; Fases B/C executadas; Fase D implementada parcialmente; G1 `BLOCKED` para aceite final.** O usuário declarou a revisão satisfeita e pediu continuidade urgente. Depois dessa declaração, o diff recebeu implementação nova de acesso e correções adicionais; portanto, a declaração liberou o trabalho, mas não substitui a revisão de Julio e Pedro sobre a versão final. A aplicação contém login/sessão, Argon2id, CSRF/CORS, troca de senha com rotação do SID e conflito otimista, throttle, desabilitação, reset, criação de aluno, bootstrap protegido por transação serializável, consultas próprias, seed e UI mínima. API 26/26 e web 2/2 passaram; integração real API–Prisma–PostgreSQL, seed e bootstrap continuam `NOT_RUN`, porque a credencial está disponível somente no pgAdmin e não pode ser transferida para comando, arquivo, log ou evidência.
+**G0 `PASS`; Fases B/C executadas; Fase D funcional localmente e ainda em validação; G1 `BLOCKED` para aceite final.** O usuário declarou a revisão satisfeita e pediu continuidade urgente. Depois dessa declaração, o diff recebeu implementação nova de acesso e correções adicionais; portanto, a declaração liberou o trabalho, mas não substitui a revisão de Julio e Pedro sobre a versão final. A aplicação contém login/sessão, Argon2id, CSRF/CORS, troca de senha com rotação do SID e conflito otimista, throttle, desabilitação, reset/recuperação administrativa, criação idempotente de aluno, catálogo administrativo, bootstrap protegido por transação serializável, consultas próprias, seed e UI mínima. Após IMP-DEC09, API 29/29 e web 6/6 passaram; typecheck, build, lint, Prettier e checagem documental também passaram. O usuário informou PostgreSQL, seed, login administrativo, troca obrigatória de senha e criação de aluno testados manualmente antes do catálogo. O mecanismo de conexão sanitizado, bootstrap nesta retomada, execução manual do catálogo e testes automatizados de concorrência/rollback no PostgreSQL continuam sem evidência reproduzível registrada.
 
 ## Escopo e responsáveis informados
 
@@ -101,6 +101,17 @@ O scaffold foi criado com workspaces `apps/api`, `apps/web` e `packages/shared`;
 | falha na rotação após troca de senha | A transação de senha revoga todas as sessões, inclusive o SID corrente, antes de a camada HTTP regenerar e salvar o novo SID | `PASS` unitário/análise; falha real do store PostgreSQL `NOT_RUN` |
 | auditoria npm desta rodada | A tentativa restrita falhou por DNS e a autorização externa foi recusada por risco de envio de metadados da árvore ao registry; o lockfile não mudou desde o `PASS` anterior | `BLOCKED`; não é uma nova execução `PASS` |
 
+### Consolidação da retomada em 26/11/2026
+
+| Verificação | Observado | Resultado |
+| --- | --- | --- |
+| testes automatizados | Primeira execução no sandbox: 18/27 API passaram e 9 HTTP foram bloqueados por `EACCES 127.0.0.1`; após IMP-DEC09, repetição autorizada fora da restrição: API 29/29, web 6/6, shared sem casos próprios | `PASS`; a primeira falha foi ambiental |
+| gates estáticos | `typecheck`, `lint`, `format:check` e `docs:check` | `PASS` |
+| build | shared, API e Vite; bundle web `545,20 kB`, gzip `167,98 kB` | `PASS` com aviso não bloqueante acima de 500 kB |
+| integração funcional local | PostgreSQL, seed, login administrativo, troca obrigatória de senha e criação de aluno | Informada como `PASS` pelo usuário; não reexecutada nesta sessão |
+| correções web | mesma chave idempotente na repetição do mesmo payload, mensagem de login duplicado e formulário preservado com segurança após resposta assíncrona | `PASS` em regressão web e revisão do diff |
+| catálogo administrativo | IMP-DEC09; contrato Zod, rota protegida, Prisma ativo/ordenado, OpenAPI, seletores e estados de UI | `PASS` unitário/HTTP/RTL; PostgreSQL real desta versão `NOT_RUN` |
+
 ## Fatos, propostas e limites
 
 ### Fatos
@@ -121,16 +132,15 @@ O usuário aprovou o override transitório de `effect` para `3.22.1`. O override
 
 ### Ainda não executado
 
-- aplicação do seed e execução do bootstrap do primeiro admin;
-- testes integrados API–Prisma–PostgreSQL, concorrência do store no PostgreSQL e rollback real;
+- execução observada do bootstrap do primeiro admin nesta retomada;
+- testes automatizados API–Prisma–PostgreSQL, concorrência do store no PostgreSQL e rollback real; o usuário informou seed e fluxos funcionais manuais bem-sucedidos;
 - geração automática do OpenAPI e paridade semântica integral de todas as respostas; o teste atual verifica rotas/métodos, corpos de entrada estritos e códigos de erro do artefato manual;
-- `GET /api/v1/admin/catalog-options`, listado na proposta aprovada, não está implementado/documentado; o formulário administrativo atual recebe UUIDs manualmente e o payload público exato continua sem contrato compartilhado;
 - verificação do status pelo Prisma CLI, porque a credencial continua disponível somente na sessão do pgAdmin; o histórico foi verificado diretamente com consultas somente leitura;
 - revisão técnica/segurança de Julio e Pedro sobre o mesmo diff/versão;
 - qualquer ação de CI, deploy, restore, produção ou serviço externo.
 
 ## Retomada
 
-Disponibilizar um mecanismo aprovado de autenticação local para a aplicação sem violar a proibição de registrar segredos; então executar seed, bootstrap e testes integrados no banco fictício. Submeter o diff final a Julio e Pedro e repetir os gates após correções. Não iniciar release antes dessa revisão e do aceite funcional sobre a mesma versão.
+Executar o catálogo e o cadastro por seleção contra o PostgreSQL fictício, sem expor credenciais. Em paralelo independente, registrar um mecanismo sanitizado e reproduzível de autenticação local e executar bootstrap/testes automatizados no banco fictício. Submeter o diff final a Julio e Pedro e repetir os gates após correções. Não iniciar release antes dessa revisão e do aceite funcional sobre a mesma versão.
 
-Histórico: 2026-11-26 — v0.9 revalidação transacional de autorização/referências, revogação integral na troca de senha, 28 testes e audit da rodada `BLOCKED`; v0.8 rotação/concorrência de senha, bootstrap serializável, 27 testes e audit `PASS`; v0.7 revisão técnica, 23 testes de produto e OpenAPI verificável; v0.6 Fase D parcial com testes isolados; integração real e revisão do diff final pendentes; v0.5 migration aplicada com histórico/checksum conciliados; v0.4 override aprovado e validado, schema/migration preparados; v0.3 G0 passou e Fase B foi executada; 2026-11-25 — v0.1–0.2 preflight/runtime.
+Histórico: 2026-11-26 — v1.1 IMP-DEC09 implementada, API 29/29, web 6/6 e ISSUE-006 resolvido em código; v1.0 correções web consolidadas, API 27/27, web 4/4, gates locais e evidência funcional informada; v0.9 revalidação transacional de autorização/referências, revogação integral na troca de senha, 28 testes e audit da rodada `BLOCKED`; v0.8 rotação/concorrência de senha, bootstrap serializável, 27 testes e audit `PASS`; v0.7 revisão técnica, 23 testes de produto e OpenAPI verificável; v0.6 Fase D parcial com testes isolados; integração real e revisão do diff final pendentes; v0.5 migration aplicada com histórico/checksum conciliados; v0.4 override aprovado e validado, schema/migration preparados; v0.3 G0 passou e Fase B foi executada; 2026-11-25 — v0.1–0.2 preflight/runtime.
