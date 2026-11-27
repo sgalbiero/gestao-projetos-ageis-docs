@@ -1,12 +1,18 @@
 import {
+  adminCatalogOptionsResponseSchema,
   apiErrorResponseSchema,
   csrfResponseSchema,
   sessionResponseSchema,
   type CreateStudentAccountRequest,
+  type AdminCatalogOptionsResponse,
   type Identity,
 } from '@gestao/shared';
 
 let csrfToken: string | undefined;
+
+export function resetApiClientState() {
+  csrfToken = undefined;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -79,7 +85,7 @@ export async function changePassword(currentPassword: string, newPassword: strin
 
 export async function logout() {
   await mutation('/api/v1/session', 'DELETE');
-  csrfToken = undefined;
+  resetApiClientState();
 }
 
 export async function loadSubjects(): Promise<{ id: string; code: string; name: string }[]> {
@@ -87,10 +93,18 @@ export async function loadSubjects(): Promise<{ id: string; code: string; name: 
   return (await parseResponse(response)) as { id: string; code: string; name: string }[];
 }
 
-export async function createStudentAccount(input: CreateStudentAccountRequest): Promise<unknown> {
+export async function loadAdminCatalogOptions(): Promise<AdminCatalogOptionsResponse> {
+  const response = await fetch('/api/v1/admin/catalog-options', { credentials: 'include' });
+  return adminCatalogOptionsResponseSchema.parse(await parseResponse(response));
+}
+
+export async function createStudentAccount(
+  input: CreateStudentAccountRequest,
+  idempotencyKey: string,
+): Promise<unknown> {
   return mutation('/api/v1/admin/student-accounts', 'POST', input, {
-    'Idempotency-Key': crypto.randomUUID(),
+    'Idempotency-Key': idempotencyKey,
   });
 }
 
-export type { Identity };
+export type { AdminCatalogOptionsResponse, Identity };

@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useRef, useState } from 'react';
 
 import {
   Alert,
@@ -10,6 +10,7 @@ import {
   List,
   ListItem,
   ListItemText,
+  MenuItem,
   Paper,
   Stack,
   TextField,
@@ -23,10 +24,12 @@ import {
   ApiError,
   changePassword,
   createStudentAccount,
+  loadAdminCatalogOptions,
   loadSubjects,
   login,
   logout,
   type Identity,
+  type AdminCatalogOptionsResponse,
 } from '../services/api.js';
 
 const theme = createTheme({
@@ -42,7 +45,15 @@ interface Subject {
 }
 
 function messageOf(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Não foi possível processar a solicitação.';
+  if (!(error instanceof ApiError)) return 'Não foi possível processar a solicitação.';
+  if (error.code === 'DUPLICATE_RESOURCE') return 'Já existe uma conta com esse login.';
+  if (error.code === 'IDEMPOTENCY_CONFLICT') {
+    return 'Os dados mudaram durante a repetição. Revise o formulário e tente novamente.';
+  }
+  if (error.code === 'VALIDATION_FAILED') {
+    return 'Confira os campos informados e os requisitos de senha.';
+  }
+  return error.message;
 }
 
 function field(data: FormData, name: string) {
@@ -56,6 +67,22 @@ export function App() {
   const [subjects, setSubjects] = useState<Subject[]>();
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [catalog, setCatalog] = useState<AdminCatalogOptionsResponse>();
+  const [catalogError, setCatalogError] = useState<string>();
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const studentSubmission = useRef<{ fingerprint: string; key: string } | undefined>(undefined);
+
+  async function refreshCatalog() {
+    setCatalogLoading(true);
+    setCatalogError(undefined);
+    try {
+      setCatalog(await loadAdminCatalogOptions());
+    } catch (error) {
+      setCatalogError(messageOf(error));
+    } finally {
+      setCatalogLoading(false);
+    }
+  }
 
   async function submitLogin(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
     event.preventDefault();
@@ -63,7 +90,11 @@ export function App() {
     setMessage(undefined);
     const data = new FormData(event.currentTarget);
     try {
-      setIdentity(await login(field(data, 'login'), field(data, 'password')));
+      const nextIdentity = await login(field(data, 'login'), field(data, 'password'));
+      setIdentity(nextIdentity);
+      if (nextIdentity.role === 'ADMIN' && !nextIdentity.mustChangePassword) {
+        await refreshCatalog();
+      }
     } catch (error) {
       setMessage(messageOf(error));
     } finally {
@@ -77,7 +108,14 @@ export function App() {
     setMessage(undefined);
     const data = new FormData(event.currentTarget);
     try {
-      setIdentity(await changePassword(field(data, 'currentPassword'), field(data, 'newPassword')));
+      const nextIdentity = await changePassword(
+        field(data, 'currentPassword'),
+        field(data, 'newPassword'),
+      );
+      setIdentity(nextIdentity);
+      if (nextIdentity.role === 'ADMIN' && !nextIdentity.mustChangePassword) {
+        await refreshCatalog();
+      }
       setMessage('Senha atualizada.');
     } catch (error) {
       setMessage(messageOf(error));
@@ -88,18 +126,25 @@ export function App() {
 
   async function submitStudent(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setBusy(true);
     setMessage(undefined);
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
+    const input = {
+      name: field(data, 'name'),
+      login: field(data, 'studentLogin'),
+      temporaryPassword: field(data, 'temporaryPassword'),
+      courseId: field(data, 'courseId'),
+      periodId: field(data, 'periodId'),
+    };
+    const fingerprint = JSON.stringify(input);
+    if (studentSubmission.current?.fingerprint !== fingerprint) {
+      studentSubmission.current = { fingerprint, key: crypto.randomUUID() };
+    }
     try {
-      await createStudentAccount({
-        name: field(data, 'name'),
-        login: field(data, 'studentLogin'),
-        temporaryPassword: field(data, 'temporaryPassword'),
-        courseId: field(data, 'courseId'),
-        periodId: field(data, 'periodId'),
-      });
-      event.currentTarget.reset();
+      await createStudentAccount(input, studentSubmission.current.key);
+      form.reset();
+      studentSubmission.current = undefined;
       setMessage('Conta de aluno criada.');
     } catch (error) {
       setMessage(messageOf(error));
@@ -191,6 +236,9 @@ export function App() {
                   onClick={() => {
                     void logout().then(() => {
                       setIdentity(undefined);
+                      setCatalog(undefined);
+                      setCatalogError(undefined);
+                      setCatalogLoading(false);
                     });
                   }}
                 >
@@ -275,6 +323,35 @@ export function App() {
                   }}
                 >
                   <Typography variant="h5">Criar conta de aluno</Typography>
+                  {catalogLoading && (
+                    <Typography role="status">Carregando cursos e períodos…</Typography>
+                  )}
+                  {catalogError && (
+                    <Alert
+                      severity="error"
+                      action={
+                        <Button
+                          color="inherit"
+                          size="small"
+                          onClick={() => {
+                            void refreshCatalog();
+                          }}
+                        >
+                          Tentar novamente
+                        </Button>
+                      }
+                    >
+                      Não foi possível carregar cursos e períodos.
+                    </Alert>
+                  )}
+                  {!catalogLoading &&
+                    !catalogError &&
+                    catalog &&
+                    (catalog.courses.length === 0 || catalog.periods.length === 0) && (
+                      <Alert severity="info">
+                        Não há curso e período ativos disponíveis para o cadastro.
+                      </Alert>
+                    )}
                   <TextField required name="name" label="Nome" />
                   <TextField required name="studentLogin" label="Login fictício" />
                   <TextField
@@ -284,9 +361,51 @@ export function App() {
                     label="Senha temporária"
                     slotProps={{ htmlInput: { minLength: 12 } }}
                   />
-                  <TextField required name="courseId" label="ID do curso" />
-                  <TextField required name="periodId" label="ID do período" />
-                  <Button disabled={busy} type="submit" variant="contained">
+                  <TextField
+                    select
+                    required
+                    name="courseId"
+                    label="Curso"
+                    defaultValue=""
+                    disabled={catalogLoading || Boolean(catalogError) || !catalog?.courses.length}
+                  >
+                    <MenuItem value="" disabled>
+                      Selecione um curso
+                    </MenuItem>
+                    {catalog?.courses.map((course) => (
+                      <MenuItem key={course.id} value={course.id}>
+                        {course.code} — {course.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  <TextField
+                    select
+                    required
+                    name="periodId"
+                    label="Período"
+                    defaultValue=""
+                    disabled={catalogLoading || Boolean(catalogError) || !catalog?.periods.length}
+                  >
+                    <MenuItem value="" disabled>
+                      Selecione um período
+                    </MenuItem>
+                    {catalog?.periods.map((period) => (
+                      <MenuItem key={period.id} value={period.id}>
+                        {period.code} — {period.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  <Button
+                    disabled={
+                      busy ||
+                      catalogLoading ||
+                      Boolean(catalogError) ||
+                      !catalog?.courses.length ||
+                      !catalog.periods.length
+                    }
+                    type="submit"
+                    variant="contained"
+                  >
                     Criar aluno
                   </Button>
                 </Stack>
