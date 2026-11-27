@@ -19,6 +19,8 @@ export {
   passwordSchema,
   roleSchema,
   sessionResponseSchema,
+  studentSubjectsResponseSchema,
+  subjectSummarySchema,
   type ChangePasswordRequest,
   type AdminCatalogOptionsResponse,
   type CatalogOption,
@@ -29,4 +31,6 @@ export {
   type Identity,
   type LoginRequest,
   type SessionResponse,
+  type StudentSubjectsResponse,
+  type SubjectSummary,
 } from './contracts/access.js';

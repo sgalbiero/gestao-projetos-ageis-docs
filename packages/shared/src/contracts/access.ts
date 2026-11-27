@@ -60,6 +60,12 @@ export const adminCatalogOptionsResponseSchema = z
   })
   .strict();
 
+export const subjectSummarySchema = z
+  .object({ id: z.uuid(), code: z.string(), name: z.string() })
+  .strict();
+
+export const studentSubjectsResponseSchema = z.array(subjectSummarySchema);
+
 export type Identity = z.infer<typeof identitySchema>;
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
@@ -70,3 +76,5 @@ export type CreateStudentAccountRequest = z.infer<typeof createStudentAccountReq
 export type CreateStudentAccountResponse = z.infer<typeof createStudentAccountResponseSchema>;
 export type CatalogOption = z.infer<typeof catalogOptionSchema>;
 export type AdminCatalogOptionsResponse = z.infer<typeof adminCatalogOptionsResponseSchema>;
+export type SubjectSummary = z.infer<typeof subjectSummarySchema>;
+export type StudentSubjectsResponse = z.infer<typeof studentSubjectsResponseSchema>;
