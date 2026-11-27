@@ -49,6 +49,17 @@ export const createStudentAccountResponseSchema = z
   .object({ account: identitySchema, studentId: z.uuid(), enrollmentId: z.uuid() })
   .strict();
 
+export const catalogOptionSchema = z
+  .object({ id: z.uuid(), code: z.string(), name: z.string() })
+  .strict();
+
+export const adminCatalogOptionsResponseSchema = z
+  .object({
+    courses: z.array(catalogOptionSchema),
+    periods: z.array(catalogOptionSchema),
+  })
+  .strict();
+
 export type Identity = z.infer<typeof identitySchema>;
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
@@ -57,3 +68,5 @@ export type DisableAccountRequest = z.infer<typeof disableAccountRequestSchema>;
 export type ConsumePasswordResetRequest = z.infer<typeof consumePasswordResetRequestSchema>;
 export type CreateStudentAccountRequest = z.infer<typeof createStudentAccountRequestSchema>;
 export type CreateStudentAccountResponse = z.infer<typeof createStudentAccountResponseSchema>;
+export type CatalogOption = z.infer<typeof catalogOptionSchema>;
+export type AdminCatalogOptionsResponse = z.infer<typeof adminCatalogOptionsResponseSchema>;

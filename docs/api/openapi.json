@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "Plataforma Estudantil — Acesso", "version": "0.2.0" },
+  "info": { "title": "Plataforma Estudantil — Acesso", "version": "0.3.0" },
   "servers": [{ "url": "/" }],
   "paths": {
     "/health": {
@@ -95,6 +95,19 @@
           "404": { "$ref": "#/components/responses/NotFound" },
           "409": { "$ref": "#/components/responses/Conflict" },
           "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/admin/catalog-options": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Cursos e períodos ativos ordenados por código",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminCatalogOptionsResponse" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
           "500": { "$ref": "#/components/responses/InternalError" }
         }
       }
@@ -224,6 +237,23 @@
         "properties": {
           "currentPassword": { "type": "string", "minLength": 1, "maxLength": 256 },
           "newPassword": { "type": "string", "minLength": 12, "maxLength": 256 }
+        }
+      },
+      "CatalogOption": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "code", "name"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "AdminCatalogOptionsResponse": {
+        "type": "object", "additionalProperties": false,
+        "required": ["courses", "periods"],
+        "properties": {
+          "courses": { "type": "array", "items": { "$ref": "#/components/schemas/CatalogOption" } },
+          "periods": { "type": "array", "items": { "$ref": "#/components/schemas/CatalogOption" } }
         }
       },
       "CreateStudentAccountRequest": {

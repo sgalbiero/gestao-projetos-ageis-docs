@@ -9,6 +9,7 @@ const unusedService: AccessService = {
   authenticate: () => Promise.resolve({ status: 'invalid' }),
   getIdentity: () => Promise.resolve(undefined),
   changePassword: () => Promise.resolve({ status: 'invalid' }),
+  getAdminCatalogOptions: () => Promise.resolve({ status: 'forbidden' }),
   createStudentAccount: () => Promise.resolve({ status: 'invalid' }),
   disableAccount: () => Promise.resolve({ status: 'forbidden' }),
   createPasswordReset: () => Promise.resolve({ status: 'forbidden' }),

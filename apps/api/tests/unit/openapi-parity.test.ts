@@ -116,5 +116,13 @@ describe('paridade manual verificável do OpenAPI', () => {
     expect(openapi.components.schemas.CreateStudentAccountResponse?.additionalProperties).toBe(
       false,
     );
+    expect(
+      openapi.paths['/api/v1/admin/catalog-options']?.get?.responses?.['200']?.content?.[
+        'application/json'
+      ]?.schema?.$ref,
+    ).toBe('#/components/schemas/AdminCatalogOptionsResponse');
+    expect(openapi.components.schemas.AdminCatalogOptionsResponse?.additionalProperties).toBe(
+      false,
+    );
   });
 });

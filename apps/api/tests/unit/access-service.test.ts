@@ -296,6 +296,70 @@ const admin = {
   mustChangePassword: false,
 };
 
+describe('PrismaAccessService — catálogo administrativo', () => {
+  it('lista somente opções ativas ordenadas por código e revalida o administrador', async () => {
+    const accountFindFirst = vi.fn(() => Promise.resolve({ id: admin.id }));
+    const courseFindMany = vi.fn(() =>
+      Promise.resolve([
+        {
+          id: '55555555-5555-4555-8555-555555555555',
+          code: 'CURSO-A',
+          name: 'Curso A',
+        },
+      ]),
+    );
+    const periodFindMany = vi.fn(() =>
+      Promise.resolve([
+        {
+          id: '66666666-6666-4666-8666-666666666666',
+          code: '2026.1',
+          name: 'Primeiro período de 2026',
+        },
+      ]),
+    );
+    const database = {
+      account: { findFirst: accountFindFirst },
+      course: { findMany: courseFindMany },
+      academicPeriod: { findMany: periodFindMany },
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+
+    await expect(service.getAdminCatalogOptions(admin)).resolves.toEqual({
+      status: 'ok',
+      value: {
+        courses: [
+          {
+            id: '55555555-5555-4555-8555-555555555555',
+            code: 'CURSO-A',
+            name: 'Curso A',
+          },
+        ],
+        periods: [
+          {
+            id: '66666666-6666-4666-8666-666666666666',
+            code: '2026.1',
+            name: 'Primeiro período de 2026',
+          },
+        ],
+      },
+    });
+    expect(accountFindFirst).toHaveBeenCalledWith({
+      where: { id: admin.id, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true },
+    });
+    expect(courseFindMany).toHaveBeenCalledWith({
+      where: { active: true },
+      orderBy: { code: 'asc' },
+      select: { id: true, code: true, name: true },
+    });
+    expect(periodFindMany).toHaveBeenCalledWith({
+      where: { active: true },
+      orderBy: { code: 'asc' },
+      select: { id: true, code: true, name: true },
+    });
+  });
+});
+
 const studentInput = {
   name: 'Aluna Fictícia',
   login: 'aluna@piloto.invalid',

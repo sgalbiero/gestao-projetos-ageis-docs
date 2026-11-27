@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 import type {
+  AdminCatalogOptionsResponse,
   ChangePasswordRequest,
   ConsumePasswordResetRequest,
   CreateStudentAccountRequest,
@@ -294,6 +295,30 @@ export class PrismaAccessService implements AccessService {
       }
       throw error;
     }
+  }
+
+  async getAdminCatalogOptions(
+    actor: Identity,
+  ): Promise<ServiceResult<AdminCatalogOptionsResponse>> {
+    if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
+    const [activeActor, courses, periods] = await Promise.all([
+      this.database.account.findFirst({
+        where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+        select: { id: true },
+      }),
+      this.database.course.findMany({
+        where: { active: true },
+        orderBy: { code: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+      this.database.academicPeriod.findMany({
+        where: { active: true },
+        orderBy: { code: 'asc' },
+        select: { id: true, code: true, name: true },
+      }),
+    ]);
+    if (!activeActor) return { status: 'forbidden' };
+    return { status: 'ok', value: { courses, periods } };
   }
 
   async disableAccount(

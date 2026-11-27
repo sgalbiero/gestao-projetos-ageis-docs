@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
 import {
+  adminCatalogOptionsResponseSchema,
   apiErrorResponseSchema,
   changePasswordRequestSchema,
   consumePasswordResetRequestSchema,
@@ -376,6 +377,22 @@ export function createApp(options: AppOptions) {
         );
       }
       return response.status(201).json(result.value);
+    },
+  );
+
+  app.get(
+    '/api/v1/admin/catalog-options',
+    requireIdentity,
+    requirePasswordChanged,
+    requireRole('ADMIN'),
+    async (_request, response) => {
+      const result = await options.accessService.getAdminCatalogOptions(
+        response.locals.identity as Identity,
+      );
+      if (result.status !== 'ok') {
+        return sendError(response, 403, 'FORBIDDEN', response.locals.correlationId as string);
+      }
+      return response.status(200).json(adminCatalogOptionsResponseSchema.parse(result.value));
     },
   );
 

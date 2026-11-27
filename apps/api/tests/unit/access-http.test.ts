@@ -31,6 +31,7 @@ function fakeService(
       ),
     getIdentity: (id) => Promise.resolve(id === identity.id ? identity : undefined),
     changePassword: () => Promise.resolve({ status: 'ok', value: identity }),
+    getAdminCatalogOptions: () => Promise.resolve({ status: 'forbidden' }),
     createStudentAccount: () => Promise.resolve({ status: 'forbidden' }),
     disableAccount: () => Promise.resolve({ status: 'forbidden' }),
     createPasswordReset: () => Promise.resolve({ status: 'forbidden' }),
@@ -276,5 +277,72 @@ describe('fatia HTTP de acesso', () => {
       .set('Origin', 'http://localhost:5173')
       .set('X-CSRF-Token', token)
       .expect(201);
+  });
+
+  it('restringe o catálogo ao administrador sem troca de senha pendente', async () => {
+    await request(app()).get('/api/v1/admin/catalog-options').expect(401);
+
+    const studentAgent = request.agent(app());
+    const studentCsrf = await studentAgent.get('/api/v1/csrf').expect(200);
+    await studentAgent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(studentCsrf.body as unknown).csrfToken)
+      .send({ login: 'aluna@piloto.invalid', password: 'senha-ficticia' })
+      .expect(200);
+    await studentAgent.get('/api/v1/admin/catalog-options').expect(403);
+
+    const admin: Identity = {
+      ...student,
+      id: '44444444-4444-4444-8444-444444444444',
+      role: 'ADMIN',
+    };
+    const service = fakeService(admin, {
+      getAdminCatalogOptions: () =>
+        Promise.resolve({
+          status: 'ok',
+          value: {
+            courses: [
+              {
+                id: '55555555-5555-4555-8555-555555555555',
+                code: 'CURSO-A',
+                name: 'Curso A',
+              },
+            ],
+            periods: [
+              {
+                id: '66666666-6666-4666-8666-666666666666',
+                code: '2026.1',
+                name: 'Primeiro período de 2026',
+              },
+            ],
+          },
+        }),
+    });
+    const adminAgent = request.agent(app(service));
+    const adminCsrf = await adminAgent.get('/api/v1/csrf').expect(200);
+    await adminAgent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(adminCsrf.body as unknown).csrfToken)
+      .send({ login: 'admin@piloto.invalid', password: 'senha-ficticia' })
+      .expect(200);
+    const response = await adminAgent.get('/api/v1/admin/catalog-options').expect(200);
+    expect(response.body).toEqual({
+      courses: [
+        {
+          id: '55555555-5555-4555-8555-555555555555',
+          code: 'CURSO-A',
+          name: 'Curso A',
+        },
+      ],
+      periods: [
+        {
+          id: '66666666-6666-4666-8666-666666666666',
+          code: '2026.1',
+          name: 'Primeiro período de 2026',
+        },
+      ],
+    });
   });
 });

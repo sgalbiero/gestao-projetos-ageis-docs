@@ -6,6 +6,8 @@ export {
 } from './contracts/api-error.js';
 export {
   changePasswordRequestSchema,
+  adminCatalogOptionsResponseSchema,
+  catalogOptionSchema,
   consumePasswordResetRequestSchema,
   createStudentAccountRequestSchema,
   createStudentAccountResponseSchema,
@@ -18,6 +20,8 @@ export {
   roleSchema,
   sessionResponseSchema,
   type ChangePasswordRequest,
+  type AdminCatalogOptionsResponse,
+  type CatalogOption,
   type ConsumePasswordResetRequest,
   type CreateStudentAccountRequest,
   type CreateStudentAccountResponse,

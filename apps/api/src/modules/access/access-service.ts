@@ -1,4 +1,5 @@
 import type {
+  AdminCatalogOptionsResponse,
   ChangePasswordRequest,
   ConsumePasswordResetRequest,
   CreateStudentAccountRequest,
@@ -21,6 +22,7 @@ export interface AccessService {
   authenticate(input: LoginRequest): Promise<AuthenticationResult>;
   getIdentity(accountId: string): Promise<Identity | undefined>;
   changePassword(accountId: string, input: ChangePasswordRequest): Promise<ServiceResult<Identity>>;
+  getAdminCatalogOptions(actor: Identity): Promise<ServiceResult<AdminCatalogOptionsResponse>>;
   createStudentAccount(
     actor: Identity,
     idempotencyKey: string,
