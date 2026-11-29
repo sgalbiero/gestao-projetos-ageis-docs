@@ -1,10 +1,12 @@
 import { type SyntheticEvent } from 'react';
 
-import { Alert, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Divider, Stack, TextField, Typography } from '@mui/material';
 import { type AdminCatalogOptionsResponse, type CreateStudentAccountRequest } from '@gestao/shared';
 
+import { ContentSection } from '../../shared/layout/ContentSection.js';
 import { formValue } from '../../shared/forms/form-data.js';
 import { type Feedback } from '../../shared/feedback.js';
+import { StatusPanel } from '../../shared/states/StatusPanel.js';
 import { CoursePeriodFields } from './CoursePeriodFields.js';
 
 interface CreateStudentAccountPanelProps {
@@ -44,50 +46,93 @@ export function CreateStudentAccountPanel({
   }
 
   return (
-    <Paper component="section" elevation={2} sx={{ p: 3 }}>
-      <Stack
-        spacing={2}
-        component="form"
-        onSubmit={(event) => void submit(event)}
-        aria-busy={createBusy}
+    <Box component="form" onSubmit={(event) => void submit(event)} aria-busy={createBusy}>
+      <ContentSection
+        title="Criar conta de aluno"
+        description="Cadastre a conta e o vínculo acadêmico inicial usando opções ativas do catálogo."
       >
-        <Typography variant="h5">Criar conta de aluno</Typography>
-        {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
-        {catalogLoading && <Typography role="status">Carregando cursos e períodos…</Typography>}
-        {catalogError && (
-          <Alert
-            severity="error"
-            action={
-              <Button color="inherit" size="small" onClick={() => void onRetryCatalog()}>
-                Tentar novamente
-              </Button>
-            }
-          >
-            Não foi possível carregar cursos e períodos.
-          </Alert>
-        )}
-        {!catalogLoading &&
-          !catalogError &&
-          catalog &&
-          (catalog.courses.length === 0 || catalog.periods.length === 0) && (
-            <Alert severity="info">
-              Não há curso e período ativos disponíveis para o cadastro.
-            </Alert>
+        <Stack spacing={3}>
+          {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
+          {catalogLoading && (
+            <StatusPanel
+              state="loading"
+              title="Carregando catálogo"
+              description="Buscando cursos e períodos ativos para este cadastro."
+            />
           )}
-        <TextField required name="name" label="Nome" />
-        <TextField required name="studentLogin" label="Login fictício" />
-        <TextField
-          required
-          type="password"
-          name="temporaryPassword"
-          label="Senha temporária"
-          slotProps={{ htmlInput: { minLength: 12 } }}
-        />
-        <CoursePeriodFields catalog={catalog} disabled={catalogLoading || Boolean(catalogError)} />
-        <Button disabled={createBusy || catalogUnavailable} type="submit" variant="contained">
-          {createBusy ? 'Criando…' : 'Criar aluno'}
-        </Button>
-      </Stack>
-    </Paper>
+          {catalogError && (
+            <StatusPanel
+              state="error"
+              title="Não foi possível carregar cursos e períodos."
+              description="Tente novamente antes de preencher o vínculo acadêmico."
+              actionLabel="Tentar novamente"
+              onAction={() => {
+                void onRetryCatalog();
+              }}
+            />
+          )}
+          {!catalogLoading &&
+            !catalogError &&
+            catalog &&
+            (catalog.courses.length === 0 || catalog.periods.length === 0) && (
+              <StatusPanel
+                state="empty"
+                title="Não há curso e período ativos disponíveis para o cadastro."
+                description="O cadastro permanece indisponível até que o catálogo tenha ambas as opções."
+              />
+            )}
+          <Box>
+            <Typography variant="h3" component="h3">
+              Dados da conta
+            </Typography>
+            <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
+              Informe somente dados fictícios autorizados para o piloto.
+            </Typography>
+          </Box>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}
+          >
+            <TextField required name="name" label="Nome" />
+            <TextField required name="studentLogin" label="Login fictício" />
+            <TextField
+              required
+              type="password"
+              name="temporaryPassword"
+              label="Senha temporária"
+              helperText="Use no mínimo 12 caracteres."
+              slotProps={{ htmlInput: { minLength: 12 } }}
+              sx={{ gridColumn: { md: '1 / -1' } }}
+            />
+          </Box>
+          <Divider />
+          <Box>
+            <Typography variant="h3" component="h3">
+              Vínculo acadêmico
+            </Typography>
+            <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
+              Curso e período são selecionados de forma independente conforme o catálogo aprovado.
+            </Typography>
+          </Box>
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}
+          >
+            <CoursePeriodFields
+              catalog={catalog}
+              disabled={catalogLoading || Boolean(catalogError)}
+            />
+          </Box>
+          <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
+            <Button
+              disabled={createBusy || catalogUnavailable}
+              type="submit"
+              variant="contained"
+              sx={{ width: { xs: '100%', sm: 'auto' } }}
+            >
+              {createBusy ? 'Criando…' : 'Criar aluno'}
+            </Button>
+          </Stack>
+        </Stack>
+      </ContentSection>
+    </Box>
   );
 }

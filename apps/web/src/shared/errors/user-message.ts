@@ -9,5 +9,14 @@ export function userMessage(error: unknown) {
   if (error.code === 'VALIDATION_FAILED') {
     return 'Confira os campos informados e os requisitos de senha.';
   }
+  if (error.code === 'VERSION_CONFLICT') {
+    return 'Os dados mudaram desde a última consulta. Atualize a página antes de tentar novamente.';
+  }
+  if (error.code === 'RESOURCE_NOT_FOUND') {
+    return 'O recurso não está mais disponível para esta operação.';
+  }
+  if (error.code === 'FORBIDDEN') {
+    return 'Sua conta não tem permissão para concluir esta operação.';
+  }
   return error.message;
 }

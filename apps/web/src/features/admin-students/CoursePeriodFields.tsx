@@ -16,6 +16,7 @@ export function CoursePeriodFields({ catalog, disabled }: CoursePeriodFieldsProp
         label="Curso"
         defaultValue=""
         disabled={disabled || !catalog?.courses.length}
+        helperText="Selecione um curso ativo."
       >
         <MenuItem value="" disabled>
           Selecione um curso
@@ -33,6 +34,7 @@ export function CoursePeriodFields({ catalog, disabled }: CoursePeriodFieldsProp
         label="Período"
         defaultValue=""
         disabled={disabled || !catalog?.periods.length}
+        helperText="Selecione um período ativo."
       >
         <MenuItem value="" disabled>
           Selecione um período

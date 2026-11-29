@@ -1,7 +1,8 @@
 import { type SyntheticEvent } from 'react';
 
-import { Alert, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material';
 
+import { ContentSection } from '../../shared/layout/ContentSection.js';
 import { formValue } from '../../shared/forms/form-data.js';
 import { type Feedback } from '../../shared/feedback.js';
 
@@ -25,29 +26,37 @@ export function PasswordChangeForm({
   }
 
   return (
-    <Paper component="section" elevation={2} sx={{ p: 3 }}>
-      <Stack spacing={2} component="form" onSubmit={submit} aria-busy={busy}>
-        <Typography variant="h5">Troca obrigatória de senha</Typography>
-        {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
-        <TextField
-          required
-          type="password"
-          name="currentPassword"
-          label="Senha atual"
-          autoComplete="current-password"
-        />
-        <TextField
-          required
-          type="password"
-          name="newPassword"
-          label="Nova senha (mínimo 12 caracteres)"
-          autoComplete="new-password"
-          slotProps={{ htmlInput: { minLength: 12 } }}
-        />
-        <Button disabled={disabled} type="submit" variant="contained">
-          {busy ? 'Atualizando…' : 'Atualizar senha'}
-        </Button>
-      </Stack>
-    </Paper>
+    <Box component="form" onSubmit={submit} aria-busy={busy}>
+      <ContentSection
+        title="Troca obrigatória de senha"
+        description="Atualize sua credencial antes de acessar os demais recursos da plataforma."
+        accent
+      >
+        <Stack spacing={2.5}>
+          {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
+          <TextField
+            required
+            type="password"
+            name="currentPassword"
+            label="Senha atual"
+            autoComplete="current-password"
+          />
+          <TextField
+            required
+            type="password"
+            name="newPassword"
+            label="Nova senha (mínimo 12 caracteres)"
+            autoComplete="new-password"
+            slotProps={{ htmlInput: { minLength: 12 } }}
+          />
+          <Button disabled={disabled} type="submit" variant="contained">
+            {busy ? 'Atualizando…' : 'Atualizar senha'}
+          </Button>
+          <Typography variant="caption" color="text.secondary">
+            A nova senha deve ter no mínimo 12 caracteres.
+          </Typography>
+        </Stack>
+      </ContentSection>
+    </Box>
   );
 }

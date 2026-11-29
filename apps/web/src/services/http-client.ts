@@ -49,7 +49,7 @@ async function ensureCsrf() {
 
 export async function mutate(
   path: string,
-  method: 'POST' | 'DELETE',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   body?: unknown,
   headers: Record<string, string> = {},
 ): Promise<unknown> {

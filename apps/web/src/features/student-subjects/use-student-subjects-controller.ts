@@ -5,7 +5,7 @@ import { type StudentSubjectsResponse } from '@gestao/shared';
 import { loadSubjects } from '../../services/student-subjects-api.js';
 import { userMessage } from '../../shared/errors/user-message.js';
 
-export function useStudentSubjectsController() {
+export function useStudentSubjectsController(enabled: boolean) {
   const [subjects, setSubjects] = useState<StudentSubjectsResponse>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
@@ -34,6 +34,12 @@ export function useStudentSubjectsController() {
       if (mounted.current) setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (enabled && subjects === undefined && !refreshInFlight.current) {
+      void refresh();
+    }
+  }, [enabled, refresh, subjects]);
 
   return { error, loading, refresh, subjects };
 }
