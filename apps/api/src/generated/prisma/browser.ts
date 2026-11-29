@@ -33,6 +33,21 @@ export type Student = Prisma.StudentModel
  */
 export type Professor = Prisma.ProfessorModel
 /**
+ * Model CourseCoordinator
+ * 
+ */
+export type CourseCoordinator = Prisma.CourseCoordinatorModel
+/**
+ * Model AcademicTerm
+ * 
+ */
+export type AcademicTerm = Prisma.AcademicTermModel
+/**
+ * Model Institution
+ * 
+ */
+export type Institution = Prisma.InstitutionModel
+/**
  * Model Course
  * 
  */
@@ -42,6 +57,11 @@ export type Course = Prisma.CourseModel
  * 
  */
 export type AcademicPeriod = Prisma.AcademicPeriodModel
+/**
+ * Model ClassGroup
+ * 
+ */
+export type ClassGroup = Prisma.ClassGroupModel
 /**
  * Model Subject
  * 
@@ -57,6 +77,31 @@ export type SubjectOffering = Prisma.SubjectOfferingModel
  * 
  */
 export type StudentEnrollment = Prisma.StudentEnrollmentModel
+/**
+ * Model CourseCoordinatorAssignment
+ * 
+ */
+export type CourseCoordinatorAssignment = Prisma.CourseCoordinatorAssignmentModel
+/**
+ * Model ClassMeeting
+ * 
+ */
+export type ClassMeeting = Prisma.ClassMeetingModel
+/**
+ * Model AttendanceEntry
+ * 
+ */
+export type AttendanceEntry = Prisma.AttendanceEntryModel
+/**
+ * Model Grade
+ * 
+ */
+export type Grade = Prisma.GradeModel
+/**
+ * Model ClassSchedule
+ * 
+ */
+export type ClassSchedule = Prisma.ClassScheduleModel
 /**
  * Model ProfessorAssignment
  * 

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { studentSubjectsResponseSchema } from '@gestao/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DatabaseClient } from '../../src/infrastructure/database/client.js';
@@ -11,6 +12,67 @@ vi.mock('../../src/security/password.js', () => ({
     Promise.resolve(password === 'correct-password' && encoded === 'valid-hash'),
   ),
 }));
+
+describe('PrismaAccessService — consulta discente', () => {
+  it('expõe somente os campos públicos do termo letivo', async () => {
+    const database = {
+      student: {
+        findFirst: () =>
+          Promise.resolve({
+            id: '11111111-1111-4111-8111-111111111111',
+            enrollments: [
+              {
+                courseId: '22222222-2222-4222-8222-222222222222',
+                periodId: '33333333-3333-4333-8333-333333333333',
+                classGroupId: '44444444-4444-4444-8444-444444444444',
+              },
+            ],
+          }),
+      },
+      subjectOffering: {
+        findMany: () =>
+          Promise.resolve([
+            {
+              id: '55555555-5555-4555-8555-555555555555',
+              subject: {
+                id: '66666666-6666-4666-8666-666666666666',
+                code: 'MAT-DIS',
+                name: 'Matemática Discreta',
+              },
+              assignments: [],
+              schedules: [],
+              classGroup: {
+                id: '44444444-4444-4444-8444-444444444444',
+                code: 'ES-4-NOTURNO',
+                name: 'Engenharia de Software — 4º período',
+                shift: 'NOTURNO',
+                term: {
+                  id: '77777777-7777-4777-8777-777777777777',
+                  code: '2/2026',
+                  year: 2026,
+                  semester: 2,
+                  active: true,
+                  createdAt: new Date('2026-11-29T00:00:00.000Z'),
+                  updatedAt: new Date('2026-11-29T00:00:00.000Z'),
+                },
+              },
+            },
+          ]),
+      },
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+
+    const result = await service.getStudentSubjects('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') throw new Error('Consulta discente deveria passar.');
+    expect(studentSubjectsResponseSchema.parse(result.value)[0]?.term).toEqual({
+      code: '2/2026',
+      year: 2026,
+      semester: 2,
+    });
+  });
+});
 
 interface ThrottleRow {
   keyHash: string;
@@ -409,6 +471,12 @@ function studentAccountDatabase(
         },
         academicPeriod: {
           findFirst: () => Promise.resolve(referencesActive ? { id: studentInput.periodId } : null),
+        },
+        academicTerm: {
+          findFirst: () =>
+            Promise.resolve(
+              referencesActive ? { id: '99999999-9999-4999-8999-999999999999' } : null,
+            ),
         },
         student: {
           create: () => Promise.resolve({ id: '77777777-7777-4777-8777-777777777777' }),

@@ -234,6 +234,7 @@ export type AcademicPeriodWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"AcademicPeriod"> | Date | string
   offerings?: Prisma.SubjectOfferingListRelationFilter
   enrollments?: Prisma.StudentEnrollmentListRelationFilter
+  classes?: Prisma.ClassGroupListRelationFilter
 }
 
 export type AcademicPeriodOrderByWithRelationInput = {
@@ -246,6 +247,7 @@ export type AcademicPeriodOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   offerings?: Prisma.SubjectOfferingOrderByRelationAggregateInput
   enrollments?: Prisma.StudentEnrollmentOrderByRelationAggregateInput
+  classes?: Prisma.ClassGroupOrderByRelationAggregateInput
 }
 
 export type AcademicPeriodWhereUniqueInput = Prisma.AtLeast<{
@@ -261,6 +263,7 @@ export type AcademicPeriodWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"AcademicPeriod"> | Date | string
   offerings?: Prisma.SubjectOfferingListRelationFilter
   enrollments?: Prisma.StudentEnrollmentListRelationFilter
+  classes?: Prisma.ClassGroupListRelationFilter
 }, "id" | "code">
 
 export type AcademicPeriodOrderByWithAggregationInput = {
@@ -301,6 +304,7 @@ export type AcademicPeriodCreateInput = {
   updatedAt?: Date | string
   offerings?: Prisma.SubjectOfferingCreateNestedManyWithoutPeriodInput
   enrollments?: Prisma.StudentEnrollmentCreateNestedManyWithoutPeriodInput
+  classes?: Prisma.ClassGroupCreateNestedManyWithoutPeriodInput
 }
 
 export type AcademicPeriodUncheckedCreateInput = {
@@ -313,6 +317,7 @@ export type AcademicPeriodUncheckedCreateInput = {
   updatedAt?: Date | string
   offerings?: Prisma.SubjectOfferingUncheckedCreateNestedManyWithoutPeriodInput
   enrollments?: Prisma.StudentEnrollmentUncheckedCreateNestedManyWithoutPeriodInput
+  classes?: Prisma.ClassGroupUncheckedCreateNestedManyWithoutPeriodInput
 }
 
 export type AcademicPeriodUpdateInput = {
@@ -325,6 +330,7 @@ export type AcademicPeriodUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offerings?: Prisma.SubjectOfferingUpdateManyWithoutPeriodNestedInput
   enrollments?: Prisma.StudentEnrollmentUpdateManyWithoutPeriodNestedInput
+  classes?: Prisma.ClassGroupUpdateManyWithoutPeriodNestedInput
 }
 
 export type AcademicPeriodUncheckedUpdateInput = {
@@ -337,6 +343,7 @@ export type AcademicPeriodUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offerings?: Prisma.SubjectOfferingUncheckedUpdateManyWithoutPeriodNestedInput
   enrollments?: Prisma.StudentEnrollmentUncheckedUpdateManyWithoutPeriodNestedInput
+  classes?: Prisma.ClassGroupUncheckedUpdateManyWithoutPeriodNestedInput
 }
 
 export type AcademicPeriodCreateManyInput = {
@@ -412,6 +419,20 @@ export type AcademicPeriodScalarRelationFilter = {
   isNot?: Prisma.AcademicPeriodWhereInput
 }
 
+export type AcademicPeriodCreateNestedOneWithoutClassesInput = {
+  create?: Prisma.XOR<Prisma.AcademicPeriodCreateWithoutClassesInput, Prisma.AcademicPeriodUncheckedCreateWithoutClassesInput>
+  connectOrCreate?: Prisma.AcademicPeriodCreateOrConnectWithoutClassesInput
+  connect?: Prisma.AcademicPeriodWhereUniqueInput
+}
+
+export type AcademicPeriodUpdateOneRequiredWithoutClassesNestedInput = {
+  create?: Prisma.XOR<Prisma.AcademicPeriodCreateWithoutClassesInput, Prisma.AcademicPeriodUncheckedCreateWithoutClassesInput>
+  connectOrCreate?: Prisma.AcademicPeriodCreateOrConnectWithoutClassesInput
+  upsert?: Prisma.AcademicPeriodUpsertWithoutClassesInput
+  connect?: Prisma.AcademicPeriodWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicPeriodUpdateToOneWithWhereWithoutClassesInput, Prisma.AcademicPeriodUpdateWithoutClassesInput>, Prisma.AcademicPeriodUncheckedUpdateWithoutClassesInput>
+}
+
 export type AcademicPeriodCreateNestedOneWithoutOfferingsInput = {
   create?: Prisma.XOR<Prisma.AcademicPeriodCreateWithoutOfferingsInput, Prisma.AcademicPeriodUncheckedCreateWithoutOfferingsInput>
   connectOrCreate?: Prisma.AcademicPeriodCreateOrConnectWithoutOfferingsInput
@@ -440,6 +461,70 @@ export type AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicPeriodUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.AcademicPeriodUpdateWithoutEnrollmentsInput>, Prisma.AcademicPeriodUncheckedUpdateWithoutEnrollmentsInput>
 }
 
+export type AcademicPeriodCreateWithoutClassesInput = {
+  id?: string
+  code: string
+  name: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  offerings?: Prisma.SubjectOfferingCreateNestedManyWithoutPeriodInput
+  enrollments?: Prisma.StudentEnrollmentCreateNestedManyWithoutPeriodInput
+}
+
+export type AcademicPeriodUncheckedCreateWithoutClassesInput = {
+  id?: string
+  code: string
+  name: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  offerings?: Prisma.SubjectOfferingUncheckedCreateNestedManyWithoutPeriodInput
+  enrollments?: Prisma.StudentEnrollmentUncheckedCreateNestedManyWithoutPeriodInput
+}
+
+export type AcademicPeriodCreateOrConnectWithoutClassesInput = {
+  where: Prisma.AcademicPeriodWhereUniqueInput
+  create: Prisma.XOR<Prisma.AcademicPeriodCreateWithoutClassesInput, Prisma.AcademicPeriodUncheckedCreateWithoutClassesInput>
+}
+
+export type AcademicPeriodUpsertWithoutClassesInput = {
+  update: Prisma.XOR<Prisma.AcademicPeriodUpdateWithoutClassesInput, Prisma.AcademicPeriodUncheckedUpdateWithoutClassesInput>
+  create: Prisma.XOR<Prisma.AcademicPeriodCreateWithoutClassesInput, Prisma.AcademicPeriodUncheckedCreateWithoutClassesInput>
+  where?: Prisma.AcademicPeriodWhereInput
+}
+
+export type AcademicPeriodUpdateToOneWithWhereWithoutClassesInput = {
+  where?: Prisma.AcademicPeriodWhereInput
+  data: Prisma.XOR<Prisma.AcademicPeriodUpdateWithoutClassesInput, Prisma.AcademicPeriodUncheckedUpdateWithoutClassesInput>
+}
+
+export type AcademicPeriodUpdateWithoutClassesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  offerings?: Prisma.SubjectOfferingUpdateManyWithoutPeriodNestedInput
+  enrollments?: Prisma.StudentEnrollmentUpdateManyWithoutPeriodNestedInput
+}
+
+export type AcademicPeriodUncheckedUpdateWithoutClassesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  offerings?: Prisma.SubjectOfferingUncheckedUpdateManyWithoutPeriodNestedInput
+  enrollments?: Prisma.StudentEnrollmentUncheckedUpdateManyWithoutPeriodNestedInput
+}
+
 export type AcademicPeriodCreateWithoutOfferingsInput = {
   id?: string
   code: string
@@ -449,6 +534,7 @@ export type AcademicPeriodCreateWithoutOfferingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.StudentEnrollmentCreateNestedManyWithoutPeriodInput
+  classes?: Prisma.ClassGroupCreateNestedManyWithoutPeriodInput
 }
 
 export type AcademicPeriodUncheckedCreateWithoutOfferingsInput = {
@@ -460,6 +546,7 @@ export type AcademicPeriodUncheckedCreateWithoutOfferingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.StudentEnrollmentUncheckedCreateNestedManyWithoutPeriodInput
+  classes?: Prisma.ClassGroupUncheckedCreateNestedManyWithoutPeriodInput
 }
 
 export type AcademicPeriodCreateOrConnectWithoutOfferingsInput = {
@@ -487,6 +574,7 @@ export type AcademicPeriodUpdateWithoutOfferingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.StudentEnrollmentUpdateManyWithoutPeriodNestedInput
+  classes?: Prisma.ClassGroupUpdateManyWithoutPeriodNestedInput
 }
 
 export type AcademicPeriodUncheckedUpdateWithoutOfferingsInput = {
@@ -498,6 +586,7 @@ export type AcademicPeriodUncheckedUpdateWithoutOfferingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.StudentEnrollmentUncheckedUpdateManyWithoutPeriodNestedInput
+  classes?: Prisma.ClassGroupUncheckedUpdateManyWithoutPeriodNestedInput
 }
 
 export type AcademicPeriodCreateWithoutEnrollmentsInput = {
@@ -509,6 +598,7 @@ export type AcademicPeriodCreateWithoutEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   offerings?: Prisma.SubjectOfferingCreateNestedManyWithoutPeriodInput
+  classes?: Prisma.ClassGroupCreateNestedManyWithoutPeriodInput
 }
 
 export type AcademicPeriodUncheckedCreateWithoutEnrollmentsInput = {
@@ -520,6 +610,7 @@ export type AcademicPeriodUncheckedCreateWithoutEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   offerings?: Prisma.SubjectOfferingUncheckedCreateNestedManyWithoutPeriodInput
+  classes?: Prisma.ClassGroupUncheckedCreateNestedManyWithoutPeriodInput
 }
 
 export type AcademicPeriodCreateOrConnectWithoutEnrollmentsInput = {
@@ -547,6 +638,7 @@ export type AcademicPeriodUpdateWithoutEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offerings?: Prisma.SubjectOfferingUpdateManyWithoutPeriodNestedInput
+  classes?: Prisma.ClassGroupUpdateManyWithoutPeriodNestedInput
 }
 
 export type AcademicPeriodUncheckedUpdateWithoutEnrollmentsInput = {
@@ -558,6 +650,7 @@ export type AcademicPeriodUncheckedUpdateWithoutEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offerings?: Prisma.SubjectOfferingUncheckedUpdateManyWithoutPeriodNestedInput
+  classes?: Prisma.ClassGroupUncheckedUpdateManyWithoutPeriodNestedInput
 }
 
 
@@ -568,11 +661,13 @@ export type AcademicPeriodUncheckedUpdateWithoutEnrollmentsInput = {
 export type AcademicPeriodCountOutputType = {
   offerings: number
   enrollments: number
+  classes: number
 }
 
 export type AcademicPeriodCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   offerings?: boolean | AcademicPeriodCountOutputTypeCountOfferingsArgs
   enrollments?: boolean | AcademicPeriodCountOutputTypeCountEnrollmentsArgs
+  classes?: boolean | AcademicPeriodCountOutputTypeCountClassesArgs
 }
 
 /**
@@ -599,6 +694,13 @@ export type AcademicPeriodCountOutputTypeCountEnrollmentsArgs<ExtArgs extends ru
   where?: Prisma.StudentEnrollmentWhereInput
 }
 
+/**
+ * AcademicPeriodCountOutputType without action
+ */
+export type AcademicPeriodCountOutputTypeCountClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassGroupWhereInput
+}
+
 
 export type AcademicPeriodSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -610,6 +712,7 @@ export type AcademicPeriodSelect<ExtArgs extends runtime.Types.Extensions.Intern
   updatedAt?: boolean
   offerings?: boolean | Prisma.AcademicPeriod$offeringsArgs<ExtArgs>
   enrollments?: boolean | Prisma.AcademicPeriod$enrollmentsArgs<ExtArgs>
+  classes?: boolean | Prisma.AcademicPeriod$classesArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicPeriodCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["academicPeriod"]>
 
@@ -647,6 +750,7 @@ export type AcademicPeriodOmit<ExtArgs extends runtime.Types.Extensions.Internal
 export type AcademicPeriodInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   offerings?: boolean | Prisma.AcademicPeriod$offeringsArgs<ExtArgs>
   enrollments?: boolean | Prisma.AcademicPeriod$enrollmentsArgs<ExtArgs>
+  classes?: boolean | Prisma.AcademicPeriod$classesArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicPeriodCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AcademicPeriodIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -657,6 +761,7 @@ export type $AcademicPeriodPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     offerings: Prisma.$SubjectOfferingPayload<ExtArgs>[]
     enrollments: Prisma.$StudentEnrollmentPayload<ExtArgs>[]
+    classes: Prisma.$ClassGroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1062,6 +1167,7 @@ export interface Prisma__AcademicPeriodClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   offerings<T extends Prisma.AcademicPeriod$offeringsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicPeriod$offeringsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubjectOfferingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enrollments<T extends Prisma.AcademicPeriod$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicPeriod$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  classes<T extends Prisma.AcademicPeriod$classesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicPeriod$classesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1536,6 +1642,30 @@ export type AcademicPeriod$enrollmentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.StudentEnrollmentScalarFieldEnum | Prisma.StudentEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * AcademicPeriod.classes
+ */
+export type AcademicPeriod$classesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassGroup
+   */
+  select?: Prisma.ClassGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassGroup
+   */
+  omit?: Prisma.ClassGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassGroupInclude<ExtArgs> | null
+  where?: Prisma.ClassGroupWhereInput
+  orderBy?: Prisma.ClassGroupOrderByWithRelationInput | Prisma.ClassGroupOrderByWithRelationInput[]
+  cursor?: Prisma.ClassGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassGroupScalarFieldEnum | Prisma.ClassGroupScalarFieldEnum[]
 }
 
 /**

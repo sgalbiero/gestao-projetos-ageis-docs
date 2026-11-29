@@ -16,6 +16,10 @@ const unusedService: AccessService = {
   consumePasswordReset: () => Promise.resolve({ status: 'invalid' }),
   getStudentSelf: () => Promise.resolve({ status: 'not-found' }),
   getStudentSubjects: () => Promise.resolve({ status: 'not-found' }),
+  getProfessorClasses: () => Promise.resolve({ status: 'not-found' }),
+  getStudentAcademicRecord: () => Promise.resolve({ status: 'not-found' }),
+  saveGrade: () => Promise.resolve({ status: 'forbidden' }),
+  saveAttendanceBatch: () => Promise.resolve({ status: 'forbidden' }),
 };
 
 describe('GET /health', () => {

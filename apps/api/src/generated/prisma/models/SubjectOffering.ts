@@ -39,6 +39,7 @@ export type SubjectOfferingMinAggregateOutputType = {
   courseId: string | null
   periodId: string | null
   subjectId: string | null
+  classGroupId: string | null
   active: boolean | null
   version: number | null
   createdAt: Date | null
@@ -50,6 +51,7 @@ export type SubjectOfferingMaxAggregateOutputType = {
   courseId: string | null
   periodId: string | null
   subjectId: string | null
+  classGroupId: string | null
   active: boolean | null
   version: number | null
   createdAt: Date | null
@@ -61,6 +63,7 @@ export type SubjectOfferingCountAggregateOutputType = {
   courseId: number
   periodId: number
   subjectId: number
+  classGroupId: number
   active: number
   version: number
   createdAt: number
@@ -82,6 +85,7 @@ export type SubjectOfferingMinAggregateInputType = {
   courseId?: true
   periodId?: true
   subjectId?: true
+  classGroupId?: true
   active?: true
   version?: true
   createdAt?: true
@@ -93,6 +97,7 @@ export type SubjectOfferingMaxAggregateInputType = {
   courseId?: true
   periodId?: true
   subjectId?: true
+  classGroupId?: true
   active?: true
   version?: true
   createdAt?: true
@@ -104,6 +109,7 @@ export type SubjectOfferingCountAggregateInputType = {
   courseId?: true
   periodId?: true
   subjectId?: true
+  classGroupId?: true
   active?: true
   version?: true
   createdAt?: true
@@ -202,6 +208,7 @@ export type SubjectOfferingGroupByOutputType = {
   courseId: string
   periodId: string
   subjectId: string
+  classGroupId: string | null
   active: boolean
   version: number
   createdAt: Date
@@ -236,6 +243,7 @@ export type SubjectOfferingWhereInput = {
   courseId?: Prisma.UuidFilter<"SubjectOffering"> | string
   periodId?: Prisma.UuidFilter<"SubjectOffering"> | string
   subjectId?: Prisma.UuidFilter<"SubjectOffering"> | string
+  classGroupId?: Prisma.UuidNullableFilter<"SubjectOffering"> | string | null
   active?: Prisma.BoolFilter<"SubjectOffering"> | boolean
   version?: Prisma.IntFilter<"SubjectOffering"> | number
   createdAt?: Prisma.DateTimeFilter<"SubjectOffering"> | Date | string
@@ -243,7 +251,11 @@ export type SubjectOfferingWhereInput = {
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   period?: Prisma.XOR<Prisma.AcademicPeriodScalarRelationFilter, Prisma.AcademicPeriodWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
+  classGroup?: Prisma.XOR<Prisma.ClassGroupNullableScalarRelationFilter, Prisma.ClassGroupWhereInput> | null
   assignments?: Prisma.ProfessorAssignmentListRelationFilter
+  schedules?: Prisma.ClassScheduleListRelationFilter
+  grades?: Prisma.GradeListRelationFilter
+  meetings?: Prisma.ClassMeetingListRelationFilter
 }
 
 export type SubjectOfferingOrderByWithRelationInput = {
@@ -251,6 +263,7 @@ export type SubjectOfferingOrderByWithRelationInput = {
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -258,18 +271,23 @@ export type SubjectOfferingOrderByWithRelationInput = {
   course?: Prisma.CourseOrderByWithRelationInput
   period?: Prisma.AcademicPeriodOrderByWithRelationInput
   subject?: Prisma.SubjectOrderByWithRelationInput
+  classGroup?: Prisma.ClassGroupOrderByWithRelationInput
   assignments?: Prisma.ProfessorAssignmentOrderByRelationAggregateInput
+  schedules?: Prisma.ClassScheduleOrderByRelationAggregateInput
+  grades?: Prisma.GradeOrderByRelationAggregateInput
+  meetings?: Prisma.ClassMeetingOrderByRelationAggregateInput
 }
 
 export type SubjectOfferingWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  courseId_periodId_subjectId?: Prisma.SubjectOfferingCourseIdPeriodIdSubjectIdCompoundUniqueInput
+  classGroupId_subjectId?: Prisma.SubjectOfferingClassGroupIdSubjectIdCompoundUniqueInput
   AND?: Prisma.SubjectOfferingWhereInput | Prisma.SubjectOfferingWhereInput[]
   OR?: Prisma.SubjectOfferingWhereInput[]
   NOT?: Prisma.SubjectOfferingWhereInput | Prisma.SubjectOfferingWhereInput[]
   courseId?: Prisma.UuidFilter<"SubjectOffering"> | string
   periodId?: Prisma.UuidFilter<"SubjectOffering"> | string
   subjectId?: Prisma.UuidFilter<"SubjectOffering"> | string
+  classGroupId?: Prisma.UuidNullableFilter<"SubjectOffering"> | string | null
   active?: Prisma.BoolFilter<"SubjectOffering"> | boolean
   version?: Prisma.IntFilter<"SubjectOffering"> | number
   createdAt?: Prisma.DateTimeFilter<"SubjectOffering"> | Date | string
@@ -277,14 +295,19 @@ export type SubjectOfferingWhereUniqueInput = Prisma.AtLeast<{
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   period?: Prisma.XOR<Prisma.AcademicPeriodScalarRelationFilter, Prisma.AcademicPeriodWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
+  classGroup?: Prisma.XOR<Prisma.ClassGroupNullableScalarRelationFilter, Prisma.ClassGroupWhereInput> | null
   assignments?: Prisma.ProfessorAssignmentListRelationFilter
-}, "id" | "courseId_periodId_subjectId">
+  schedules?: Prisma.ClassScheduleListRelationFilter
+  grades?: Prisma.GradeListRelationFilter
+  meetings?: Prisma.ClassMeetingListRelationFilter
+}, "id" | "classGroupId_subjectId">
 
 export type SubjectOfferingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -304,6 +327,7 @@ export type SubjectOfferingScalarWhereWithAggregatesInput = {
   courseId?: Prisma.UuidWithAggregatesFilter<"SubjectOffering"> | string
   periodId?: Prisma.UuidWithAggregatesFilter<"SubjectOffering"> | string
   subjectId?: Prisma.UuidWithAggregatesFilter<"SubjectOffering"> | string
+  classGroupId?: Prisma.UuidNullableWithAggregatesFilter<"SubjectOffering"> | string | null
   active?: Prisma.BoolWithAggregatesFilter<"SubjectOffering"> | boolean
   version?: Prisma.IntWithAggregatesFilter<"SubjectOffering"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SubjectOffering"> | Date | string
@@ -319,7 +343,11 @@ export type SubjectOfferingCreateInput = {
   course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
   period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
   subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
   assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingUncheckedCreateInput = {
@@ -327,11 +355,15 @@ export type SubjectOfferingUncheckedCreateInput = {
   courseId: string
   periodId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingUpdateInput = {
@@ -343,7 +375,11 @@ export type SubjectOfferingUpdateInput = {
   course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
   assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateInput = {
@@ -351,11 +387,15 @@ export type SubjectOfferingUncheckedUpdateInput = {
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingCreateManyInput = {
@@ -363,6 +403,7 @@ export type SubjectOfferingCreateManyInput = {
   courseId: string
   periodId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -382,6 +423,7 @@ export type SubjectOfferingUncheckedUpdateManyInput = {
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,9 +440,8 @@ export type SubjectOfferingOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type SubjectOfferingCourseIdPeriodIdSubjectIdCompoundUniqueInput = {
-  courseId: string
-  periodId: string
+export type SubjectOfferingClassGroupIdSubjectIdCompoundUniqueInput = {
+  classGroupId: string
   subjectId: string
 }
 
@@ -409,6 +450,7 @@ export type SubjectOfferingCountOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -424,6 +466,7 @@ export type SubjectOfferingMaxOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -435,6 +478,7 @@ export type SubjectOfferingMinOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -448,6 +492,11 @@ export type SubjectOfferingSumOrderByAggregateInput = {
 export type SubjectOfferingScalarRelationFilter = {
   is?: Prisma.SubjectOfferingWhereInput
   isNot?: Prisma.SubjectOfferingWhereInput
+}
+
+export type SubjectOfferingNullableScalarRelationFilter = {
+  is?: Prisma.SubjectOfferingWhereInput | null
+  isNot?: Prisma.SubjectOfferingWhereInput | null
 }
 
 export type SubjectOfferingCreateNestedManyWithoutCourseInput = {
@@ -534,6 +583,48 @@ export type SubjectOfferingUncheckedUpdateManyWithoutPeriodNestedInput = {
   deleteMany?: Prisma.SubjectOfferingScalarWhereInput | Prisma.SubjectOfferingScalarWhereInput[]
 }
 
+export type SubjectOfferingCreateNestedManyWithoutClassGroupInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput> | Prisma.SubjectOfferingCreateWithoutClassGroupInput[] | Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput | Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput[]
+  createMany?: Prisma.SubjectOfferingCreateManyClassGroupInputEnvelope
+  connect?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+}
+
+export type SubjectOfferingUncheckedCreateNestedManyWithoutClassGroupInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput> | Prisma.SubjectOfferingCreateWithoutClassGroupInput[] | Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput | Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput[]
+  createMany?: Prisma.SubjectOfferingCreateManyClassGroupInputEnvelope
+  connect?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+}
+
+export type SubjectOfferingUpdateManyWithoutClassGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput> | Prisma.SubjectOfferingCreateWithoutClassGroupInput[] | Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput | Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput[]
+  upsert?: Prisma.SubjectOfferingUpsertWithWhereUniqueWithoutClassGroupInput | Prisma.SubjectOfferingUpsertWithWhereUniqueWithoutClassGroupInput[]
+  createMany?: Prisma.SubjectOfferingCreateManyClassGroupInputEnvelope
+  set?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  disconnect?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  delete?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  connect?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  update?: Prisma.SubjectOfferingUpdateWithWhereUniqueWithoutClassGroupInput | Prisma.SubjectOfferingUpdateWithWhereUniqueWithoutClassGroupInput[]
+  updateMany?: Prisma.SubjectOfferingUpdateManyWithWhereWithoutClassGroupInput | Prisma.SubjectOfferingUpdateManyWithWhereWithoutClassGroupInput[]
+  deleteMany?: Prisma.SubjectOfferingScalarWhereInput | Prisma.SubjectOfferingScalarWhereInput[]
+}
+
+export type SubjectOfferingUncheckedUpdateManyWithoutClassGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput> | Prisma.SubjectOfferingCreateWithoutClassGroupInput[] | Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput | Prisma.SubjectOfferingCreateOrConnectWithoutClassGroupInput[]
+  upsert?: Prisma.SubjectOfferingUpsertWithWhereUniqueWithoutClassGroupInput | Prisma.SubjectOfferingUpsertWithWhereUniqueWithoutClassGroupInput[]
+  createMany?: Prisma.SubjectOfferingCreateManyClassGroupInputEnvelope
+  set?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  disconnect?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  delete?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  connect?: Prisma.SubjectOfferingWhereUniqueInput | Prisma.SubjectOfferingWhereUniqueInput[]
+  update?: Prisma.SubjectOfferingUpdateWithWhereUniqueWithoutClassGroupInput | Prisma.SubjectOfferingUpdateWithWhereUniqueWithoutClassGroupInput[]
+  updateMany?: Prisma.SubjectOfferingUpdateManyWithWhereWithoutClassGroupInput | Prisma.SubjectOfferingUpdateManyWithWhereWithoutClassGroupInput[]
+  deleteMany?: Prisma.SubjectOfferingScalarWhereInput | Prisma.SubjectOfferingScalarWhereInput[]
+}
+
 export type SubjectOfferingCreateNestedManyWithoutSubjectInput = {
   create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutSubjectInput, Prisma.SubjectOfferingUncheckedCreateWithoutSubjectInput> | Prisma.SubjectOfferingCreateWithoutSubjectInput[] | Prisma.SubjectOfferingUncheckedCreateWithoutSubjectInput[]
   connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutSubjectInput | Prisma.SubjectOfferingCreateOrConnectWithoutSubjectInput[]
@@ -576,6 +667,50 @@ export type SubjectOfferingUncheckedUpdateManyWithoutSubjectNestedInput = {
   deleteMany?: Prisma.SubjectOfferingScalarWhereInput | Prisma.SubjectOfferingScalarWhereInput[]
 }
 
+export type SubjectOfferingCreateNestedOneWithoutMeetingsInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutMeetingsInput, Prisma.SubjectOfferingUncheckedCreateWithoutMeetingsInput>
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutMeetingsInput
+  connect?: Prisma.SubjectOfferingWhereUniqueInput
+}
+
+export type SubjectOfferingUpdateOneRequiredWithoutMeetingsNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutMeetingsInput, Prisma.SubjectOfferingUncheckedCreateWithoutMeetingsInput>
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutMeetingsInput
+  upsert?: Prisma.SubjectOfferingUpsertWithoutMeetingsInput
+  connect?: Prisma.SubjectOfferingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectOfferingUpdateToOneWithWhereWithoutMeetingsInput, Prisma.SubjectOfferingUpdateWithoutMeetingsInput>, Prisma.SubjectOfferingUncheckedUpdateWithoutMeetingsInput>
+}
+
+export type SubjectOfferingCreateNestedOneWithoutGradesInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutGradesInput, Prisma.SubjectOfferingUncheckedCreateWithoutGradesInput>
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutGradesInput
+  connect?: Prisma.SubjectOfferingWhereUniqueInput
+}
+
+export type SubjectOfferingUpdateOneWithoutGradesNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutGradesInput, Prisma.SubjectOfferingUncheckedCreateWithoutGradesInput>
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutGradesInput
+  upsert?: Prisma.SubjectOfferingUpsertWithoutGradesInput
+  disconnect?: Prisma.SubjectOfferingWhereInput | boolean
+  delete?: Prisma.SubjectOfferingWhereInput | boolean
+  connect?: Prisma.SubjectOfferingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectOfferingUpdateToOneWithWhereWithoutGradesInput, Prisma.SubjectOfferingUpdateWithoutGradesInput>, Prisma.SubjectOfferingUncheckedUpdateWithoutGradesInput>
+}
+
+export type SubjectOfferingCreateNestedOneWithoutSchedulesInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutSchedulesInput, Prisma.SubjectOfferingUncheckedCreateWithoutSchedulesInput>
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutSchedulesInput
+  connect?: Prisma.SubjectOfferingWhereUniqueInput
+}
+
+export type SubjectOfferingUpdateOneRequiredWithoutSchedulesNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutSchedulesInput, Prisma.SubjectOfferingUncheckedCreateWithoutSchedulesInput>
+  connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutSchedulesInput
+  upsert?: Prisma.SubjectOfferingUpsertWithoutSchedulesInput
+  connect?: Prisma.SubjectOfferingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectOfferingUpdateToOneWithWhereWithoutSchedulesInput, Prisma.SubjectOfferingUpdateWithoutSchedulesInput>, Prisma.SubjectOfferingUncheckedUpdateWithoutSchedulesInput>
+}
+
 export type SubjectOfferingCreateNestedOneWithoutAssignmentsInput = {
   create?: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutAssignmentsInput, Prisma.SubjectOfferingUncheckedCreateWithoutAssignmentsInput>
   connectOrCreate?: Prisma.SubjectOfferingCreateOrConnectWithoutAssignmentsInput
@@ -598,18 +733,26 @@ export type SubjectOfferingCreateWithoutCourseInput = {
   updatedAt?: Date | string
   period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
   subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
   assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingUncheckedCreateWithoutCourseInput = {
   id?: string
   periodId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingCreateOrConnectWithoutCourseInput = {
@@ -646,6 +789,7 @@ export type SubjectOfferingScalarWhereInput = {
   courseId?: Prisma.UuidFilter<"SubjectOffering"> | string
   periodId?: Prisma.UuidFilter<"SubjectOffering"> | string
   subjectId?: Prisma.UuidFilter<"SubjectOffering"> | string
+  classGroupId?: Prisma.UuidNullableFilter<"SubjectOffering"> | string | null
   active?: Prisma.BoolFilter<"SubjectOffering"> | boolean
   version?: Prisma.IntFilter<"SubjectOffering"> | number
   createdAt?: Prisma.DateTimeFilter<"SubjectOffering"> | Date | string
@@ -660,18 +804,26 @@ export type SubjectOfferingCreateWithoutPeriodInput = {
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
   subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
   assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingUncheckedCreateWithoutPeriodInput = {
   id?: string
   courseId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingCreateOrConnectWithoutPeriodInput = {
@@ -700,6 +852,62 @@ export type SubjectOfferingUpdateManyWithWhereWithoutPeriodInput = {
   data: Prisma.XOR<Prisma.SubjectOfferingUpdateManyMutationInput, Prisma.SubjectOfferingUncheckedUpdateManyWithoutPeriodInput>
 }
 
+export type SubjectOfferingCreateWithoutClassGroupInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingUncheckedCreateWithoutClassGroupInput = {
+  id?: string
+  courseId: string
+  periodId: string
+  subjectId: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingCreateOrConnectWithoutClassGroupInput = {
+  where: Prisma.SubjectOfferingWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput>
+}
+
+export type SubjectOfferingCreateManyClassGroupInputEnvelope = {
+  data: Prisma.SubjectOfferingCreateManyClassGroupInput | Prisma.SubjectOfferingCreateManyClassGroupInput[]
+  skipDuplicates?: boolean
+}
+
+export type SubjectOfferingUpsertWithWhereUniqueWithoutClassGroupInput = {
+  where: Prisma.SubjectOfferingWhereUniqueInput
+  update: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedUpdateWithoutClassGroupInput>
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedCreateWithoutClassGroupInput>
+}
+
+export type SubjectOfferingUpdateWithWhereUniqueWithoutClassGroupInput = {
+  where: Prisma.SubjectOfferingWhereUniqueInput
+  data: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutClassGroupInput, Prisma.SubjectOfferingUncheckedUpdateWithoutClassGroupInput>
+}
+
+export type SubjectOfferingUpdateManyWithWhereWithoutClassGroupInput = {
+  where: Prisma.SubjectOfferingScalarWhereInput
+  data: Prisma.XOR<Prisma.SubjectOfferingUpdateManyMutationInput, Prisma.SubjectOfferingUncheckedUpdateManyWithoutClassGroupInput>
+}
+
 export type SubjectOfferingCreateWithoutSubjectInput = {
   id?: string
   active?: boolean
@@ -708,18 +916,26 @@ export type SubjectOfferingCreateWithoutSubjectInput = {
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
   period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
   assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingUncheckedCreateWithoutSubjectInput = {
   id?: string
   courseId: string
   periodId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingCreateOrConnectWithoutSubjectInput = {
@@ -748,6 +964,234 @@ export type SubjectOfferingUpdateManyWithWhereWithoutSubjectInput = {
   data: Prisma.XOR<Prisma.SubjectOfferingUpdateManyMutationInput, Prisma.SubjectOfferingUncheckedUpdateManyWithoutSubjectInput>
 }
 
+export type SubjectOfferingCreateWithoutMeetingsInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
+  assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingUncheckedCreateWithoutMeetingsInput = {
+  id?: string
+  courseId: string
+  periodId: string
+  subjectId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingCreateOrConnectWithoutMeetingsInput = {
+  where: Prisma.SubjectOfferingWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutMeetingsInput, Prisma.SubjectOfferingUncheckedCreateWithoutMeetingsInput>
+}
+
+export type SubjectOfferingUpsertWithoutMeetingsInput = {
+  update: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutMeetingsInput, Prisma.SubjectOfferingUncheckedUpdateWithoutMeetingsInput>
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutMeetingsInput, Prisma.SubjectOfferingUncheckedCreateWithoutMeetingsInput>
+  where?: Prisma.SubjectOfferingWhereInput
+}
+
+export type SubjectOfferingUpdateToOneWithWhereWithoutMeetingsInput = {
+  where?: Prisma.SubjectOfferingWhereInput
+  data: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutMeetingsInput, Prisma.SubjectOfferingUncheckedUpdateWithoutMeetingsInput>
+}
+
+export type SubjectOfferingUpdateWithoutMeetingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
+  assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingUncheckedUpdateWithoutMeetingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingCreateWithoutGradesInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
+  assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingUncheckedCreateWithoutGradesInput = {
+  id?: string
+  courseId: string
+  periodId: string
+  subjectId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingCreateOrConnectWithoutGradesInput = {
+  where: Prisma.SubjectOfferingWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutGradesInput, Prisma.SubjectOfferingUncheckedCreateWithoutGradesInput>
+}
+
+export type SubjectOfferingUpsertWithoutGradesInput = {
+  update: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutGradesInput, Prisma.SubjectOfferingUncheckedUpdateWithoutGradesInput>
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutGradesInput, Prisma.SubjectOfferingUncheckedCreateWithoutGradesInput>
+  where?: Prisma.SubjectOfferingWhereInput
+}
+
+export type SubjectOfferingUpdateToOneWithWhereWithoutGradesInput = {
+  where?: Prisma.SubjectOfferingWhereInput
+  data: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutGradesInput, Prisma.SubjectOfferingUncheckedUpdateWithoutGradesInput>
+}
+
+export type SubjectOfferingUpdateWithoutGradesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
+  assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingUncheckedUpdateWithoutGradesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingCreateWithoutSchedulesInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
+  assignments?: Prisma.ProfessorAssignmentCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingUncheckedCreateWithoutSchedulesInput = {
+  id?: string
+  courseId: string
+  periodId: string
+  subjectId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
+}
+
+export type SubjectOfferingCreateOrConnectWithoutSchedulesInput = {
+  where: Prisma.SubjectOfferingWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutSchedulesInput, Prisma.SubjectOfferingUncheckedCreateWithoutSchedulesInput>
+}
+
+export type SubjectOfferingUpsertWithoutSchedulesInput = {
+  update: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutSchedulesInput, Prisma.SubjectOfferingUncheckedUpdateWithoutSchedulesInput>
+  create: Prisma.XOR<Prisma.SubjectOfferingCreateWithoutSchedulesInput, Prisma.SubjectOfferingUncheckedCreateWithoutSchedulesInput>
+  where?: Prisma.SubjectOfferingWhereInput
+}
+
+export type SubjectOfferingUpdateToOneWithWhereWithoutSchedulesInput = {
+  where?: Prisma.SubjectOfferingWhereInput
+  data: Prisma.XOR<Prisma.SubjectOfferingUpdateWithoutSchedulesInput, Prisma.SubjectOfferingUncheckedUpdateWithoutSchedulesInput>
+}
+
+export type SubjectOfferingUpdateWithoutSchedulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
+  assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingUncheckedUpdateWithoutSchedulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
+}
+
 export type SubjectOfferingCreateWithoutAssignmentsInput = {
   id?: string
   active?: boolean
@@ -757,6 +1201,10 @@ export type SubjectOfferingCreateWithoutAssignmentsInput = {
   course: Prisma.CourseCreateNestedOneWithoutOfferingsInput
   period: Prisma.AcademicPeriodCreateNestedOneWithoutOfferingsInput
   subject: Prisma.SubjectCreateNestedOneWithoutOfferingsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutOfferingsInput
+  schedules?: Prisma.ClassScheduleCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingUncheckedCreateWithoutAssignmentsInput = {
@@ -764,10 +1212,14 @@ export type SubjectOfferingUncheckedCreateWithoutAssignmentsInput = {
   courseId: string
   periodId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  schedules?: Prisma.ClassScheduleUncheckedCreateNestedManyWithoutOfferingInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutOfferingInput
+  meetings?: Prisma.ClassMeetingUncheckedCreateNestedManyWithoutOfferingInput
 }
 
 export type SubjectOfferingCreateOrConnectWithoutAssignmentsInput = {
@@ -795,6 +1247,10 @@ export type SubjectOfferingUpdateWithoutAssignmentsInput = {
   course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateWithoutAssignmentsInput = {
@@ -802,16 +1258,21 @@ export type SubjectOfferingUncheckedUpdateWithoutAssignmentsInput = {
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingCreateManyCourseInput = {
   id?: string
   periodId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -826,24 +1287,33 @@ export type SubjectOfferingUpdateWithoutCourseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
   assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateManyWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -854,6 +1324,7 @@ export type SubjectOfferingCreateManyPeriodInput = {
   id?: string
   courseId: string
   subjectId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -868,23 +1339,84 @@ export type SubjectOfferingUpdateWithoutPeriodInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
   assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateWithoutPeriodInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateManyWithoutPeriodInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SubjectOfferingCreateManyClassGroupInput = {
+  id?: string
+  courseId: string
+  periodId: string
+  subjectId: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SubjectOfferingUpdateWithoutClassGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutOfferingsNestedInput
+  assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingUncheckedUpdateWithoutClassGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
+}
+
+export type SubjectOfferingUncheckedUpdateManyWithoutClassGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
@@ -896,6 +1428,7 @@ export type SubjectOfferingCreateManySubjectInput = {
   id?: string
   courseId: string
   periodId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -910,24 +1443,33 @@ export type SubjectOfferingUpdateWithoutSubjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutOfferingsNestedInput
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutOfferingsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutOfferingsNestedInput
   assignments?: Prisma.ProfessorAssignmentUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.ProfessorAssignmentUncheckedUpdateManyWithoutOfferingNestedInput
+  schedules?: Prisma.ClassScheduleUncheckedUpdateManyWithoutOfferingNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutOfferingNestedInput
+  meetings?: Prisma.ClassMeetingUncheckedUpdateManyWithoutOfferingNestedInput
 }
 
 export type SubjectOfferingUncheckedUpdateManyWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -941,10 +1483,16 @@ export type SubjectOfferingUncheckedUpdateManyWithoutSubjectInput = {
 
 export type SubjectOfferingCountOutputType = {
   assignments: number
+  schedules: number
+  grades: number
+  meetings: number
 }
 
 export type SubjectOfferingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | SubjectOfferingCountOutputTypeCountAssignmentsArgs
+  schedules?: boolean | SubjectOfferingCountOutputTypeCountSchedulesArgs
+  grades?: boolean | SubjectOfferingCountOutputTypeCountGradesArgs
+  meetings?: boolean | SubjectOfferingCountOutputTypeCountMeetingsArgs
 }
 
 /**
@@ -964,12 +1512,34 @@ export type SubjectOfferingCountOutputTypeCountAssignmentsArgs<ExtArgs extends r
   where?: Prisma.ProfessorAssignmentWhereInput
 }
 
+/**
+ * SubjectOfferingCountOutputType without action
+ */
+export type SubjectOfferingCountOutputTypeCountSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassScheduleWhereInput
+}
+
+/**
+ * SubjectOfferingCountOutputType without action
+ */
+export type SubjectOfferingCountOutputTypeCountGradesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeWhereInput
+}
+
+/**
+ * SubjectOfferingCountOutputType without action
+ */
+export type SubjectOfferingCountOutputTypeCountMeetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassMeetingWhereInput
+}
+
 
 export type SubjectOfferingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   courseId?: boolean
   periodId?: boolean
   subjectId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
@@ -977,7 +1547,11 @@ export type SubjectOfferingSelect<ExtArgs extends runtime.Types.Extensions.Inter
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.SubjectOffering$classGroupArgs<ExtArgs>
   assignments?: boolean | Prisma.SubjectOffering$assignmentsArgs<ExtArgs>
+  schedules?: boolean | Prisma.SubjectOffering$schedulesArgs<ExtArgs>
+  grades?: boolean | Prisma.SubjectOffering$gradesArgs<ExtArgs>
+  meetings?: boolean | Prisma.SubjectOffering$meetingsArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectOfferingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subjectOffering"]>
 
@@ -986,6 +1560,7 @@ export type SubjectOfferingSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   courseId?: boolean
   periodId?: boolean
   subjectId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
@@ -993,6 +1568,7 @@ export type SubjectOfferingSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.SubjectOffering$classGroupArgs<ExtArgs>
 }, ExtArgs["result"]["subjectOffering"]>
 
 export type SubjectOfferingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1000,6 +1576,7 @@ export type SubjectOfferingSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   courseId?: boolean
   periodId?: boolean
   subjectId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
@@ -1007,6 +1584,7 @@ export type SubjectOfferingSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.SubjectOffering$classGroupArgs<ExtArgs>
 }, ExtArgs["result"]["subjectOffering"]>
 
 export type SubjectOfferingSelectScalar = {
@@ -1014,29 +1592,36 @@ export type SubjectOfferingSelectScalar = {
   courseId?: boolean
   periodId?: boolean
   subjectId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SubjectOfferingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "periodId" | "subjectId" | "active" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["subjectOffering"]>
+export type SubjectOfferingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "periodId" | "subjectId" | "classGroupId" | "active" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["subjectOffering"]>
 export type SubjectOfferingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.SubjectOffering$classGroupArgs<ExtArgs>
   assignments?: boolean | Prisma.SubjectOffering$assignmentsArgs<ExtArgs>
+  schedules?: boolean | Prisma.SubjectOffering$schedulesArgs<ExtArgs>
+  grades?: boolean | Prisma.SubjectOffering$gradesArgs<ExtArgs>
+  meetings?: boolean | Prisma.SubjectOffering$meetingsArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectOfferingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubjectOfferingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.SubjectOffering$classGroupArgs<ExtArgs>
 }
 export type SubjectOfferingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.SubjectOffering$classGroupArgs<ExtArgs>
 }
 
 export type $SubjectOfferingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1045,13 +1630,18 @@ export type $SubjectOfferingPayload<ExtArgs extends runtime.Types.Extensions.Int
     course: Prisma.$CoursePayload<ExtArgs>
     period: Prisma.$AcademicPeriodPayload<ExtArgs>
     subject: Prisma.$SubjectPayload<ExtArgs>
+    classGroup: Prisma.$ClassGroupPayload<ExtArgs> | null
     assignments: Prisma.$ProfessorAssignmentPayload<ExtArgs>[]
+    schedules: Prisma.$ClassSchedulePayload<ExtArgs>[]
+    grades: Prisma.$GradePayload<ExtArgs>[]
+    meetings: Prisma.$ClassMeetingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     courseId: string
     periodId: string
     subjectId: string
+    classGroupId: string | null
     active: boolean
     version: number
     createdAt: Date
@@ -1453,7 +2043,11 @@ export interface Prisma__SubjectOfferingClient<T, Null = never, ExtArgs extends 
   course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   period<T extends Prisma.AcademicPeriodDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicPeriodDefaultArgs<ExtArgs>>): Prisma.Prisma__AcademicPeriodClient<runtime.Types.Result.GetResult<Prisma.$AcademicPeriodPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subject<T extends Prisma.SubjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectDefaultArgs<ExtArgs>>): Prisma.Prisma__SubjectClient<runtime.Types.Result.GetResult<Prisma.$SubjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  classGroup<T extends Prisma.SubjectOffering$classGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectOffering$classGroupArgs<ExtArgs>>): Prisma.Prisma__ClassGroupClient<runtime.Types.Result.GetResult<Prisma.$ClassGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignments<T extends Prisma.SubjectOffering$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectOffering$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfessorAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  schedules<T extends Prisma.SubjectOffering$schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectOffering$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  grades<T extends Prisma.SubjectOffering$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectOffering$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetings<T extends Prisma.SubjectOffering$meetingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubjectOffering$meetingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassMeetingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1487,6 +2081,7 @@ export interface SubjectOfferingFieldRefs {
   readonly courseId: Prisma.FieldRef<"SubjectOffering", 'String'>
   readonly periodId: Prisma.FieldRef<"SubjectOffering", 'String'>
   readonly subjectId: Prisma.FieldRef<"SubjectOffering", 'String'>
+  readonly classGroupId: Prisma.FieldRef<"SubjectOffering", 'String'>
   readonly active: Prisma.FieldRef<"SubjectOffering", 'Boolean'>
   readonly version: Prisma.FieldRef<"SubjectOffering", 'Int'>
   readonly createdAt: Prisma.FieldRef<"SubjectOffering", 'DateTime'>
@@ -1892,6 +2487,25 @@ export type SubjectOfferingDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * SubjectOffering.classGroup
+ */
+export type SubjectOffering$classGroupArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassGroup
+   */
+  select?: Prisma.ClassGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassGroup
+   */
+  omit?: Prisma.ClassGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassGroupInclude<ExtArgs> | null
+  where?: Prisma.ClassGroupWhereInput
+}
+
+/**
  * SubjectOffering.assignments
  */
 export type SubjectOffering$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1913,6 +2527,78 @@ export type SubjectOffering$assignmentsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.ProfessorAssignmentScalarFieldEnum | Prisma.ProfessorAssignmentScalarFieldEnum[]
+}
+
+/**
+ * SubjectOffering.schedules
+ */
+export type SubjectOffering$schedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassSchedule
+   */
+  select?: Prisma.ClassScheduleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassSchedule
+   */
+  omit?: Prisma.ClassScheduleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassScheduleInclude<ExtArgs> | null
+  where?: Prisma.ClassScheduleWhereInput
+  orderBy?: Prisma.ClassScheduleOrderByWithRelationInput | Prisma.ClassScheduleOrderByWithRelationInput[]
+  cursor?: Prisma.ClassScheduleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassScheduleScalarFieldEnum | Prisma.ClassScheduleScalarFieldEnum[]
+}
+
+/**
+ * SubjectOffering.grades
+ */
+export type SubjectOffering$gradesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Grade
+   */
+  select?: Prisma.GradeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Grade
+   */
+  omit?: Prisma.GradeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeInclude<ExtArgs> | null
+  where?: Prisma.GradeWhereInput
+  orderBy?: Prisma.GradeOrderByWithRelationInput | Prisma.GradeOrderByWithRelationInput[]
+  cursor?: Prisma.GradeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeScalarFieldEnum | Prisma.GradeScalarFieldEnum[]
+}
+
+/**
+ * SubjectOffering.meetings
+ */
+export type SubjectOffering$meetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassMeeting
+   */
+  select?: Prisma.ClassMeetingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassMeeting
+   */
+  omit?: Prisma.ClassMeetingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassMeetingInclude<ExtArgs> | null
+  where?: Prisma.ClassMeetingWhereInput
+  orderBy?: Prisma.ClassMeetingOrderByWithRelationInput | Prisma.ClassMeetingOrderByWithRelationInput[]
+  cursor?: Prisma.ClassMeetingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassMeetingScalarFieldEnum | Prisma.ClassMeetingScalarFieldEnum[]
 }
 
 /**

@@ -1,12 +1,13 @@
 import {
   apiErrorResponseSchema,
+  academicRecordResponseSchema,
   csrfResponseSchema,
   sessionResponseSchema,
   type Identity,
 } from '@gestao/shared';
 import session from 'express-session';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createApp } from '../../src/app.js';
 import type { AccessService } from '../../src/modules/access/access-service.js';
@@ -39,6 +40,10 @@ function fakeService(
     getStudentSelf: () =>
       Promise.resolve({ status: 'ok', value: { id: 'student-id', enrollments: [] } }),
     getStudentSubjects: () => Promise.resolve({ status: 'ok', value: [] }),
+    getProfessorClasses: () => Promise.resolve({ status: 'ok', value: [] }),
+    getStudentAcademicRecord: () => Promise.resolve({ status: 'not-found' }),
+    saveGrade: () => Promise.resolve({ status: 'forbidden' }),
+    saveAttendanceBatch: () => Promise.resolve({ status: 'forbidden' }),
     ...overrides,
   };
 }
@@ -53,6 +58,115 @@ function app(accessService: AccessService = fakeService()) {
 }
 
 describe('fatia HTTP de acesso', () => {
+  it('isola o registro acadêmico do aluno e reserva a interdisciplinar ao coordenador', async () => {
+    const offeringId = '99999999-9999-4999-8999-999999999999';
+    const record = {
+      offeringId,
+      grades: [
+        {
+          component: 'STAGE_1' as const,
+          maximum: 25,
+          status: 'PUBLISHED' as const,
+          score: 0,
+          publishedAt: '2026-11-29T12:00:00.000Z',
+        },
+        {
+          component: 'STAGE_2' as const,
+          maximum: 30,
+          status: 'PENDING' as const,
+          score: null,
+          publishedAt: null,
+        },
+        {
+          component: 'INTERDISCIPLINARY' as const,
+          maximum: 10,
+          status: 'PENDING' as const,
+          score: null,
+          publishedAt: null,
+        },
+        {
+          component: 'STAGE_3' as const,
+          maximum: 35,
+          status: 'PENDING' as const,
+          score: null,
+          publishedAt: null,
+        },
+      ],
+      total: { status: 'PARTIAL' as const, score: 0, maximum: 100 as const, minimum: 60 as const },
+      attendance: { totalAbsences: 2, entries: [] },
+    };
+    const studentAgent = request.agent(
+      app(
+        fakeService(student, {
+          getStudentAcademicRecord: (_accountId, requested) =>
+            Promise.resolve(
+              requested === offeringId ? { status: 'ok', value: record } : { status: 'not-found' },
+            ),
+        }),
+      ),
+    );
+    const csrf = await studentAgent.get('/api/v1/csrf').expect(200);
+    await studentAgent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(csrf.body as unknown).csrfToken)
+      .send({ login: 'aluna@piloto.invalid', password: 'senha-ficticia' })
+      .expect(200);
+    const response = await studentAgent
+      .get(`/api/v1/students/me/subject-offerings/${offeringId}/academic-record`)
+      .expect(200);
+    expect(academicRecordResponseSchema.parse(response.body as unknown).total).toEqual(
+      record.total,
+    );
+
+    const coordinator: Identity = {
+      ...student,
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      name: 'Felipe de Paula',
+      role: 'COORDINATOR',
+    };
+    const saveGrade = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 'ok' as const, value: undefined })
+      .mockResolvedValueOnce({ status: 'conflict' as const });
+    const coordinatorAgent = request.agent(app(fakeService(coordinator, { saveGrade })));
+    const coordinatorCsrf = await coordinatorAgent.get('/api/v1/csrf').expect(200);
+    const login = await coordinatorAgent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(coordinatorCsrf.body as unknown).csrfToken)
+      .send({ login: 'felipe.de.paula@example.com', password: 'senha-ficticia' })
+      .expect(200);
+    await coordinatorAgent
+      .put(`/api/v1/academic/subject-offerings/${offeringId}/grades`)
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', sessionResponseSchema.parse(login.body as unknown).csrfToken)
+      .send({
+        enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        component: 'INTERDISCIPLINARY',
+        score: 10,
+        examDate: '2026-11-29',
+        publish: true,
+      })
+      .expect(204);
+    const conflict = await coordinatorAgent
+      .put(`/api/v1/academic/subject-offerings/${offeringId}/grades`)
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', sessionResponseSchema.parse(login.body as unknown).csrfToken)
+      .send({
+        enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        component: 'INTERDISCIPLINARY',
+        score: 9,
+        examDate: '2026-11-29',
+        publish: true,
+        expectedVersion: 1,
+      })
+      .expect(409);
+    expect(apiErrorResponseSchema.parse(conflict.body as unknown).error.code).toBe(
+      'VERSION_CONFLICT',
+    );
+    expect(saveGrade).toHaveBeenCalledTimes(2);
+  });
   it('protege origem/CSRF, gira a sessão e encerra o acesso', async () => {
     const agent = request.agent(app());
     const csrf = await agent.get('/api/v1/csrf').expect(200);
@@ -279,6 +393,71 @@ describe('fatia HTTP de acesso', () => {
       .expect(201);
   });
 
+  it('protege e valida as operações administrativas de conta usadas pela interface', async () => {
+    const accountId = '11111111-1111-4111-8111-111111111111';
+    const studentAgent = request.agent(app());
+    const studentCsrf = await studentAgent.get('/api/v1/csrf').expect(200);
+    const studentLogin = await studentAgent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(studentCsrf.body as unknown).csrfToken)
+      .send({ login: 'aluna@piloto.invalid', password: 'senha-ficticia' })
+      .expect(200);
+    const studentToken = sessionResponseSchema.parse(studentLogin.body as unknown).csrfToken;
+
+    await studentAgent
+      .post(`/api/v1/admin/accounts/${accountId}/password-resets`)
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', studentToken)
+      .expect(403);
+    await studentAgent
+      .post(`/api/v1/admin/accounts/${accountId}/disable`)
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', studentToken)
+      .send({ expectedVersion: 1 })
+      .expect(403);
+
+    const admin: Identity = {
+      ...student,
+      id: '44444444-4444-4444-8444-444444444444',
+      role: 'ADMIN',
+    };
+    const disableAccount = vi.fn(() =>
+      Promise.resolve({ status: 'ok' as const, value: undefined }),
+    );
+    const adminAgent = request.agent(app(fakeService(admin, { disableAccount })));
+    const adminCsrf = await adminAgent.get('/api/v1/csrf').expect(200);
+    const adminLogin = await adminAgent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(adminCsrf.body as unknown).csrfToken)
+      .send({ login: 'admin@piloto.invalid', password: 'senha-ficticia' })
+      .expect(200);
+    const adminToken = sessionResponseSchema.parse(adminLogin.body as unknown).csrfToken;
+
+    await adminAgent
+      .post(`/api/v1/admin/accounts/${accountId}/disable`)
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', adminToken)
+      .send({ expectedVersion: 0 })
+      .expect(422);
+    expect(disableAccount).not.toHaveBeenCalled();
+
+    await adminAgent
+      .post(`/api/v1/admin/accounts/${accountId}/disable`)
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', adminToken)
+      .send({ expectedVersion: 1 })
+      .expect(204);
+    expect(disableAccount).toHaveBeenCalledOnce();
+    expect(disableAccount).toHaveBeenCalledWith(
+      admin,
+      accountId,
+      { expectedVersion: 1 },
+      expect.any(String),
+    );
+  });
+
   it('restringe o catálogo ao administrador sem troca de senha pendente', async () => {
     await request(app()).get('/api/v1/admin/catalog-options').expect(401);
 
@@ -344,5 +523,72 @@ describe('fatia HTTP de acesso', () => {
         },
       ],
     });
+  });
+
+  it('entrega ao professor somente suas turmas pelo papel autenticado', async () => {
+    const professor: Identity = {
+      ...student,
+      id: '77777777-7777-4777-8777-777777777777',
+      name: 'Professor Fictício',
+      role: 'PROFESSOR',
+    };
+    const service = fakeService(professor, {
+      getProfessorClasses: () =>
+        Promise.resolve({
+          status: 'ok',
+          value: [
+            {
+              id: '88888888-8888-4888-8888-888888888888',
+              code: 'ES-4-NOTURNO',
+              name: 'Engenharia de Software — 4º período',
+              shift: 'NOTURNO',
+              course: {
+                id: '99999999-9999-4999-8999-999999999999',
+                code: 'ES',
+                name: 'Engenharia de Software',
+              },
+              period: {
+                id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                code: '4',
+                name: '4º período',
+              },
+              subjects: [
+                {
+                  id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                  offeringId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+                  code: 'GP',
+                  name: 'Gestão de Projetos',
+                  schedules: [{ weekday: 4, startsAt: '18:50', endsAt: '20:15', minutes: 85 }],
+                },
+              ],
+              students: [
+                {
+                  id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                  enrollmentId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+                  name: 'Aluna Fictícia',
+                },
+              ],
+            },
+          ],
+        }),
+    });
+    const agent = request.agent(app(service));
+    const csrf = await agent.get('/api/v1/csrf').expect(200);
+    await agent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(csrf.body as unknown).csrfToken)
+      .send({ login: 'professor@piloto.invalid', password: 'senha-ficticia' })
+      .expect(200);
+
+    const response = await agent.get('/api/v1/professors/me/classes').expect(200);
+    expect(response.body).toMatchObject([
+      {
+        code: 'ES-4-NOTURNO',
+        subjects: [{ code: 'GP' }],
+        students: [{ name: 'Aluna Fictícia' }],
+      },
+    ]);
+    await agent.get('/api/v1/students/me/subjects').expect(403);
   });
 });

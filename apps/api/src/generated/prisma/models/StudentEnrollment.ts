@@ -39,6 +39,8 @@ export type StudentEnrollmentMinAggregateOutputType = {
   studentId: string | null
   courseId: string | null
   periodId: string | null
+  termId: string | null
+  classGroupId: string | null
   active: boolean | null
   version: number | null
   createdAt: Date | null
@@ -50,6 +52,8 @@ export type StudentEnrollmentMaxAggregateOutputType = {
   studentId: string | null
   courseId: string | null
   periodId: string | null
+  termId: string | null
+  classGroupId: string | null
   active: boolean | null
   version: number | null
   createdAt: Date | null
@@ -61,6 +65,8 @@ export type StudentEnrollmentCountAggregateOutputType = {
   studentId: number
   courseId: number
   periodId: number
+  termId: number
+  classGroupId: number
   active: number
   version: number
   createdAt: number
@@ -82,6 +88,8 @@ export type StudentEnrollmentMinAggregateInputType = {
   studentId?: true
   courseId?: true
   periodId?: true
+  termId?: true
+  classGroupId?: true
   active?: true
   version?: true
   createdAt?: true
@@ -93,6 +101,8 @@ export type StudentEnrollmentMaxAggregateInputType = {
   studentId?: true
   courseId?: true
   periodId?: true
+  termId?: true
+  classGroupId?: true
   active?: true
   version?: true
   createdAt?: true
@@ -104,6 +114,8 @@ export type StudentEnrollmentCountAggregateInputType = {
   studentId?: true
   courseId?: true
   periodId?: true
+  termId?: true
+  classGroupId?: true
   active?: true
   version?: true
   createdAt?: true
@@ -202,6 +214,8 @@ export type StudentEnrollmentGroupByOutputType = {
   studentId: string
   courseId: string
   periodId: string
+  termId: string
+  classGroupId: string | null
   active: boolean
   version: number
   createdAt: Date
@@ -236,6 +250,8 @@ export type StudentEnrollmentWhereInput = {
   studentId?: Prisma.UuidFilter<"StudentEnrollment"> | string
   courseId?: Prisma.UuidFilter<"StudentEnrollment"> | string
   periodId?: Prisma.UuidFilter<"StudentEnrollment"> | string
+  termId?: Prisma.UuidFilter<"StudentEnrollment"> | string
+  classGroupId?: Prisma.UuidNullableFilter<"StudentEnrollment"> | string | null
   active?: Prisma.BoolFilter<"StudentEnrollment"> | boolean
   version?: Prisma.IntFilter<"StudentEnrollment"> | number
   createdAt?: Prisma.DateTimeFilter<"StudentEnrollment"> | Date | string
@@ -243,6 +259,10 @@ export type StudentEnrollmentWhereInput = {
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   period?: Prisma.XOR<Prisma.AcademicPeriodScalarRelationFilter, Prisma.AcademicPeriodWhereInput>
+  term?: Prisma.XOR<Prisma.AcademicTermScalarRelationFilter, Prisma.AcademicTermWhereInput>
+  classGroup?: Prisma.XOR<Prisma.ClassGroupNullableScalarRelationFilter, Prisma.ClassGroupWhereInput> | null
+  grades?: Prisma.GradeListRelationFilter
+  attendanceEntries?: Prisma.AttendanceEntryListRelationFilter
 }
 
 export type StudentEnrollmentOrderByWithRelationInput = {
@@ -250,6 +270,8 @@ export type StudentEnrollmentOrderByWithRelationInput = {
   studentId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
+  termId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -257,17 +279,23 @@ export type StudentEnrollmentOrderByWithRelationInput = {
   student?: Prisma.StudentOrderByWithRelationInput
   course?: Prisma.CourseOrderByWithRelationInput
   period?: Prisma.AcademicPeriodOrderByWithRelationInput
+  term?: Prisma.AcademicTermOrderByWithRelationInput
+  classGroup?: Prisma.ClassGroupOrderByWithRelationInput
+  grades?: Prisma.GradeOrderByRelationAggregateInput
+  attendanceEntries?: Prisma.AttendanceEntryOrderByRelationAggregateInput
 }
 
 export type StudentEnrollmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  studentId_courseId_periodId?: Prisma.StudentEnrollmentStudentIdCourseIdPeriodIdCompoundUniqueInput
+  studentId_courseId_periodId_termId?: Prisma.StudentEnrollmentStudentIdCourseIdPeriodIdTermIdCompoundUniqueInput
   AND?: Prisma.StudentEnrollmentWhereInput | Prisma.StudentEnrollmentWhereInput[]
   OR?: Prisma.StudentEnrollmentWhereInput[]
   NOT?: Prisma.StudentEnrollmentWhereInput | Prisma.StudentEnrollmentWhereInput[]
   studentId?: Prisma.UuidFilter<"StudentEnrollment"> | string
   courseId?: Prisma.UuidFilter<"StudentEnrollment"> | string
   periodId?: Prisma.UuidFilter<"StudentEnrollment"> | string
+  termId?: Prisma.UuidFilter<"StudentEnrollment"> | string
+  classGroupId?: Prisma.UuidNullableFilter<"StudentEnrollment"> | string | null
   active?: Prisma.BoolFilter<"StudentEnrollment"> | boolean
   version?: Prisma.IntFilter<"StudentEnrollment"> | number
   createdAt?: Prisma.DateTimeFilter<"StudentEnrollment"> | Date | string
@@ -275,13 +303,19 @@ export type StudentEnrollmentWhereUniqueInput = Prisma.AtLeast<{
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   period?: Prisma.XOR<Prisma.AcademicPeriodScalarRelationFilter, Prisma.AcademicPeriodWhereInput>
-}, "id" | "studentId_courseId_periodId">
+  term?: Prisma.XOR<Prisma.AcademicTermScalarRelationFilter, Prisma.AcademicTermWhereInput>
+  classGroup?: Prisma.XOR<Prisma.ClassGroupNullableScalarRelationFilter, Prisma.ClassGroupWhereInput> | null
+  grades?: Prisma.GradeListRelationFilter
+  attendanceEntries?: Prisma.AttendanceEntryListRelationFilter
+}, "id" | "studentId_courseId_periodId_termId">
 
 export type StudentEnrollmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
+  termId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -301,6 +335,8 @@ export type StudentEnrollmentScalarWhereWithAggregatesInput = {
   studentId?: Prisma.UuidWithAggregatesFilter<"StudentEnrollment"> | string
   courseId?: Prisma.UuidWithAggregatesFilter<"StudentEnrollment"> | string
   periodId?: Prisma.UuidWithAggregatesFilter<"StudentEnrollment"> | string
+  termId?: Prisma.UuidWithAggregatesFilter<"StudentEnrollment"> | string
+  classGroupId?: Prisma.UuidNullableWithAggregatesFilter<"StudentEnrollment"> | string | null
   active?: Prisma.BoolWithAggregatesFilter<"StudentEnrollment"> | boolean
   version?: Prisma.IntWithAggregatesFilter<"StudentEnrollment"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StudentEnrollment"> | Date | string
@@ -316,6 +352,10 @@ export type StudentEnrollmentCreateInput = {
   student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateInput = {
@@ -323,10 +363,14 @@ export type StudentEnrollmentUncheckedCreateInput = {
   studentId: string
   courseId: string
   periodId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUpdateInput = {
@@ -338,6 +382,10 @@ export type StudentEnrollmentUpdateInput = {
   student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateInput = {
@@ -345,10 +393,14 @@ export type StudentEnrollmentUncheckedUpdateInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentCreateManyInput = {
@@ -356,6 +408,8 @@ export type StudentEnrollmentCreateManyInput = {
   studentId: string
   courseId: string
   periodId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -375,6 +429,8 @@ export type StudentEnrollmentUncheckedUpdateManyInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -391,10 +447,11 @@ export type StudentEnrollmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type StudentEnrollmentStudentIdCourseIdPeriodIdCompoundUniqueInput = {
+export type StudentEnrollmentStudentIdCourseIdPeriodIdTermIdCompoundUniqueInput = {
   studentId: string
   courseId: string
   periodId: string
+  termId: string
 }
 
 export type StudentEnrollmentCountOrderByAggregateInput = {
@@ -402,6 +459,8 @@ export type StudentEnrollmentCountOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
+  termId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -417,6 +476,8 @@ export type StudentEnrollmentMaxOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
+  termId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -428,6 +489,8 @@ export type StudentEnrollmentMinOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   periodId?: Prisma.SortOrder
+  termId?: Prisma.SortOrder
+  classGroupId?: Prisma.SortOrder
   active?: Prisma.SortOrder
   version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -436,6 +499,11 @@ export type StudentEnrollmentMinOrderByAggregateInput = {
 
 export type StudentEnrollmentSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+}
+
+export type StudentEnrollmentScalarRelationFilter = {
+  is?: Prisma.StudentEnrollmentWhereInput
+  isNot?: Prisma.StudentEnrollmentWhereInput
 }
 
 export type StudentEnrollmentCreateNestedManyWithoutStudentInput = {
@@ -477,6 +545,48 @@ export type StudentEnrollmentUncheckedUpdateManyWithoutStudentNestedInput = {
   connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
   update?: Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutStudentInput | Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutStudentInput[]
   updateMany?: Prisma.StudentEnrollmentUpdateManyWithWhereWithoutStudentInput | Prisma.StudentEnrollmentUpdateManyWithWhereWithoutStudentInput[]
+  deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
+}
+
+export type StudentEnrollmentCreateNestedManyWithoutTermInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTermInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput> | Prisma.StudentEnrollmentCreateWithoutTermInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput | Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyTermInputEnvelope
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+}
+
+export type StudentEnrollmentUncheckedCreateNestedManyWithoutTermInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTermInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput> | Prisma.StudentEnrollmentCreateWithoutTermInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput | Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyTermInputEnvelope
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+}
+
+export type StudentEnrollmentUpdateManyWithoutTermNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTermInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput> | Prisma.StudentEnrollmentCreateWithoutTermInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput | Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput[]
+  upsert?: Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutTermInput | Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutTermInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyTermInputEnvelope
+  set?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  disconnect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  delete?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  update?: Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutTermInput | Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutTermInput[]
+  updateMany?: Prisma.StudentEnrollmentUpdateManyWithWhereWithoutTermInput | Prisma.StudentEnrollmentUpdateManyWithWhereWithoutTermInput[]
+  deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
+}
+
+export type StudentEnrollmentUncheckedUpdateManyWithoutTermNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTermInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput> | Prisma.StudentEnrollmentCreateWithoutTermInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput | Prisma.StudentEnrollmentCreateOrConnectWithoutTermInput[]
+  upsert?: Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutTermInput | Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutTermInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyTermInputEnvelope
+  set?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  disconnect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  delete?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  update?: Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutTermInput | Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutTermInput[]
+  updateMany?: Prisma.StudentEnrollmentUpdateManyWithWhereWithoutTermInput | Prisma.StudentEnrollmentUpdateManyWithWhereWithoutTermInput[]
   deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
 }
 
@@ -564,6 +674,76 @@ export type StudentEnrollmentUncheckedUpdateManyWithoutPeriodNestedInput = {
   deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
 }
 
+export type StudentEnrollmentCreateNestedManyWithoutClassGroupInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput> | Prisma.StudentEnrollmentCreateWithoutClassGroupInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput | Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyClassGroupInputEnvelope
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+}
+
+export type StudentEnrollmentUncheckedCreateNestedManyWithoutClassGroupInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput> | Prisma.StudentEnrollmentCreateWithoutClassGroupInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput | Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyClassGroupInputEnvelope
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+}
+
+export type StudentEnrollmentUpdateManyWithoutClassGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput> | Prisma.StudentEnrollmentCreateWithoutClassGroupInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput | Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput[]
+  upsert?: Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutClassGroupInput | Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutClassGroupInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyClassGroupInputEnvelope
+  set?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  disconnect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  delete?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  update?: Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutClassGroupInput | Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutClassGroupInput[]
+  updateMany?: Prisma.StudentEnrollmentUpdateManyWithWhereWithoutClassGroupInput | Prisma.StudentEnrollmentUpdateManyWithWhereWithoutClassGroupInput[]
+  deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
+}
+
+export type StudentEnrollmentUncheckedUpdateManyWithoutClassGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput> | Prisma.StudentEnrollmentCreateWithoutClassGroupInput[] | Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput[]
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput | Prisma.StudentEnrollmentCreateOrConnectWithoutClassGroupInput[]
+  upsert?: Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutClassGroupInput | Prisma.StudentEnrollmentUpsertWithWhereUniqueWithoutClassGroupInput[]
+  createMany?: Prisma.StudentEnrollmentCreateManyClassGroupInputEnvelope
+  set?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  disconnect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  delete?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput | Prisma.StudentEnrollmentWhereUniqueInput[]
+  update?: Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutClassGroupInput | Prisma.StudentEnrollmentUpdateWithWhereUniqueWithoutClassGroupInput[]
+  updateMany?: Prisma.StudentEnrollmentUpdateManyWithWhereWithoutClassGroupInput | Prisma.StudentEnrollmentUpdateManyWithWhereWithoutClassGroupInput[]
+  deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
+}
+
+export type StudentEnrollmentCreateNestedOneWithoutAttendanceEntriesInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutAttendanceEntriesInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+}
+
+export type StudentEnrollmentUpdateOneRequiredWithoutAttendanceEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutAttendanceEntriesInput
+  upsert?: Prisma.StudentEnrollmentUpsertWithoutAttendanceEntriesInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentEnrollmentUpdateToOneWithWhereWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUpdateWithoutAttendanceEntriesInput>, Prisma.StudentEnrollmentUncheckedUpdateWithoutAttendanceEntriesInput>
+}
+
+export type StudentEnrollmentCreateNestedOneWithoutGradesInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutGradesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutGradesInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutGradesInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+}
+
+export type StudentEnrollmentUpdateOneRequiredWithoutGradesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutGradesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutGradesInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutGradesInput
+  upsert?: Prisma.StudentEnrollmentUpsertWithoutGradesInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentEnrollmentUpdateToOneWithWhereWithoutGradesInput, Prisma.StudentEnrollmentUpdateWithoutGradesInput>, Prisma.StudentEnrollmentUncheckedUpdateWithoutGradesInput>
+}
+
 export type StudentEnrollmentCreateWithoutStudentInput = {
   id?: string
   active?: boolean
@@ -572,16 +752,24 @@ export type StudentEnrollmentCreateWithoutStudentInput = {
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutStudentInput = {
   id?: string
   courseId: string
   periodId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutStudentInput = {
@@ -618,10 +806,66 @@ export type StudentEnrollmentScalarWhereInput = {
   studentId?: Prisma.UuidFilter<"StudentEnrollment"> | string
   courseId?: Prisma.UuidFilter<"StudentEnrollment"> | string
   periodId?: Prisma.UuidFilter<"StudentEnrollment"> | string
+  termId?: Prisma.UuidFilter<"StudentEnrollment"> | string
+  classGroupId?: Prisma.UuidNullableFilter<"StudentEnrollment"> | string | null
   active?: Prisma.BoolFilter<"StudentEnrollment"> | boolean
   version?: Prisma.IntFilter<"StudentEnrollment"> | number
   createdAt?: Prisma.DateTimeFilter<"StudentEnrollment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentEnrollment"> | Date | string
+}
+
+export type StudentEnrollmentCreateWithoutTermInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentUncheckedCreateWithoutTermInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentCreateOrConnectWithoutTermInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTermInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput>
+}
+
+export type StudentEnrollmentCreateManyTermInputEnvelope = {
+  data: Prisma.StudentEnrollmentCreateManyTermInput | Prisma.StudentEnrollmentCreateManyTermInput[]
+  skipDuplicates?: boolean
+}
+
+export type StudentEnrollmentUpsertWithWhereUniqueWithoutTermInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutTermInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutTermInput>
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTermInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTermInput>
+}
+
+export type StudentEnrollmentUpdateWithWhereUniqueWithoutTermInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutTermInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutTermInput>
+}
+
+export type StudentEnrollmentUpdateManyWithWhereWithoutTermInput = {
+  where: Prisma.StudentEnrollmentScalarWhereInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateManyMutationInput, Prisma.StudentEnrollmentUncheckedUpdateManyWithoutTermInput>
 }
 
 export type StudentEnrollmentCreateWithoutCourseInput = {
@@ -632,16 +876,24 @@ export type StudentEnrollmentCreateWithoutCourseInput = {
   updatedAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
   period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutCourseInput = {
   id?: string
   studentId: string
   periodId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutCourseInput = {
@@ -678,16 +930,24 @@ export type StudentEnrollmentCreateWithoutPeriodInput = {
   updatedAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutPeriodInput = {
   id?: string
   studentId: string
   courseId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutPeriodInput = {
@@ -716,10 +976,210 @@ export type StudentEnrollmentUpdateManyWithWhereWithoutPeriodInput = {
   data: Prisma.XOR<Prisma.StudentEnrollmentUpdateManyMutationInput, Prisma.StudentEnrollmentUncheckedUpdateManyWithoutPeriodInput>
 }
 
+export type StudentEnrollmentCreateWithoutClassGroupInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentUncheckedCreateWithoutClassGroupInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  termId: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentCreateOrConnectWithoutClassGroupInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput>
+}
+
+export type StudentEnrollmentCreateManyClassGroupInputEnvelope = {
+  data: Prisma.StudentEnrollmentCreateManyClassGroupInput | Prisma.StudentEnrollmentCreateManyClassGroupInput[]
+  skipDuplicates?: boolean
+}
+
+export type StudentEnrollmentUpsertWithWhereUniqueWithoutClassGroupInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutClassGroupInput>
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedCreateWithoutClassGroupInput>
+}
+
+export type StudentEnrollmentUpdateWithWhereUniqueWithoutClassGroupInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutClassGroupInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutClassGroupInput>
+}
+
+export type StudentEnrollmentUpdateManyWithWhereWithoutClassGroupInput = {
+  where: Prisma.StudentEnrollmentScalarWhereInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateManyMutationInput, Prisma.StudentEnrollmentUncheckedUpdateManyWithoutClassGroupInput>
+}
+
+export type StudentEnrollmentCreateWithoutAttendanceEntriesInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  termId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentCreateOrConnectWithoutAttendanceEntriesInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput>
+}
+
+export type StudentEnrollmentUpsertWithoutAttendanceEntriesInput = {
+  update: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutAttendanceEntriesInput>
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput>
+  where?: Prisma.StudentEnrollmentWhereInput
+}
+
+export type StudentEnrollmentUpdateToOneWithWhereWithoutAttendanceEntriesInput = {
+  where?: Prisma.StudentEnrollmentWhereInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutAttendanceEntriesInput>
+}
+
+export type StudentEnrollmentUpdateWithoutAttendanceEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateWithoutAttendanceEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentCreateWithoutGradesInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentUncheckedCreateWithoutGradesInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  termId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentCreateOrConnectWithoutGradesInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutGradesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutGradesInput>
+}
+
+export type StudentEnrollmentUpsertWithoutGradesInput = {
+  update: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutGradesInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutGradesInput>
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutGradesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutGradesInput>
+  where?: Prisma.StudentEnrollmentWhereInput
+}
+
+export type StudentEnrollmentUpdateToOneWithWhereWithoutGradesInput = {
+  where?: Prisma.StudentEnrollmentWhereInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutGradesInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutGradesInput>
+}
+
+export type StudentEnrollmentUpdateWithoutGradesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateWithoutGradesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
 export type StudentEnrollmentCreateManyStudentInput = {
   id?: string
   courseId: string
   periodId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -734,22 +1194,84 @@ export type StudentEnrollmentUpdateWithoutStudentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StudentEnrollmentCreateManyTermInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StudentEnrollmentUpdateWithoutTermInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateWithoutTermInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateManyWithoutTermInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -760,6 +1282,8 @@ export type StudentEnrollmentCreateManyCourseInput = {
   id?: string
   studentId: string
   periodId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -774,22 +1298,32 @@ export type StudentEnrollmentUpdateWithoutCourseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
   period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -800,6 +1334,8 @@ export type StudentEnrollmentCreateManyPeriodInput = {
   id?: string
   studentId: string
   courseId: string
+  termId: string
+  classGroupId?: string | null
   active?: boolean
   version?: number
   createdAt?: Date | string
@@ -814,28 +1350,128 @@ export type StudentEnrollmentUpdateWithoutPeriodInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutPeriodInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutPeriodInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type StudentEnrollmentCreateManyClassGroupInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  termId: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StudentEnrollmentUpdateWithoutClassGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateWithoutClassGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateManyWithoutClassGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type StudentEnrollmentCountOutputType
+ */
+
+export type StudentEnrollmentCountOutputType = {
+  grades: number
+  attendanceEntries: number
+}
+
+export type StudentEnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  grades?: boolean | StudentEnrollmentCountOutputTypeCountGradesArgs
+  attendanceEntries?: boolean | StudentEnrollmentCountOutputTypeCountAttendanceEntriesArgs
+}
+
+/**
+ * StudentEnrollmentCountOutputType without action
+ */
+export type StudentEnrollmentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentEnrollmentCountOutputType
+   */
+  select?: Prisma.StudentEnrollmentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * StudentEnrollmentCountOutputType without action
+ */
+export type StudentEnrollmentCountOutputTypeCountGradesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeWhereInput
+}
+
+/**
+ * StudentEnrollmentCountOutputType without action
+ */
+export type StudentEnrollmentCountOutputTypeCountAttendanceEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttendanceEntryWhereInput
+}
 
 
 export type StudentEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -843,6 +1479,8 @@ export type StudentEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.Int
   studentId?: boolean
   courseId?: boolean
   periodId?: boolean
+  termId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
@@ -850,6 +1488,11 @@ export type StudentEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.Int
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
+  term?: boolean | Prisma.AcademicTermDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
+  grades?: boolean | Prisma.StudentEnrollment$gradesArgs<ExtArgs>
+  attendanceEntries?: boolean | Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs>
+  _count?: boolean | Prisma.StudentEnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentEnrollment"]>
 
 export type StudentEnrollmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -857,6 +1500,8 @@ export type StudentEnrollmentSelectCreateManyAndReturn<ExtArgs extends runtime.T
   studentId?: boolean
   courseId?: boolean
   periodId?: boolean
+  termId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
@@ -864,6 +1509,8 @@ export type StudentEnrollmentSelectCreateManyAndReturn<ExtArgs extends runtime.T
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
+  term?: boolean | Prisma.AcademicTermDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
 }, ExtArgs["result"]["studentEnrollment"]>
 
 export type StudentEnrollmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -871,6 +1518,8 @@ export type StudentEnrollmentSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   studentId?: boolean
   courseId?: boolean
   periodId?: boolean
+  termId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
@@ -878,6 +1527,8 @@ export type StudentEnrollmentSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
+  term?: boolean | Prisma.AcademicTermDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
 }, ExtArgs["result"]["studentEnrollment"]>
 
 export type StudentEnrollmentSelectScalar = {
@@ -885,27 +1536,38 @@ export type StudentEnrollmentSelectScalar = {
   studentId?: boolean
   courseId?: boolean
   periodId?: boolean
+  termId?: boolean
+  classGroupId?: boolean
   active?: boolean
   version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StudentEnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "courseId" | "periodId" | "active" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["studentEnrollment"]>
+export type StudentEnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "courseId" | "periodId" | "termId" | "classGroupId" | "active" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["studentEnrollment"]>
 export type StudentEnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
+  term?: boolean | Prisma.AcademicTermDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
+  grades?: boolean | Prisma.StudentEnrollment$gradesArgs<ExtArgs>
+  attendanceEntries?: boolean | Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs>
+  _count?: boolean | Prisma.StudentEnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StudentEnrollmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
+  term?: boolean | Prisma.AcademicTermDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
 }
 export type StudentEnrollmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   period?: boolean | Prisma.AcademicPeriodDefaultArgs<ExtArgs>
+  term?: boolean | Prisma.AcademicTermDefaultArgs<ExtArgs>
+  classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
 }
 
 export type $StudentEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -914,12 +1576,18 @@ export type $StudentEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.I
     student: Prisma.$StudentPayload<ExtArgs>
     course: Prisma.$CoursePayload<ExtArgs>
     period: Prisma.$AcademicPeriodPayload<ExtArgs>
+    term: Prisma.$AcademicTermPayload<ExtArgs>
+    classGroup: Prisma.$ClassGroupPayload<ExtArgs> | null
+    grades: Prisma.$GradePayload<ExtArgs>[]
+    attendanceEntries: Prisma.$AttendanceEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     studentId: string
     courseId: string
     periodId: string
+    termId: string
+    classGroupId: string | null
     active: boolean
     version: number
     createdAt: Date
@@ -1321,6 +1989,10 @@ export interface Prisma__StudentEnrollmentClient<T, Null = never, ExtArgs extend
   student<T extends Prisma.StudentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentDefaultArgs<ExtArgs>>): Prisma.Prisma__StudentClient<runtime.Types.Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   period<T extends Prisma.AcademicPeriodDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicPeriodDefaultArgs<ExtArgs>>): Prisma.Prisma__AcademicPeriodClient<runtime.Types.Result.GetResult<Prisma.$AcademicPeriodPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  term<T extends Prisma.AcademicTermDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicTermDefaultArgs<ExtArgs>>): Prisma.Prisma__AcademicTermClient<runtime.Types.Result.GetResult<Prisma.$AcademicTermPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  classGroup<T extends Prisma.StudentEnrollment$classGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$classGroupArgs<ExtArgs>>): Prisma.Prisma__ClassGroupClient<runtime.Types.Result.GetResult<Prisma.$ClassGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  grades<T extends Prisma.StudentEnrollment$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attendanceEntries<T extends Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendanceEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1354,6 +2026,8 @@ export interface StudentEnrollmentFieldRefs {
   readonly studentId: Prisma.FieldRef<"StudentEnrollment", 'String'>
   readonly courseId: Prisma.FieldRef<"StudentEnrollment", 'String'>
   readonly periodId: Prisma.FieldRef<"StudentEnrollment", 'String'>
+  readonly termId: Prisma.FieldRef<"StudentEnrollment", 'String'>
+  readonly classGroupId: Prisma.FieldRef<"StudentEnrollment", 'String'>
   readonly active: Prisma.FieldRef<"StudentEnrollment", 'Boolean'>
   readonly version: Prisma.FieldRef<"StudentEnrollment", 'Int'>
   readonly createdAt: Prisma.FieldRef<"StudentEnrollment", 'DateTime'>
@@ -1756,6 +2430,73 @@ export type StudentEnrollmentDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many StudentEnrollments to delete.
    */
   limit?: number
+}
+
+/**
+ * StudentEnrollment.classGroup
+ */
+export type StudentEnrollment$classGroupArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassGroup
+   */
+  select?: Prisma.ClassGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassGroup
+   */
+  omit?: Prisma.ClassGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassGroupInclude<ExtArgs> | null
+  where?: Prisma.ClassGroupWhereInput
+}
+
+/**
+ * StudentEnrollment.grades
+ */
+export type StudentEnrollment$gradesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Grade
+   */
+  select?: Prisma.GradeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Grade
+   */
+  omit?: Prisma.GradeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeInclude<ExtArgs> | null
+  where?: Prisma.GradeWhereInput
+  orderBy?: Prisma.GradeOrderByWithRelationInput | Prisma.GradeOrderByWithRelationInput[]
+  cursor?: Prisma.GradeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeScalarFieldEnum | Prisma.GradeScalarFieldEnum[]
+}
+
+/**
+ * StudentEnrollment.attendanceEntries
+ */
+export type StudentEnrollment$attendanceEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AttendanceEntry
+   */
+  select?: Prisma.AttendanceEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AttendanceEntry
+   */
+  omit?: Prisma.AttendanceEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttendanceEntryInclude<ExtArgs> | null
+  where?: Prisma.AttendanceEntryWhereInput
+  orderBy?: Prisma.AttendanceEntryOrderByWithRelationInput | Prisma.AttendanceEntryOrderByWithRelationInput[]
+  cursor?: Prisma.AttendanceEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AttendanceEntryScalarFieldEnum | Prisma.AttendanceEntryScalarFieldEnum[]
 }
 
 /**

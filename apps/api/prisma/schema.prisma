@@ -11,7 +11,20 @@ enum Role {
   ADMIN
   STUDENT
   PROFESSOR
+  COORDINATOR
   FINANCE
+}
+
+enum GradeComponent {
+  STAGE_1
+  STAGE_2
+  INTERDISCIPLINARY
+  STAGE_3
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
 }
 
 enum AccountStatus {
@@ -34,6 +47,7 @@ model Account {
   updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
   student             Student?
   professor           Professor?
+  coordinator         CourseCoordinator?
   sessions            Session[]
   passwordResetTokens PasswordResetToken[] @relation("ResetTokenAccount")
   createdResetTokens  PasswordResetToken[] @relation("ResetTokenCreator")
@@ -65,17 +79,61 @@ model Professor {
   @@map("professors")
 }
 
-model Course {
+model CourseCoordinator {
+  id          String                        @id @default(uuid()) @db.Uuid
+  accountId   String                        @unique @map("account_id") @db.Uuid
+  createdAt   DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  account     Account                       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  assignments CourseCoordinatorAssignment[]
+
+  @@map("course_coordinators")
+}
+
+model AcademicTerm {
   id          String              @id @default(uuid()) @db.Uuid
-  code        String              @unique @db.VarChar(40)
-  name        String              @db.VarChar(160)
+  code        String              @unique @db.VarChar(20)
+  year        Int
+  semester    Int
   active      Boolean             @default(true)
-  version     Int                 @default(1)
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  offerings   SubjectOffering[]
+  classes     ClassGroup[]
   enrollments StudentEnrollment[]
 
+  @@unique([year, semester])
+  @@map("academic_terms")
+}
+
+model Institution {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique @db.VarChar(40)
+  name      String   @db.VarChar(160)
+  active    Boolean  @default(true)
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  courses   Course[]
+
+  @@map("institutions")
+}
+
+model Course {
+  id            String              @id @default(uuid()) @db.Uuid
+  institutionId String?             @map("institution_id") @db.Uuid
+  code          String              @unique @db.VarChar(40)
+  name          String              @db.VarChar(160)
+  active        Boolean             @default(true)
+  version       Int                 @default(1)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  institution   Institution?        @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  classes       ClassGroup[]
+  offerings     SubjectOffering[]
+  enrollments   StudentEnrollment[]
+  coordinators  CourseCoordinatorAssignment[]
+
+  @@index([institutionId, active])
   @@map("courses")
 }
 
@@ -89,8 +147,32 @@ model AcademicPeriod {
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
   offerings   SubjectOffering[]
   enrollments StudentEnrollment[]
+  classes     ClassGroup[]
 
   @@map("academic_periods")
+}
+
+model ClassGroup {
+  id          String              @id @default(uuid()) @db.Uuid
+  courseId    String              @map("course_id") @db.Uuid
+  periodId    String              @map("period_id") @db.Uuid
+  termId      String              @map("term_id") @db.Uuid
+  code        String              @unique @db.VarChar(40)
+  name        String              @db.VarChar(160)
+  shift       String              @db.VarChar(40)
+  active      Boolean             @default(true)
+  version     Int                 @default(1)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  course      Course              @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  period      AcademicPeriod      @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  term        AcademicTerm        @relation(fields: [termId], references: [id], onDelete: Restrict)
+  offerings   SubjectOffering[]
+  enrollments StudentEnrollment[]
+  interdisciplinaryGrades Grade[] @relation("InterdisciplinaryClass")
+
+  @@index([courseId, periodId, active])
+  @@map("class_groups")
 }
 
 model Subject {
@@ -107,40 +189,131 @@ model Subject {
 }
 
 model SubjectOffering {
-  id          String                @id @default(uuid()) @db.Uuid
-  courseId    String                @map("course_id") @db.Uuid
-  periodId    String                @map("period_id") @db.Uuid
-  subjectId   String                @map("subject_id") @db.Uuid
-  active      Boolean               @default(true)
-  version     Int                   @default(1)
-  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
-  course      Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  period      AcademicPeriod        @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  subject     Subject               @relation(fields: [subjectId], references: [id], onDelete: Restrict)
-  assignments ProfessorAssignment[]
+  id           String                @id @default(uuid()) @db.Uuid
+  courseId     String                @map("course_id") @db.Uuid
+  periodId     String                @map("period_id") @db.Uuid
+  subjectId    String                @map("subject_id") @db.Uuid
+  classGroupId String?               @map("class_group_id") @db.Uuid
+  active       Boolean               @default(true)
+  version      Int                   @default(1)
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  course       Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  period       AcademicPeriod        @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  subject      Subject               @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  classGroup   ClassGroup?           @relation(fields: [classGroupId], references: [id], onDelete: Restrict)
+  assignments  ProfessorAssignment[]
+  schedules    ClassSchedule[]
+  grades       Grade[]
+  meetings     ClassMeeting[]
 
-  @@unique([courseId, periodId, subjectId])
+  @@unique([classGroupId, subjectId])
+  @@index([courseId, periodId, subjectId, active])
   @@index([periodId, active])
   @@map("subject_offerings")
 }
 
 model StudentEnrollment {
-  id        String         @id @default(uuid()) @db.Uuid
-  studentId String         @map("student_id") @db.Uuid
-  courseId  String         @map("course_id") @db.Uuid
-  periodId  String         @map("period_id") @db.Uuid
-  active    Boolean        @default(true)
-  version   Int            @default(1)
-  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
-  student   Student        @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  course    Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  period    AcademicPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  id           String         @id @default(uuid()) @db.Uuid
+  studentId    String         @map("student_id") @db.Uuid
+  courseId     String         @map("course_id") @db.Uuid
+  periodId     String         @map("period_id") @db.Uuid
+  termId       String         @map("term_id") @db.Uuid
+  classGroupId String?        @map("class_group_id") @db.Uuid
+  active       Boolean        @default(true)
+  version      Int            @default(1)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student      Student        @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  course       Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  period       AcademicPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  term         AcademicTerm   @relation(fields: [termId], references: [id], onDelete: Restrict)
+  classGroup   ClassGroup?    @relation(fields: [classGroupId], references: [id], onDelete: Restrict)
 
-  @@unique([studentId, courseId, periodId])
+  grades       Grade[]
+  attendanceEntries AttendanceEntry[]
+
+  @@unique([studentId, courseId, periodId, termId])
   @@index([courseId, periodId, active])
+  @@index([classGroupId, active])
   @@map("student_enrollments")
+}
+
+model CourseCoordinatorAssignment {
+  id            String            @id @default(uuid()) @db.Uuid
+  coordinatorId String            @map("coordinator_id") @db.Uuid
+  courseId      String            @map("course_id") @db.Uuid
+  active        Boolean           @default(true)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  coordinator   CourseCoordinator @relation(fields: [coordinatorId], references: [id], onDelete: Restrict)
+  course        Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  @@unique([coordinatorId, courseId])
+  @@map("course_coordinator_assignments")
+}
+
+model ClassMeeting {
+  id          String            @id @default(uuid()) @db.Uuid
+  offeringId  String            @map("offering_id") @db.Uuid
+  occurredOn  DateTime          @map("occurred_on") @db.Date
+  slot        Int
+  units       Int               @default(4)
+  version     Int               @default(1)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offering    SubjectOffering   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  entries     AttendanceEntry[]
+  @@unique([offeringId, occurredOn, slot])
+  @@map("class_meetings")
+}
+
+model AttendanceEntry {
+  id           String            @id @default(uuid()) @db.Uuid
+  meetingId    String            @map("meeting_id") @db.Uuid
+  enrollmentId String            @map("enrollment_id") @db.Uuid
+  absenceUnits Int               @map("absence_units")
+  version      Int               @default(1)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  meeting      ClassMeeting      @relation(fields: [meetingId], references: [id], onDelete: Restrict)
+  enrollment   StudentEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  @@unique([meetingId, enrollmentId])
+  @@map("attendance_entries")
+}
+
+model Grade {
+  id           String             @id @default(uuid()) @db.Uuid
+  offeringId   String?            @map("offering_id") @db.Uuid
+  classGroupId String?            @map("class_group_id") @db.Uuid
+  enrollmentId String             @map("enrollment_id") @db.Uuid
+  component    GradeComponent
+  score        Decimal            @db.Decimal(5, 2)
+  status       PublicationStatus  @default(DRAFT)
+  examDate     DateTime?          @map("exam_date") @db.Date
+  publishedAt  DateTime?          @map("published_at") @db.Timestamptz(6)
+  version      Int                @default(1)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offering     SubjectOffering?   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  classGroup   ClassGroup?        @relation("InterdisciplinaryClass", fields: [classGroupId], references: [id], onDelete: Restrict)
+  enrollment   StudentEnrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  @@unique([offeringId, enrollmentId, component])
+  @@unique([classGroupId, enrollmentId, component])
+  @@map("grades")
+}
+
+model ClassSchedule {
+  id         String          @id @default(uuid()) @db.Uuid
+  offeringId String          @map("offering_id") @db.Uuid
+  weekday    Int
+  startsAt   DateTime        @map("starts_at") @db.Time(0)
+  endsAt     DateTime        @map("ends_at") @db.Time(0)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offering   SubjectOffering @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+
+  @@unique([offeringId, weekday, startsAt])
+  @@index([weekday, startsAt])
+  @@map("class_schedules")
 }
 
 model ProfessorAssignment {

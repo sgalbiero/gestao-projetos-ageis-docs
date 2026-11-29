@@ -7,6 +7,11 @@ import type {
   Identity,
   DisableAccountRequest,
   LoginRequest,
+  ProfessorClassesResponse,
+  StudentSubjectsResponse,
+  AcademicRecordResponse,
+  SaveGradeRequest,
+  AttendanceBatchRequest,
 } from '@gestao/shared';
 
 export type AuthenticationResult =
@@ -45,5 +50,22 @@ export interface AccessService {
     correlationId: string,
   ): Promise<ServiceResult<undefined>>;
   getStudentSelf(accountId: string): Promise<ServiceResult<unknown>>;
-  getStudentSubjects(accountId: string): Promise<ServiceResult<unknown[]>>;
+  getStudentSubjects(accountId: string): Promise<ServiceResult<StudentSubjectsResponse>>;
+  getProfessorClasses(accountId: string): Promise<ServiceResult<ProfessorClassesResponse>>;
+  getStudentAcademicRecord(
+    accountId: string,
+    offeringId: string,
+  ): Promise<ServiceResult<AcademicRecordResponse>>;
+  saveGrade(
+    actor: Identity,
+    offeringId: string,
+    input: SaveGradeRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<AcademicRecordResponse | undefined>>;
+  saveAttendanceBatch(
+    actor: Identity,
+    offeringId: string,
+    input: AttendanceBatchRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>>;
 }

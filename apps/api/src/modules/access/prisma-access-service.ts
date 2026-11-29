@@ -9,15 +9,27 @@ import type {
   Identity,
   LoginRequest,
   DisableAccountRequest,
+  ProfessorClassesResponse,
+  StudentSubjectsResponse,
+  AcademicRecordResponse,
+  SaveGradeRequest,
+  AttendanceBatchRequest,
 } from '@gestao/shared';
 
-import { AccountStatus, Role } from '../../generated/prisma/enums.js';
+import {
+  AccountStatus,
+  GradeComponent,
+  PublicationStatus,
+  Role,
+} from '../../generated/prisma/enums.js';
 import type { DatabaseClient } from '../../infrastructure/database/client.js';
 import { hashPassword, verifyPassword } from '../../security/password.js';
 import type { AccessService, AuthenticationResult, ServiceResult } from './access-service.js';
 
 const WINDOW_MILLISECONDS = 15 * 60 * 1000;
 let dummyPasswordHash: Promise<string> | undefined;
+
+class AcademicVersionConflict extends Error {}
 
 function normalizedLogin(value: string) {
   return value.trim().toLocaleLowerCase('pt-BR');
@@ -39,6 +51,14 @@ function identityOf(account: {
 
 function requestHash(value: unknown) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+function timeText(value: Date) {
+  return `${String(value.getUTCHours()).padStart(2, '0')}:${String(value.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+function minutesBetween(startsAt: Date, endsAt: Date) {
+  return Math.round((endsAt.getTime() - startsAt.getTime()) / 60_000);
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -239,8 +259,18 @@ export class PrismaAccessService implements AccessService {
           },
         });
         const student = await transaction.student.create({ data: { accountId: account.id } });
+        const term = await transaction.academicTerm.findFirst({
+          where: { active: true },
+          orderBy: [{ year: 'desc' }, { semester: 'desc' }],
+        });
+        if (!term) throw new Error('ACTIVE_TERM_NOT_FOUND');
         const enrollment = await transaction.studentEnrollment.create({
-          data: { studentId: student.id, courseId: course.id, periodId: period.id },
+          data: {
+            studentId: student.id,
+            courseId: course.id,
+            periodId: period.id,
+            termId: term.id,
+          },
         });
         const value: CreateStudentAccountResponse = {
           account: identityOf(account),
@@ -482,7 +512,7 @@ export class PrismaAccessService implements AccessService {
     };
   }
 
-  async getStudentSubjects(accountId: string): Promise<ServiceResult<unknown[]>> {
+  async getStudentSubjects(accountId: string): Promise<ServiceResult<StudentSubjectsResponse>> {
     const student = await this.database.student.findFirst({
       where: {
         accountId,
@@ -495,21 +525,570 @@ export class PrismaAccessService implements AccessService {
     const subjects = await this.database.subjectOffering.findMany({
       where: {
         active: true,
-        OR: student.enrollments.map((item) => ({
-          courseId: item.courseId,
-          periodId: item.periodId,
-        })),
+        OR: student.enrollments.flatMap((item) => [
+          ...(item.classGroupId ? [{ classGroupId: item.classGroupId }] : []),
+          { courseId: item.courseId, periodId: item.periodId, classGroupId: null },
+        ]),
+        AND: [
+          {
+            OR: [{ classGroupId: null }, { classGroup: { is: { active: true } } }],
+          },
+        ],
       },
-      include: { subject: true },
+      include: {
+        subject: true,
+        classGroup: { include: { term: true } },
+        schedules: { orderBy: [{ weekday: 'asc' }, { startsAt: 'asc' }] },
+        assignments: {
+          where: {
+            active: true,
+            professor: { account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR } },
+          },
+          include: { professor: { include: { account: true } } },
+        },
+      },
       orderBy: { subject: { name: 'asc' } },
     });
     return {
       status: 'ok',
       value: subjects.map((item) => ({
         id: item.subject.id,
+        offeringId: item.id,
         code: item.subject.code,
         name: item.subject.name,
+        professors: item.assignments.map((assignment) => ({
+          id: assignment.professor.id,
+          name: assignment.professor.account.name,
+        })),
+        schedules: item.schedules.map((schedule) => ({
+          weekday: schedule.weekday,
+          startsAt: timeText(schedule.startsAt),
+          endsAt: timeText(schedule.endsAt),
+          minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+        })),
+        classGroup: item.classGroup
+          ? {
+              id: item.classGroup.id,
+              code: item.classGroup.code,
+              name: item.classGroup.name,
+              shift: item.classGroup.shift,
+            }
+          : null,
+        term: item.classGroup?.term
+          ? {
+              code: item.classGroup.term.code,
+              year: item.classGroup.term.year,
+              semester: item.classGroup.term.semester,
+            }
+          : { code: 'Não informado', year: 0, semester: 1 },
       })),
     };
+  }
+
+  async getProfessorClasses(accountId: string): Promise<ServiceResult<ProfessorClassesResponse>> {
+    const coordinator = await this.database.courseCoordinator.findFirst({
+      where: { accountId, account: { status: AccountStatus.ACTIVE, role: Role.COORDINATOR } },
+      include: {
+        assignments: {
+          where: { active: true },
+          include: {
+            course: {
+              include: {
+                classes: {
+                  where: { active: true },
+                  include: {
+                    period: true,
+                    offerings: {
+                      where: { active: true },
+                      include: { subject: true, schedules: true },
+                    },
+                    enrollments: {
+                      where: {
+                        active: true,
+                        student: {
+                          account: { status: AccountStatus.ACTIVE, role: Role.STUDENT },
+                        },
+                      },
+                      include: { student: { include: { account: true } } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (coordinator) {
+      const values: ProfessorClassesResponse = coordinator.assignments.flatMap((assignment) =>
+        assignment.course.classes.map((group) => ({
+          id: group.id,
+          code: group.code,
+          name: group.name,
+          shift: group.shift,
+          course: {
+            id: assignment.course.id,
+            code: assignment.course.code,
+            name: assignment.course.name,
+          },
+          period: { id: group.period.id, code: group.period.code, name: group.period.name },
+          subjects: group.offerings.map((offering) => ({
+            id: offering.subject.id,
+            offeringId: offering.id,
+            code: offering.subject.code,
+            name: offering.subject.name,
+            schedules: offering.schedules.map((schedule) => ({
+              weekday: schedule.weekday,
+              startsAt: timeText(schedule.startsAt),
+              endsAt: timeText(schedule.endsAt),
+              minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+            })),
+          })),
+          students: group.enrollments
+            .map((enrollment) => ({
+              id: enrollment.student.id,
+              enrollmentId: enrollment.id,
+              name: enrollment.student.account.name,
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+        })),
+      );
+      return { status: 'ok', value: values };
+    }
+    const professor = await this.database.professor.findFirst({
+      where: {
+        accountId,
+        account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+      },
+      include: {
+        assignments: {
+          where: {
+            active: true,
+            offering: { active: true, classGroup: { is: { active: true } } },
+          },
+          include: {
+            offering: {
+              include: {
+                subject: true,
+                schedules: { orderBy: [{ weekday: 'asc' }, { startsAt: 'asc' }] },
+                classGroup: {
+                  include: {
+                    course: true,
+                    period: true,
+                    enrollments: {
+                      where: {
+                        active: true,
+                        student: {
+                          account: { status: AccountStatus.ACTIVE, role: Role.STUDENT },
+                        },
+                      },
+                      include: { student: { include: { account: true } } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!professor) return { status: 'not-found' };
+
+    const classes = new Map<
+      string,
+      {
+        id: string;
+        code: string;
+        name: string;
+        shift: string;
+        course: { id: string; code: string; name: string };
+        period: { id: string; code: string; name: string };
+        subjects: {
+          id: string;
+          offeringId: string;
+          code: string;
+          name: string;
+          schedules: {
+            weekday: number;
+            startsAt: string;
+            endsAt: string;
+            minutes: number;
+          }[];
+        }[];
+        students: { id: string; enrollmentId: string; name: string }[];
+      }
+    >();
+
+    for (const assignment of professor.assignments) {
+      const offering = assignment.offering;
+      const classGroup = offering.classGroup;
+      if (!classGroup) continue;
+      let item = classes.get(classGroup.id);
+      if (!item) {
+        item = {
+          id: classGroup.id,
+          code: classGroup.code,
+          name: classGroup.name,
+          shift: classGroup.shift,
+          course: {
+            id: classGroup.course.id,
+            code: classGroup.course.code,
+            name: classGroup.course.name,
+          },
+          period: {
+            id: classGroup.period.id,
+            code: classGroup.period.code,
+            name: classGroup.period.name,
+          },
+          subjects: [],
+          students: classGroup.enrollments
+            .map((enrollment) => ({
+              id: enrollment.student.id,
+              enrollmentId: enrollment.id,
+              name: enrollment.student.account.name,
+            }))
+            .sort((left, right) => left.name.localeCompare(right.name, 'pt-BR')),
+        };
+        classes.set(classGroup.id, item);
+      }
+      item.subjects.push({
+        id: offering.subject.id,
+        offeringId: offering.id,
+        code: offering.subject.code,
+        name: offering.subject.name,
+        schedules: offering.schedules.map((schedule) => ({
+          weekday: schedule.weekday,
+          startsAt: timeText(schedule.startsAt),
+          endsAt: timeText(schedule.endsAt),
+          minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+        })),
+      });
+    }
+
+    return {
+      status: 'ok',
+      value: [...classes.values()].sort((left, right) => left.code.localeCompare(right.code)),
+    };
+  }
+
+  async getStudentAcademicRecord(
+    accountId: string,
+    offeringId: string,
+  ): Promise<ServiceResult<AcademicRecordResponse>> {
+    const student = await this.database.student.findFirst({
+      where: { accountId, account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+    });
+    if (!student) return { status: 'not-found' };
+    const offering = await this.database.subjectOffering.findFirst({
+      where: {
+        id: offeringId,
+        active: true,
+        classGroup: {
+          is: {
+            active: true,
+            enrollments: { some: { studentId: student.id, active: true } },
+          },
+        },
+      },
+      include: {
+        subject: true,
+        classGroup: {
+          include: { enrollments: { where: { studentId: student.id, active: true } } },
+        },
+      },
+    });
+    const enrollment = offering?.classGroup?.enrollments[0];
+    if (!offering || !enrollment) return { status: 'not-found' };
+    const grades = await this.database.grade.findMany({
+      where: {
+        enrollmentId: enrollment.id,
+        status: PublicationStatus.PUBLISHED,
+        OR: [
+          { offeringId },
+          { classGroupId: offering.classGroupId, component: GradeComponent.INTERDISCIPLINARY },
+        ],
+      },
+    });
+    const entries = await this.database.attendanceEntry.findMany({
+      where: { enrollmentId: enrollment.id, meeting: { offeringId } },
+      include: { meeting: true },
+      orderBy: { meeting: { occurredOn: 'desc' } },
+    });
+    const maxima: Record<GradeComponent, number> = {
+      STAGE_1: 25,
+      STAGE_2: 30,
+      INTERDISCIPLINARY: 10,
+      STAGE_3: 35,
+    };
+    const components = [
+      GradeComponent.STAGE_1,
+      GradeComponent.STAGE_2,
+      GradeComponent.INTERDISCIPLINARY,
+      GradeComponent.STAGE_3,
+    ].map((component) => {
+      const grade = grades.find((item) => item.component === component);
+      return {
+        component,
+        maximum: maxima[component],
+        status: grade ? ('PUBLISHED' as const) : ('PENDING' as const),
+        score: grade ? Number(grade.score) : null,
+        publishedAt: grade?.publishedAt?.toISOString() ?? null,
+      };
+    });
+    const published = components.filter((item) => item.status === 'PUBLISHED');
+    return {
+      status: 'ok',
+      value: {
+        offeringId,
+        grades: components,
+        total: {
+          status: published.length === 0 ? 'PENDING' : published.length === 4 ? 'FINAL' : 'PARTIAL',
+          score: published.reduce((sum, item) => sum + (item.score ?? 0), 0),
+          maximum: 100,
+          minimum: 60,
+        },
+        attendance: {
+          totalAbsences: entries.reduce((sum, item) => sum + item.absenceUnits, 0),
+          entries: entries.map((item) => ({
+            id: item.id,
+            occurredOn: item.meeting.occurredOn.toISOString().slice(0, 10),
+            absenceUnits: item.absenceUnits,
+            meetingUnits: item.meeting.units as 2 | 4,
+          })),
+        },
+      },
+    };
+  }
+
+  async saveGrade(
+    actor: Identity,
+    offeringId: string,
+    input: SaveGradeRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>> {
+    const offering = await this.database.subjectOffering.findFirst({
+      where: {
+        id: offeringId,
+        active: true,
+        classGroup: { is: { active: true } },
+      },
+      include: {
+        assignments: {
+          where: {
+            active: true,
+            professor: { account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR } },
+          },
+          include: { professor: true },
+        },
+        classGroup: {
+          include: {
+            enrollments: {
+              where: {
+                active: true,
+                student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+              },
+            },
+          },
+        },
+      },
+    });
+    const enrollment = offering?.classGroup?.enrollments.find(
+      (item) => item.id === input.enrollmentId,
+    );
+    if (!offering?.classGroup || !enrollment) return { status: 'not-found' };
+    const isInterdisciplinary = input.component === 'INTERDISCIPLINARY';
+    const professorAllowed =
+      actor.role === 'PROFESSOR' &&
+      !isInterdisciplinary &&
+      offering.assignments.some((item) => item.professor.accountId === actor.id);
+    const coordinatorAllowed =
+      actor.role === 'COORDINATOR' &&
+      isInterdisciplinary &&
+      Boolean(
+        await this.database.courseCoordinatorAssignment.findFirst({
+          where: {
+            active: true,
+            courseId: offering.courseId,
+            coordinator: { accountId: actor.id },
+          },
+        }),
+      );
+    if (!professorAllowed && !coordinatorAllowed) return { status: 'not-found' };
+    const maximum = { STAGE_1: 25, STAGE_2: 30, INTERDISCIPLINARY: 10, STAGE_3: 35 }[
+      input.component
+    ];
+    if (input.score > maximum) return { status: 'invalid' };
+    try {
+      await this.database.$transaction(async (tx) => {
+        const existing = await tx.grade.findFirst({
+          where: {
+            enrollmentId: enrollment.id,
+            component: input.component,
+            ...(isInterdisciplinary ? { classGroupId: offering.classGroupId } : { offeringId }),
+          },
+        });
+        if (input.expectedVersion !== undefined && existing?.version !== input.expectedVersion)
+          throw new AcademicVersionConflict();
+        const examDate = new Date(`${input.examDate}T00:00:00.000Z`);
+        const status = input.publish ? PublicationStatus.PUBLISHED : PublicationStatus.DRAFT;
+        const unchanged =
+          existing !== null &&
+          Number(existing.score) === input.score &&
+          existing.examDate?.getTime() === examDate.getTime() &&
+          existing.status === status;
+        if (unchanged) return;
+        if (existing) {
+          const updated = await tx.grade.updateMany({
+            where: { id: existing.id, version: existing.version },
+            data: {
+              score: input.score,
+              examDate,
+              status,
+              publishedAt: input.publish ? new Date() : null,
+              version: { increment: 1 },
+            },
+          });
+          if (updated.count !== 1) throw new AcademicVersionConflict();
+        } else {
+          await tx.grade.create({
+            data: {
+              score: input.score,
+              examDate,
+              status,
+              publishedAt: input.publish ? new Date() : null,
+              enrollmentId: enrollment.id,
+              component: input.component,
+              ...(isInterdisciplinary ? { classGroupId: offering.classGroupId } : { offeringId }),
+            },
+          });
+        }
+        await tx.auditEvent.create({
+          data: {
+            actorAccountId: actor.id,
+            action: input.publish ? 'GRADE_PUBLISHED' : 'GRADE_SAVED',
+            resourceType: 'GRADE',
+            resourceId: enrollment.id,
+            result: 'SUCCESS',
+            correlationId,
+          },
+        });
+      });
+    } catch (error) {
+      if (error instanceof AcademicVersionConflict || isTransactionConflict(error))
+        return { status: 'conflict' };
+      if (isUniqueViolation(error)) return { status: 'conflict' };
+      throw error;
+    }
+    return { status: 'ok', value: undefined };
+  }
+
+  async saveAttendanceBatch(
+    actor: Identity,
+    offeringId: string,
+    input: AttendanceBatchRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>> {
+    if (actor.role !== 'PROFESSOR') return { status: 'forbidden' };
+    const offering = await this.database.subjectOffering.findFirst({
+      where: {
+        id: offeringId,
+        active: true,
+        classGroup: { is: { active: true } },
+        assignments: {
+          some: {
+            active: true,
+            professor: {
+              accountId: actor.id,
+              account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+            },
+          },
+        },
+      },
+      include: {
+        subject: true,
+        classGroup: {
+          include: {
+            enrollments: {
+              where: {
+                active: true,
+                student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!offering?.classGroup) return { status: 'not-found' };
+    const requiredUnits = ['MAT-DIS', 'ECO'].includes(offering.subject.code) ? 2 : 4;
+    const enrollmentIds = input.entries.map((item) => item.enrollmentId);
+    if (
+      input.units !== requiredUnits ||
+      new Set(enrollmentIds).size !== enrollmentIds.length ||
+      input.entries.some(
+        (item) =>
+          item.absenceUnits > input.units ||
+          !offering.classGroup?.enrollments.some(
+            (enrollment) => enrollment.id === item.enrollmentId,
+          ),
+      )
+    )
+      return { status: 'invalid' };
+    try {
+      await this.database.$transaction(async (tx) => {
+        const occurredOn = new Date(`${input.occurredOn}T00:00:00.000Z`);
+        let meeting = await tx.classMeeting.findUnique({
+          where: { offeringId_occurredOn_slot: { offeringId, occurredOn, slot: input.slot } },
+        });
+        if (meeting && meeting.units !== input.units) throw new AcademicVersionConflict();
+        meeting ??= await tx.classMeeting.create({
+          data: { offeringId, occurredOn, slot: input.slot, units: input.units },
+        });
+        const existingEntries = await tx.attendanceEntry.findMany({
+          where: { meetingId: meeting.id, enrollmentId: { in: enrollmentIds } },
+        });
+        const byEnrollment = new Map(existingEntries.map((item) => [item.enrollmentId, item]));
+        const changed = input.entries.filter(
+          (entry) => byEnrollment.get(entry.enrollmentId)?.absenceUnits !== entry.absenceUnits,
+        );
+        if (changed.length === 0) return;
+        for (const entry of changed) {
+          const existing = byEnrollment.get(entry.enrollmentId);
+          if (!existing) {
+            await tx.attendanceEntry.create({
+              data: {
+                meetingId: meeting.id,
+                enrollmentId: entry.enrollmentId,
+                absenceUnits: entry.absenceUnits,
+              },
+            });
+            continue;
+          }
+          const updated = await tx.attendanceEntry.updateMany({
+            where: { id: existing.id, version: existing.version },
+            data: { absenceUnits: entry.absenceUnits, version: { increment: 1 } },
+          });
+          if (updated.count !== 1) throw new AcademicVersionConflict();
+        }
+        await tx.auditEvent.create({
+          data: {
+            actorAccountId: actor.id,
+            action: 'ATTENDANCE_BATCH_SAVED',
+            resourceType: 'CLASS_MEETING',
+            resourceId: meeting.id,
+            result: 'SUCCESS',
+            correlationId,
+          },
+        });
+      });
+    } catch (error) {
+      if (
+        error instanceof AcademicVersionConflict ||
+        isTransactionConflict(error) ||
+        isUniqueViolation(error)
+      )
+        return { status: 'conflict' };
+      throw error;
+    }
+    return { status: 'ok', value: undefined };
   }
 }

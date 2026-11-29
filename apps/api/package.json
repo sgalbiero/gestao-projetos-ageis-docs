@@ -15,6 +15,9 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:demo:validate": "tsx prisma/validate-demo.ts",
+    "db:academic-flow:validate": "tsx prisma/validate-academic-flow.ts",
+    "db:visual-qa:fixture": "tsx prisma/visual-qa-fixture.ts",
     "bootstrap:admin": "tsx src/cli/bootstrap-admin.ts",
     "recover:admin": "tsx src/cli/recover-admin-password.ts",
     "security:argon2-benchmark": "tsx scripts/argon2-benchmark.ts"

@@ -54,11 +54,20 @@ export const ModelName = {
   Account: 'Account',
   Student: 'Student',
   Professor: 'Professor',
+  CourseCoordinator: 'CourseCoordinator',
+  AcademicTerm: 'AcademicTerm',
+  Institution: 'Institution',
   Course: 'Course',
   AcademicPeriod: 'AcademicPeriod',
+  ClassGroup: 'ClassGroup',
   Subject: 'Subject',
   SubjectOffering: 'SubjectOffering',
   StudentEnrollment: 'StudentEnrollment',
+  CourseCoordinatorAssignment: 'CourseCoordinatorAssignment',
+  ClassMeeting: 'ClassMeeting',
+  AttendanceEntry: 'AttendanceEntry',
+  Grade: 'Grade',
+  ClassSchedule: 'ClassSchedule',
   ProfessorAssignment: 'ProfessorAssignment',
   Session: 'Session',
   PasswordResetToken: 'PasswordResetToken',
@@ -121,8 +130,45 @@ export const ProfessorScalarFieldEnum = {
 export type ProfessorScalarFieldEnum = (typeof ProfessorScalarFieldEnum)[keyof typeof ProfessorScalarFieldEnum]
 
 
+export const CourseCoordinatorScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseCoordinatorScalarFieldEnum = (typeof CourseCoordinatorScalarFieldEnum)[keyof typeof CourseCoordinatorScalarFieldEnum]
+
+
+export const AcademicTermScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  year: 'year',
+  semester: 'semester',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AcademicTermScalarFieldEnum = (typeof AcademicTermScalarFieldEnum)[keyof typeof AcademicTermScalarFieldEnum]
+
+
+export const InstitutionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  active: 'active',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InstitutionScalarFieldEnum = (typeof InstitutionScalarFieldEnum)[keyof typeof InstitutionScalarFieldEnum]
+
+
 export const CourseScalarFieldEnum = {
   id: 'id',
+  institutionId: 'institutionId',
   code: 'code',
   name: 'name',
   active: 'active',
@@ -147,6 +193,23 @@ export const AcademicPeriodScalarFieldEnum = {
 export type AcademicPeriodScalarFieldEnum = (typeof AcademicPeriodScalarFieldEnum)[keyof typeof AcademicPeriodScalarFieldEnum]
 
 
+export const ClassGroupScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  periodId: 'periodId',
+  termId: 'termId',
+  code: 'code',
+  name: 'name',
+  shift: 'shift',
+  active: 'active',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClassGroupScalarFieldEnum = (typeof ClassGroupScalarFieldEnum)[keyof typeof ClassGroupScalarFieldEnum]
+
+
 export const SubjectScalarFieldEnum = {
   id: 'id',
   code: 'code',
@@ -165,6 +228,7 @@ export const SubjectOfferingScalarFieldEnum = {
   courseId: 'courseId',
   periodId: 'periodId',
   subjectId: 'subjectId',
+  classGroupId: 'classGroupId',
   active: 'active',
   version: 'version',
   createdAt: 'createdAt',
@@ -179,6 +243,8 @@ export const StudentEnrollmentScalarFieldEnum = {
   studentId: 'studentId',
   courseId: 'courseId',
   periodId: 'periodId',
+  termId: 'termId',
+  classGroupId: 'classGroupId',
   active: 'active',
   version: 'version',
   createdAt: 'createdAt',
@@ -186,6 +252,75 @@ export const StudentEnrollmentScalarFieldEnum = {
 } as const
 
 export type StudentEnrollmentScalarFieldEnum = (typeof StudentEnrollmentScalarFieldEnum)[keyof typeof StudentEnrollmentScalarFieldEnum]
+
+
+export const CourseCoordinatorAssignmentScalarFieldEnum = {
+  id: 'id',
+  coordinatorId: 'coordinatorId',
+  courseId: 'courseId',
+  active: 'active',
+  createdAt: 'createdAt'
+} as const
+
+export type CourseCoordinatorAssignmentScalarFieldEnum = (typeof CourseCoordinatorAssignmentScalarFieldEnum)[keyof typeof CourseCoordinatorAssignmentScalarFieldEnum]
+
+
+export const ClassMeetingScalarFieldEnum = {
+  id: 'id',
+  offeringId: 'offeringId',
+  occurredOn: 'occurredOn',
+  slot: 'slot',
+  units: 'units',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClassMeetingScalarFieldEnum = (typeof ClassMeetingScalarFieldEnum)[keyof typeof ClassMeetingScalarFieldEnum]
+
+
+export const AttendanceEntryScalarFieldEnum = {
+  id: 'id',
+  meetingId: 'meetingId',
+  enrollmentId: 'enrollmentId',
+  absenceUnits: 'absenceUnits',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AttendanceEntryScalarFieldEnum = (typeof AttendanceEntryScalarFieldEnum)[keyof typeof AttendanceEntryScalarFieldEnum]
+
+
+export const GradeScalarFieldEnum = {
+  id: 'id',
+  offeringId: 'offeringId',
+  classGroupId: 'classGroupId',
+  enrollmentId: 'enrollmentId',
+  component: 'component',
+  score: 'score',
+  status: 'status',
+  examDate: 'examDate',
+  publishedAt: 'publishedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GradeScalarFieldEnum = (typeof GradeScalarFieldEnum)[keyof typeof GradeScalarFieldEnum]
+
+
+export const ClassScheduleScalarFieldEnum = {
+  id: 'id',
+  offeringId: 'offeringId',
+  weekday: 'weekday',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClassScheduleScalarFieldEnum = (typeof ClassScheduleScalarFieldEnum)[keyof typeof ClassScheduleScalarFieldEnum]
 
 
 export const ProfessorAssignmentScalarFieldEnum = {

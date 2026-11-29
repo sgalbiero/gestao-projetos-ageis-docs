@@ -9,8 +9,13 @@ import {
   createStudentAccountRequestSchema,
   csrfResponseSchema,
   loginRequestSchema,
+  professorClassesResponseSchema,
   disableAccountRequestSchema,
   sessionResponseSchema,
+  studentSubjectsResponseSchema,
+  academicRecordResponseSchema,
+  saveGradeRequestSchema,
+  attendanceBatchRequestSchema,
   type ApiErrorCode,
   type Identity,
 } from '@gestao/shared';
@@ -105,7 +110,7 @@ export function createApp(options: AppOptions) {
         'Access-Control-Allow-Headers',
         'Content-Type, X-CSRF-Token, Idempotency-Key',
       );
-      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+      response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
       return response.status(204).end();
     }
     if (origin && origin !== options.appOrigin) {
@@ -188,6 +193,12 @@ export function createApp(options: AppOptions) {
       if (identity.role !== role) {
         return sendError(response, 403, 'FORBIDDEN', response.locals.correlationId as string);
       }
+      next();
+    };
+  const requireRoles =
+    (roles: Identity['role'][]) => (_request: Request, response: Response, next: NextFunction) => {
+      if (!roles.includes((response.locals.identity as Identity).role))
+        return sendError(response, 403, 'FORBIDDEN', response.locals.correlationId as string);
       next();
     };
 
@@ -533,6 +544,27 @@ export function createApp(options: AppOptions) {
   );
 
   app.get(
+    '/api/v1/professors/me/classes',
+    requireIdentity,
+    requirePasswordChanged,
+    requireRoles(['PROFESSOR', 'COORDINATOR']),
+    async (_request, response) => {
+      const result = await options.accessService.getProfessorClasses(
+        (response.locals.identity as Identity).id,
+      );
+      if (result.status !== 'ok') {
+        return sendError(
+          response,
+          404,
+          'RESOURCE_NOT_FOUND',
+          response.locals.correlationId as string,
+        );
+      }
+      return response.status(200).json(professorClassesResponseSchema.parse(result.value));
+    },
+  );
+
+  app.get(
     '/api/v1/students/me/subjects',
     requireIdentity,
     requirePasswordChanged,
@@ -549,7 +581,112 @@ export function createApp(options: AppOptions) {
           response.locals.correlationId as string,
         );
       }
-      return response.status(200).json(result.value);
+      return response.status(200).json(studentSubjectsResponseSchema.parse(result.value));
+    },
+  );
+
+  app.get(
+    '/api/v1/students/me/subject-offerings/:offeringId/academic-record',
+    requireIdentity,
+    requirePasswordChanged,
+    requireRole('STUDENT'),
+    async (request, response) => {
+      const result = await options.accessService.getStudentAcademicRecord(
+        (response.locals.identity as Identity).id,
+        String(request.params.offeringId ?? ''),
+      );
+      if (result.status !== 'ok')
+        return sendError(
+          response,
+          404,
+          'RESOURCE_NOT_FOUND',
+          response.locals.correlationId as string,
+        );
+      return response.status(200).json(academicRecordResponseSchema.parse(result.value));
+    },
+  );
+
+  app.put(
+    '/api/v1/academic/subject-offerings/:offeringId/grades',
+    requireOrigin,
+    requireCsrf,
+    requireIdentity,
+    requirePasswordChanged,
+    requireRoles(['PROFESSOR', 'COORDINATOR']),
+    async (request, response) => {
+      const parsed = saveGradeRequestSchema.safeParse(request.body);
+      if (!parsed.success)
+        return sendError(
+          response,
+          422,
+          'VALIDATION_FAILED',
+          response.locals.correlationId as string,
+          'Dados inválidos.',
+          parsed.error,
+        );
+      const result = await options.accessService.saveGrade(
+        response.locals.identity as Identity,
+        String(request.params.offeringId ?? ''),
+        parsed.data,
+        response.locals.correlationId as string,
+      );
+      if (result.status === 'conflict')
+        return sendError(
+          response,
+          409,
+          'VERSION_CONFLICT',
+          response.locals.correlationId as string,
+        );
+      if (result.status !== 'ok')
+        return sendError(
+          response,
+          result.status === 'invalid' ? 422 : 404,
+          result.status === 'invalid' ? 'VALIDATION_FAILED' : 'RESOURCE_NOT_FOUND',
+          response.locals.correlationId as string,
+        );
+      return response.status(204).end();
+    },
+  );
+
+  app.post(
+    '/api/v1/academic/subject-offerings/:offeringId/attendance-batches',
+    requireOrigin,
+    requireCsrf,
+    requireIdentity,
+    requirePasswordChanged,
+    requireRole('PROFESSOR'),
+    async (request, response) => {
+      const parsed = attendanceBatchRequestSchema.safeParse(request.body);
+      if (!parsed.success)
+        return sendError(
+          response,
+          422,
+          'VALIDATION_FAILED',
+          response.locals.correlationId as string,
+          'Dados inválidos.',
+          parsed.error,
+        );
+      const result = await options.accessService.saveAttendanceBatch(
+        response.locals.identity as Identity,
+        String(request.params.offeringId ?? ''),
+        parsed.data,
+        response.locals.correlationId as string,
+      );
+      if (result.status === 'conflict')
+        return sendError(
+          response,
+          409,
+          'VERSION_CONFLICT',
+          response.locals.correlationId as string,
+        );
+      if (result.status !== 'ok')
+        return sendError(
+          response,
+          result.status === 'invalid' ? 422 : 404,
+          result.status === 'invalid' ? 'VALIDATION_FAILED' : 'RESOURCE_NOT_FOUND',
+          response.locals.correlationId as string,
+        );
+      return response.status(204).end();
     },
   );
 

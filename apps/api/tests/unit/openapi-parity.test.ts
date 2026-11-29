@@ -19,7 +19,20 @@ interface OpenApiDocument {
       string,
       {
         additionalProperties?: boolean;
+        required?: string[];
+        items?: {
+          additionalProperties?: boolean;
+          required?: string[];
+          properties?: Record<string, unknown>;
+        };
         properties?: {
+          professors?: {
+            items?: {
+              additionalProperties?: boolean;
+              required?: string[];
+              properties?: Record<string, unknown>;
+            };
+          };
           error?: {
             properties?: {
               code?: { enum?: string[] };
@@ -42,6 +55,9 @@ const requestSchemas = {
   'post /api/v1/admin/accounts/{accountId}/disable': 'DisableAccountRequest',
   'post /api/v1/admin/accounts/{accountId}/password-resets': 'CreatePasswordResetRequest',
   'post /api/v1/password-resets/consume': 'ConsumePasswordResetRequest',
+  'put /api/v1/academic/subject-offerings/{offeringId}/grades': 'SaveGradeRequest',
+  'post /api/v1/academic/subject-offerings/{offeringId}/attendance-batches':
+    'AttendanceBatchRequest',
 };
 
 async function loadDocument(): Promise<OpenApiDocument> {
@@ -55,7 +71,7 @@ async function loadDocument(): Promise<OpenApiDocument> {
 async function implementedOperations() {
   const source = await readFile(new URL('../../src/app.ts', import.meta.url), 'utf8');
   const operations: Record<string, string[]> = {};
-  for (const match of source.matchAll(/app\.(get|post|delete)\(\s*['`]([^'`]+)['`]/g)) {
+  for (const match of source.matchAll(/app\.(get|post|put|patch|delete)\(\s*['`]([^'`]+)['`]/g)) {
     const method = match[1];
     const expressPath = match[2];
     if (!method || !expressPath) continue;
@@ -124,5 +140,32 @@ describe('paridade manual verificável do OpenAPI', () => {
     expect(openapi.components.schemas.AdminCatalogOptionsResponse?.additionalProperties).toBe(
       false,
     );
+  });
+
+  it('mantém parâmetros e respostas acadêmicas alinhados aos contratos compartilhados', async () => {
+    const openapi = await loadDocument();
+    const academicPaths = [
+      '/api/v1/students/me/subject-offerings/{offeringId}/academic-record',
+      '/api/v1/academic/subject-offerings/{offeringId}/grades',
+      '/api/v1/academic/subject-offerings/{offeringId}/attendance-batches',
+    ];
+    for (const path of academicPaths) {
+      const operation = Object.values(openapi.paths[path] ?? {})[0];
+      expect(operation?.parameters?.map((item) => item.$ref)).toContain(
+        '#/components/parameters/OfferingId',
+      );
+    }
+    expect(
+      openapi.paths['/api/v1/students/me/subject-offerings/{offeringId}/academic-record']?.get
+        ?.responses?.['200']?.content?.['application/json']?.schema?.$ref,
+    ).toBe('#/components/schemas/AcademicRecordResponse');
+    expect(openapi.components.schemas.AcademicRecordResponse?.additionalProperties).toBe(false);
+    expect(openapi.components.schemas.SubjectSummary?.properties?.professors?.items).toMatchObject({
+      additionalProperties: false,
+      required: ['id', 'name'],
+    });
+    expect(
+      openapi.components.schemas.SubjectSummary?.properties?.professors?.items?.properties,
+    ).not.toHaveProperty('enrollmentId');
   });
 });

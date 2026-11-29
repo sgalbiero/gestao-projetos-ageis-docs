@@ -13,10 +13,29 @@ export const Role = {
   ADMIN: 'ADMIN',
   STUDENT: 'STUDENT',
   PROFESSOR: 'PROFESSOR',
+  COORDINATOR: 'COORDINATOR',
   FINANCE: 'FINANCE'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
+
+
+export const GradeComponent = {
+  STAGE_1: 'STAGE_1',
+  STAGE_2: 'STAGE_2',
+  INTERDISCIPLINARY: 'INTERDISCIPLINARY',
+  STAGE_3: 'STAGE_3'
+} as const
+
+export type GradeComponent = (typeof GradeComponent)[keyof typeof GradeComponent]
+
+
+export const PublicationStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED'
+} as const
+
+export type PublicationStatus = (typeof PublicationStatus)[keyof typeof PublicationStatus]
 
 
 export const AccountStatus = {

@@ -274,6 +274,7 @@ export type AccountWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Account"> | Date | string
   student?: Prisma.XOR<Prisma.StudentNullableScalarRelationFilter, Prisma.StudentWhereInput> | null
   professor?: Prisma.XOR<Prisma.ProfessorNullableScalarRelationFilter, Prisma.ProfessorWhereInput> | null
+  coordinator?: Prisma.XOR<Prisma.CourseCoordinatorNullableScalarRelationFilter, Prisma.CourseCoordinatorWhereInput> | null
   sessions?: Prisma.SessionListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   createdResetTokens?: Prisma.PasswordResetTokenListRelationFilter
@@ -296,6 +297,7 @@ export type AccountOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   student?: Prisma.StudentOrderByWithRelationInput
   professor?: Prisma.ProfessorOrderByWithRelationInput
+  coordinator?: Prisma.CourseCoordinatorOrderByWithRelationInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   createdResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
@@ -321,6 +323,7 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Account"> | Date | string
   student?: Prisma.XOR<Prisma.StudentNullableScalarRelationFilter, Prisma.StudentWhereInput> | null
   professor?: Prisma.XOR<Prisma.ProfessorNullableScalarRelationFilter, Prisma.ProfessorWhereInput> | null
+  coordinator?: Prisma.XOR<Prisma.CourseCoordinatorNullableScalarRelationFilter, Prisma.CourseCoordinatorWhereInput> | null
   sessions?: Prisma.SessionListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   createdResetTokens?: Prisma.PasswordResetTokenListRelationFilter
@@ -381,6 +384,7 @@ export type AccountCreateInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
@@ -403,6 +407,7 @@ export type AccountUncheckedCreateInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
@@ -425,6 +430,7 @@ export type AccountUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
@@ -447,6 +453,7 @@ export type AccountUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
@@ -622,6 +629,20 @@ export type AccountUpdateOneRequiredWithoutProfessorNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutProfessorInput, Prisma.AccountUpdateWithoutProfessorInput>, Prisma.AccountUncheckedUpdateWithoutProfessorInput>
 }
 
+export type AccountCreateNestedOneWithoutCoordinatorInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutCoordinatorInput, Prisma.AccountUncheckedCreateWithoutCoordinatorInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutCoordinatorInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutCoordinatorNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutCoordinatorInput, Prisma.AccountUncheckedCreateWithoutCoordinatorInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutCoordinatorInput
+  upsert?: Prisma.AccountUpsertWithoutCoordinatorInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutCoordinatorInput, Prisma.AccountUpdateWithoutCoordinatorInput>, Prisma.AccountUncheckedUpdateWithoutCoordinatorInput>
+}
+
 export type AccountCreateNestedOneWithoutSessionsInput = {
   create?: Prisma.XOR<Prisma.AccountCreateWithoutSessionsInput, Prisma.AccountUncheckedCreateWithoutSessionsInput>
   connectOrCreate?: Prisma.AccountCreateOrConnectWithoutSessionsInput
@@ -710,6 +731,7 @@ export type AccountCreateWithoutStudentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
@@ -731,6 +753,7 @@ export type AccountUncheckedCreateWithoutStudentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
@@ -768,6 +791,7 @@ export type AccountUpdateWithoutStudentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
@@ -789,6 +813,7 @@ export type AccountUncheckedUpdateWithoutStudentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
@@ -810,6 +835,7 @@ export type AccountCreateWithoutProfessorInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
@@ -831,6 +857,7 @@ export type AccountUncheckedCreateWithoutProfessorInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
@@ -868,6 +895,7 @@ export type AccountUpdateWithoutProfessorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
@@ -889,6 +917,111 @@ export type AccountUncheckedUpdateWithoutProfessorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+}
+
+export type AccountCreateWithoutCoordinatorInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+}
+
+export type AccountUncheckedCreateWithoutCoordinatorInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+}
+
+export type AccountCreateOrConnectWithoutCoordinatorInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutCoordinatorInput, Prisma.AccountUncheckedCreateWithoutCoordinatorInput>
+}
+
+export type AccountUpsertWithoutCoordinatorInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutCoordinatorInput, Prisma.AccountUncheckedUpdateWithoutCoordinatorInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutCoordinatorInput, Prisma.AccountUncheckedCreateWithoutCoordinatorInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutCoordinatorInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutCoordinatorInput, Prisma.AccountUncheckedUpdateWithoutCoordinatorInput>
+}
+
+export type AccountUpdateWithoutCoordinatorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutCoordinatorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
@@ -911,6 +1044,7 @@ export type AccountCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
@@ -932,6 +1066,7 @@ export type AccountUncheckedCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
@@ -969,6 +1104,7 @@ export type AccountUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
@@ -990,6 +1126,7 @@ export type AccountUncheckedUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
@@ -1011,6 +1148,7 @@ export type AccountCreateWithoutPasswordResetTokensInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
@@ -1032,6 +1170,7 @@ export type AccountUncheckedCreateWithoutPasswordResetTokensInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
@@ -1058,6 +1197,7 @@ export type AccountCreateWithoutCreatedResetTokensInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
@@ -1079,6 +1219,7 @@ export type AccountUncheckedCreateWithoutCreatedResetTokensInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
@@ -1116,6 +1257,7 @@ export type AccountUpdateWithoutPasswordResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
@@ -1137,6 +1279,7 @@ export type AccountUncheckedUpdateWithoutPasswordResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
@@ -1169,6 +1312,7 @@ export type AccountUpdateWithoutCreatedResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
@@ -1190,6 +1334,7 @@ export type AccountUncheckedUpdateWithoutCreatedResetTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
@@ -1211,6 +1356,7 @@ export type AccountCreateWithoutIdempotencyRecordsInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
@@ -1232,6 +1378,7 @@ export type AccountUncheckedCreateWithoutIdempotencyRecordsInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
@@ -1269,6 +1416,7 @@ export type AccountUpdateWithoutIdempotencyRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
@@ -1290,6 +1438,7 @@ export type AccountUncheckedUpdateWithoutIdempotencyRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
@@ -1311,6 +1460,7 @@ export type AccountCreateWithoutAuditEventsInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
@@ -1332,6 +1482,7 @@ export type AccountUncheckedCreateWithoutAuditEventsInput = {
   updatedAt?: Date | string
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
   professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
@@ -1369,6 +1520,7 @@ export type AccountUpdateWithoutAuditEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
@@ -1390,6 +1542,7 @@ export type AccountUncheckedUpdateWithoutAuditEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
   professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
@@ -1478,6 +1631,7 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   student?: boolean | Prisma.Account$studentArgs<ExtArgs>
   professor?: boolean | Prisma.Account$professorArgs<ExtArgs>
+  coordinator?: boolean | Prisma.Account$coordinatorArgs<ExtArgs>
   sessions?: boolean | Prisma.Account$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.Account$passwordResetTokensArgs<ExtArgs>
   createdResetTokens?: boolean | Prisma.Account$createdResetTokensArgs<ExtArgs>
@@ -1535,6 +1689,7 @@ export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.Account$studentArgs<ExtArgs>
   professor?: boolean | Prisma.Account$professorArgs<ExtArgs>
+  coordinator?: boolean | Prisma.Account$coordinatorArgs<ExtArgs>
   sessions?: boolean | Prisma.Account$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.Account$passwordResetTokensArgs<ExtArgs>
   createdResetTokens?: boolean | Prisma.Account$createdResetTokensArgs<ExtArgs>
@@ -1550,6 +1705,7 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     student: Prisma.$StudentPayload<ExtArgs> | null
     professor: Prisma.$ProfessorPayload<ExtArgs> | null
+    coordinator: Prisma.$CourseCoordinatorPayload<ExtArgs> | null
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
     createdResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
@@ -1965,6 +2121,7 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   student<T extends Prisma.Account$studentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$studentArgs<ExtArgs>>): Prisma.Prisma__StudentClient<runtime.Types.Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   professor<T extends Prisma.Account$professorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$professorArgs<ExtArgs>>): Prisma.Prisma__ProfessorClient<runtime.Types.Result.GetResult<Prisma.$ProfessorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  coordinator<T extends Prisma.Account$coordinatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$coordinatorArgs<ExtArgs>>): Prisma.Prisma__CourseCoordinatorClient<runtime.Types.Result.GetResult<Prisma.$CourseCoordinatorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sessions<T extends Prisma.Account$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.Account$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdResetTokens<T extends Prisma.Account$createdResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$createdResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2439,6 +2596,25 @@ export type Account$professorArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.ProfessorInclude<ExtArgs> | null
   where?: Prisma.ProfessorWhereInput
+}
+
+/**
+ * Account.coordinator
+ */
+export type Account$coordinatorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseCoordinator
+   */
+  select?: Prisma.CourseCoordinatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseCoordinator
+   */
+  omit?: Prisma.CourseCoordinatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseCoordinatorInclude<ExtArgs> | null
+  where?: Prisma.CourseCoordinatorWhereInput
 }
 
 /**
