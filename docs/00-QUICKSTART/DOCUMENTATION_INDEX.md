@@ -6,6 +6,7 @@
 | --- | --- |
 | [Catálogo das fontes locais](../01-SOURCES/SOURCE_CATALOG.md) | Rastreabilidade dos originais ignorados no Git |
 | [Quickstart](QUICKSTART.md), [bootstrap](AGENT_BOOTSTRAP.md), [estado](PROJECT_STATUS.md), [registro](PROJECT_REGISTRY.md) | Entrada, continuidade, capacidades e referências |
+| [Guia de instalação e continuidade](CONTINUATION_GUIDE.md) | Dependências, PostgreSQL, `.env`, migrations, validação e retomada por outro integrante |
 | [Prontidão para implementação](IMPLEMENTATION_READINESS.md) | Lacunas, análise DESIGN.md/UI, reuso, jornadas por perfil e perguntas para fornecer regras |
 | [Prontidão para começar hoje](START_TODAY.md) | Veredito, decisões mínimas, primeira fatia segura e bloqueios de produção |
 | [Prompt executável de implementação](IMPLEMENTATION_QUICKSTART_PROMPT.md) | Preflight, scaffold, primeira fatia, verificação e handoff controlados |

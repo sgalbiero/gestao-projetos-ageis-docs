@@ -1,6 +1,6 @@
 # Decisões aprovadas para implementação da primeira fatia
 
-> Identificador: DOC-036 | Versão: 1.2 | Status: APPROVED | Atualização: 2026-11-26
+> Identificador: DOC-036 | Versão: 1.4 | Status: APPROVED | Atualização: 2026-11-29
 
 ## Evidência e alcance
 
@@ -11,6 +11,12 @@ Estas decisões complementam [FND-DEC01–07](FOUNDATION_APPROVED_DECISIONS.md) 
 Em 26/11/2026, após receber três alternativas para o ISSUE-006, o usuário respondeu `A`. Essa evidência aprova somente IMP-DEC09 nos limites abaixo; não amplia regras de vínculo acadêmico.
 
 Na retomada de 26/11/2026, após receber três alternativas incrementais para desacoplar o frontend, o usuário respondeu `APROVO QUE ADOTE A ALTERNATIVA MAIS RECOMENDADA`. Essa evidência aprova IMP-DEC10 nos limites abaixo.
+
+Em 29/11/2026, após a auditoria da interface existente e a apresentação de três direções compatíveis com R1-DEC02, o usuário respondeu `Campus nítido`. Essa evidência aprova somente a direção visual e o alcance de IMP-DEC11; nome/logo institucional e meta formal de acessibilidade continuam pendentes.
+
+Em 29/11/2026, após o diagnóstico de ausência de instituição, turma, turno, horários e jornada docente, o usuário respondeu `Aprovo.` à proposta explícita de migration mínima, contratos de consulta do professor, seed transacional/idempotente e reutilização segura de Vinicius Eduardo. Essa evidência aprova IMP-DEC12 nos limites abaixo.
+
+Na mesma data, o usuário aprovou ACA-01–08 e determinou Felipe de Paula como coordenador do curso e responsável pela interdisciplinar, quatro horários por aula (dois para Matemática e Economia) e histórico separado por `1/2026` e `2/2026`. Essa evidência aprova IMP-DEC13.
 
 | ID | Decisão aprovada | Limites e consequências |
 | --- | --- | --- |
@@ -24,6 +30,9 @@ Na retomada de 26/11/2026, após receber três alternativas incrementais para de
 | IMP-DEC08 | Preflight obrigatório; se PostgreSQL não estiver disponível, interromper antes do scaffold dependente e não instalar PostgreSQL/Docker automaticamente; scripts locais precedem CI remoto | Rede/instalação de pacotes segue autorização do ambiente. Pipeline remoto só após serviço/repositório definido |
 | IMP-DEC09 | `GET /api/v1/admin/catalog-options` retorna `courses` e `periods` independentes com `{id, code, name}`, somente ativos e ordenados por `code`, para substituir UUIDs manuais no cadastro de aluno | Somente admin autenticado sem troca pendente; mantém o payload de criação; não deriva compatibilidade de ofertas, não cria regra de vínculo, migration ou dependência |
 | IMP-DEC10 | Frontend incremental por funcionalidades: `App.tsx` compõe shell, sessão e painéis; fluxos de acesso, cadastro administrativo e consulta do aluno mantêm componentes/controladores locais; transporte HTTP e serviços por capacidade ficam separados | Sem nova dependência, roteador ou biblioteca de estado/formulário/fetching; componentes visuais não conhecem transporte; contratos compartilhados permanecem canônicos; nenhuma mudança silenciosa de endpoint, payload, autenticação, autorização ou regra de negócio |
+| IMP-DEC11 | Direção visual Campus Nítido: azul institucional, cinza suave e branco; hierarquia tipográfica com fonte do sistema; shell com sidebar recolhível no desktop e drawer no mobile; superfícies contidas, estados compartilhados e densidade equilibrada | Centralizar tokens no tema MUI Community e reutilizar componentes somente em casos reais. Não cria logo oficial, dashboard, conteúdo fictício, dependência, endpoint, papel, permissão ou regra acadêmica; conformidade formal de acessibilidade ainda exige aceite e medição registrados |
+| IMP-DEC12 | Extensão acadêmica aditiva para instituição, turma noturna e horários; ofertas e matrículas podem referenciar turma; aluno consulta disciplina, professor e horário próprios; professor consulta somente turmas, disciplinas, horários e alunos de suas ofertas; seed FANS transacional e idempotente | Preservar vínculos legados com referências opcionais, sem excluir dados. Senha de demonstração vem do ambiente e nunca do código. Conta existente mantém credencial, papel e estado; correspondência ambígua ou papel conflitante aborta toda a transação. Não autoriza produção, dados reais, notas, faltas ou financeiro |
+| IMP-DEC13 | Perfil de coordenador limitado ao curso; Felipe de Paula responde pela interdisciplinar. Notas usam 25/30/35 + 10, precisão de duas casas, rascunho/publicação e estados pendente/parcial/final. Faltas usam quatro horários por encontro, limitados a dois em Matemática e Economia. Termo letivo é separado do período curricular | Admin e financeiro não publicam; professor comum não publica interdisciplinar; seed não inventa notas/faltas; migration aditiva e autorização por vínculo |
 
 ## Resolução de versões
 
@@ -33,4 +42,4 @@ No preflight, consultar somente documentação/registro oficial dos projetos par
 
 Antes de modificar código, confirmar estado Git, Node/npm, acesso a PostgreSQL fictício e responsáveis por implementação, revisão e aceite. A primeira fatia segue [IMPLEMENTATION_QUICKSTART_PROMPT](../00-QUICKSTART/IMPLEMENTATION_QUICKSTART_PROMPT.md), UC-01/02, segurança e gates. Ausência de responsável nominal impede aceite/release, mas o diagnóstico e a proposta de arquivos podem avançar.
 
-Histórico: 2026-11-26 — v1.2 arquitetura incremental do frontend aprovada como IMP-DEC10; v1.1 Opção A do catálogo aprovada e registrada como IMP-DEC09; 2026-11-25 — v1.0 pacote final aceito e registrado como IMP-DEC01–08.
+Histórico: 2026-11-29 — v1.4 ambiente acadêmico de demonstração aprovado como IMP-DEC12; v1.3 Campus Nítido aprovado e registrado como IMP-DEC11; 2026-11-26 — v1.2 arquitetura incremental do frontend aprovada como IMP-DEC10; v1.1 Opção A do catálogo aprovada e registrada como IMP-DEC09; 2026-11-25 — v1.0 pacote final aceito e registrado como IMP-DEC01–08.

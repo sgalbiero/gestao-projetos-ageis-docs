@@ -1,10 +1,24 @@
 # Diretrizes de interface e experiência
 
-> Identificador: DOC-031 | Versão: 0.1 | Status: DRAFT | Atualização: 2026-11-25
+> Identificador: DOC-031 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-11-29
 
 ## Base aprovada e pendências
 
-R1-DEC02 aprovou visual institucional claro, azul/cinza suave/branco, fonte do sistema, menu lateral recolhível e componentes/estados compartilhados. Material UI Community foi aprovado em R1-DEC01. Nome, logo, tokens finais, breakpoints e meta formal de acessibilidade permanecem pendentes em Q10.
+R1-DEC02 aprovou visual institucional claro, azul/cinza suave/branco, fonte do sistema, menu lateral recolhível e componentes/estados compartilhados. Material UI Community foi aprovado em R1-DEC01. IMP-DEC11 selecionou a direção Campus Nítido para a fundação atual. Nome e logo oficiais, aceite da meta formal e verificação completa de acessibilidade permanecem pendentes em Q10.
+
+## Direção Campus Nítido
+
+- Paleta base: azul institucional `#123A5A`, azul de ação `#17679B`, fundo `#F3F6F9`, superfície branca e texto principal `#15293A`; estados semânticos são definidos no tema, sempre acompanhados por texto/ícone.
+- Tipografia: família do sistema, títulos de página responsivos, pesos contidos e botões sem caixa alta forçada.
+- Geometria: escala de espaçamento MUI de 8 px, raios de 9–12 px, bordas suaves e sombra baixa apenas para separar superfícies relevantes.
+- Shell: sidebar de 264 px recolhível para 80 px no desktop, drawer temporário em largura inferior a `md`, cabeçalho de contexto e conteúdo limitado a 1180 px.
+- Formulários e listas: seções nomeadas, campos em uma coluna no mobile e até duas no desktop, ajuda textual persistente, ação principal única e linhas com divisores discretos.
+- Área do aluno: a visão inicial combina saudação/contexto com um redirecionador para a página dedicada de matérias; a mesma página também é acessível pela sidebar. Nela, os vínculos carregam automaticamente, aparecem um abaixo do outro e só oferecem expansão quando há detalhe real. Notas, faltas e avisos não usam exemplos como se fossem dados reais e dependem de contrato próprio.
+- Professor e coordenador: a visão inicial redireciona para página dedicada; disciplinas usam acordeões para manter contexto em telas estreitas; nota e falta possuem campos e ações separados; coordenação não recebe ação de faltas nem componentes docentes.
+- Módulos ainda sem contrato podem aparecer como esqueletos navegáveis somente quando o aviso de não integração estiver visível, não houver valores simulados e todas as ações mutáveis permanecerem desabilitadas.
+- Foco e navegação: skip link, `aria-current`, foco movido ao conteúdo após navegação interna, controles nomeados e foco visível centralizado no tema.
+
+Esses valores são o contrato visual da primeira fatia aprovada, não um logo ou identidade institucional final. Mudança estrutural de direção ou nova dependência requer nova decisão; ajustes locais de contraste e acessibilidade podem ser corrigidos sem reabrir a direção.
 
 ## Padrões de página
 
@@ -59,6 +73,6 @@ Toda página/ação relevante considera:
 
 Antes de criar componente, consultar Material UI e o registro de componentes. Adaptador local só é criado quando padroniza comportamento repetido do produto. Cada componente compartilhado registra finalidade, props/entradas, eventos, estados, acessibilidade, exemplo e limites. Tokens finais serão centralizados no tema quando aprovados; valores ilustrativos do piloto não viram contrato silenciosamente.
 
-O [PROJECT_REGISTRY](../00-QUICKSTART/PROJECT_REGISTRY.md) inicia sem componentes de código. Após a primeira implementação validada, cadastrar layout, cabeçalho de página, filtros, tabela/lista, estado de consulta, campo com erro, diálogo de confirmação e componentes de domínio comprovadamente reutilizados.
+O [PROJECT_REGISTRY](../00-QUICKSTART/PROJECT_REGISTRY.md) é o catálogo canônico dos componentes existentes. Shell, cabeçalho de página, seção de conteúdo e estado compartilhado já possuem reuso real. Filtros, tabela, diálogo de confirmação ou componentes de domínio só entram quando houver caso implementado e segundo uso compatível; não criar catálogo aspiracional.
 
-Histórico: 2026-11-25 — padrões de página, estados, formulários, tabelas, acessibilidade e catálogo consolidados a partir da direção visual aprovada.
+Histórico: 2026-11-29 — v0.5 padrão explícito para esqueletos navegáveis sem integração; v0.4 página dedicada de matérias, atalho na visão inicial e lista em coluna única; v0.3 padrão da visão inicial do aluno e limite para notas/faltas/avisos; v0.2 direção Campus Nítido, tokens, shell e catálogo real registrados após IMP-DEC11; 2026-11-25 — v0.1 padrões de página, estados, formulários, tabelas, acessibilidade e catálogo consolidados a partir da direção visual aprovada.
