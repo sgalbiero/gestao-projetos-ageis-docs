@@ -1,12 +1,13 @@
 # Índice da documentação
 
-> Identificador: DOC-004 | Versão: 1.1 | Status: DRAFT | Atualização: 2026-11-26
+> Identificador: DOC-004 | Versão: 1.2 | Status: DRAFT | Atualização: 2026-11-29
 
 | Documento | Uso |
 | --- | --- |
 | [Catálogo das fontes locais](../01-SOURCES/SOURCE_CATALOG.md) | Rastreabilidade dos originais ignorados no Git |
 | [Quickstart](QUICKSTART.md), [bootstrap](AGENT_BOOTSTRAP.md), [estado](PROJECT_STATUS.md), [registro](PROJECT_REGISTRY.md) | Entrada, continuidade, capacidades e referências |
 | [Guia de instalação e continuidade](CONTINUATION_GUIDE.md) | Dependências, PostgreSQL, `.env`, migrations, validação e retomada por outro integrante |
+| [Prompts de setup e continuidade](PROMPTS_SETUP_AND_CONTINUATION.md) | Prompts reutilizáveis para configurar ambiente local e retomar implementação |
 | [Prontidão para implementação](IMPLEMENTATION_READINESS.md) | Lacunas, análise DESIGN.md/UI, reuso, jornadas por perfil e perguntas para fornecer regras |
 | [Prontidão para começar hoje](START_TODAY.md) | Veredito, decisões mínimas, primeira fatia segura e bloqueios de produção |
 | [Prompt executável de implementação](IMPLEMENTATION_QUICKSTART_PROMPT.md) | Preflight, scaffold, primeira fatia, verificação e handoff controlados |
@@ -53,4 +54,4 @@
 
 Em divergência, consulte a fonte e registre conflito; não modifique original para adequá-lo à proposta. Fontes externas e datas ficam junto às afirmações em seleção/custos/template.
 
-Histórico: 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.
+Histórico: 2026-11-29 — v1.2 prompts reutilizáveis para setup local e continuidade; 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.
