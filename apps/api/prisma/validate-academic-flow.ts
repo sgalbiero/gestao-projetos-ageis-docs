@@ -41,12 +41,14 @@ function identity(account: {
   id: string;
   name: string;
   role: Identity['role'];
+  roles?: Identity['roles'];
   mustChangePassword: boolean;
 }): Identity {
   return {
     id: account.id,
     name: account.name,
     role: account.role,
+    roles: account.roles ?? [account.role],
     mustChangePassword: account.mustChangePassword,
   };
 }
@@ -105,16 +107,24 @@ async function validate() {
 
         const mathematicsProfessor = mathematics.assignments[0]?.professor.account;
         const interactionProfessor = interaction.assignments[0]?.professor.account;
-        const unrelatedProfessor = classGroup.offerings.find(
-          (item) => item.id !== mathematics.id && item.id !== interaction.id,
-        )?.assignments[0]?.professor.account;
+        const unrelatedProfessor = await transaction.account.findUnique({
+          where: { loginNormalized: 'anderson@example.com' },
+        });
         const coordinator = await transaction.account.findUnique({
-          where: { loginNormalized: 'felipe.de.paula@example.com' },
+          where: { loginNormalized: 'felipe@example.com' },
         });
         assert(mathematicsProfessor, 'Professor de Matemática Discreta ausente.');
         assert(interactionProfessor, 'Professor de IHC ausente.');
-        assert(unrelatedProfessor, 'Professor sem vínculo com Matemática ausente.');
-        assert(coordinator?.role === 'COORDINATOR', 'Felipe de Paula não é coordenador.');
+        assert(unrelatedProfessor, 'Professor sem vínculo ativo com Matemática ausente.');
+        assert(
+          unrelatedProfessor.roles.includes('PROFESSOR'),
+          'Conta sem vínculo ativo não possui o papel de professor.',
+        );
+        assert(coordinator, 'Conta principal de Felipe de Paula ausente.');
+        assert(
+          coordinator.roles.includes('COORDINATOR'),
+          'Felipe de Paula não possui o papel de coordenador.',
+        );
 
         const identities = new Map<string, Identity>([
           [mathematicsProfessor.loginNormalized, identity(mathematicsProfessor)],
@@ -381,7 +391,11 @@ async function validate() {
           .expect(422);
         assert(
           (await transaction.classMeeting.count({
-            where: { offeringId: mathematics.id, slot: 2 },
+            where: {
+              offeringId: mathematics.id,
+              occurredOn: new Date('2026-11-29T00:00:00.000Z'),
+              slot: 2,
+            },
           })) === 0,
           'O lote misto inválido persistiu parcialmente.',
         );
@@ -504,6 +518,15 @@ async function validate() {
         }
 
         const coordinatorSession = await login(coordinator.loginNormalized);
+        const coordinatorRole = await coordinatorSession.agent
+          .post('/api/v1/session/role')
+          .set('Origin', origin)
+          .set('X-CSRF-Token', coordinatorSession.csrfToken)
+          .send({ role: 'COORDINATOR' })
+          .expect(200);
+        coordinatorSession.csrfToken = sessionResponseSchema.parse(
+          coordinatorRole.body as unknown,
+        ).csrfToken;
         await professorSession.agent
           .put(`/api/v1/academic/class-groups/${classGroup.id}/interdisciplinary-grades`)
           .set('Origin', origin)

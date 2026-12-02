@@ -29,7 +29,10 @@ export function App() {
   const [page, setPage] = useState<Page>('access');
   const [selectedSubject, setSelectedSubject] = useState<StudentSubjectsResponse[number]>();
   const session = useAccessSession();
-  const previousIdentityId = useRef(session.identity?.id);
+  const identityContext = session.identity
+    ? `${session.identity.id}:${session.identity.role}`
+    : undefined;
+  const previousIdentityContext = useRef(identityContext);
   const modulePage = modulePages[page];
   const realStudentAcademicPage = ['subjects', 'student-results', 'student-attendance'].includes(
     page,
@@ -47,11 +50,11 @@ export function App() {
   );
 
   useEffect(() => {
-    if (previousIdentityId.current === session.identity?.id) return;
-    previousIdentityId.current = session.identity?.id;
+    if (previousIdentityContext.current === identityContext) return;
+    previousIdentityContext.current = identityContext;
     setSelectedSubject(undefined);
     setPage('access');
-  }, [session.identity?.id]);
+  }, [identityContext]);
 
   function navigate(nextPage: Page) {
     if (['subjects', 'student-results', 'student-attendance'].includes(nextPage)) {
@@ -76,6 +79,7 @@ export function App() {
               logoutError={session.logoutError}
               feedback={session.identity.mustChangePassword ? undefined : session.passwordFeedback}
               onLogout={session.signOut}
+              onRoleChange={session.switchRole}
             />
           )}
           {page === 'access' && session.identity.mustChangePassword && (

@@ -1,4 +1,16 @@
-import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { type Identity } from '@gestao/shared';
 
 import { PageHeader } from '../../shared/layout/PageHeader.js';
@@ -11,7 +23,16 @@ interface AccountSummaryProps {
   logoutError: string | undefined;
   feedback: Feedback | undefined;
   onLogout: () => Promise<void>;
+  onRoleChange: (role: Identity['role']) => Promise<void>;
 }
+
+const roleNames = {
+  ADMIN: 'Administrador',
+  STUDENT: 'Aluno',
+  PROFESSOR: 'Professor',
+  COORDINATOR: 'Coordenador de curso',
+  FINANCE: 'Financeiro',
+} satisfies Record<Identity['role'], string>;
 
 export function AccountSummary({
   identity,
@@ -20,16 +41,9 @@ export function AccountSummary({
   logoutError,
   feedback,
   onLogout,
+  onRoleChange,
 }: AccountSummaryProps) {
-  const roleName = (
-    {
-      ADMIN: 'Administrador',
-      STUDENT: 'Aluno',
-      PROFESSOR: 'Professor',
-      COORDINATOR: 'Coordenador de curso',
-      FINANCE: 'Financeiro',
-    } satisfies Record<Identity['role'], string>
-  )[identity.role];
+  const roleName = roleNames[identity.role];
   const [firstName = identity.name] = identity.name.trim().split(/\s+/);
 
   return (
@@ -73,9 +87,28 @@ export function AccountSummary({
               />
             </Box>
           </Stack>
-          <Button variant="outlined" disabled={accessBusy} onClick={() => void onLogout()}>
-            {logoutBusy ? 'Saindo…' : 'Sair da conta'}
-          </Button>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+            {identity.roles.length > 1 && (
+              <FormControl size="small" sx={{ minWidth: 210 }} disabled={accessBusy}>
+                <InputLabel id="active-role-label">Perfil ativo</InputLabel>
+                <Select
+                  labelId="active-role-label"
+                  label="Perfil ativo"
+                  value={identity.role}
+                  onChange={(event) => void onRoleChange(event.target.value)}
+                >
+                  {identity.roles.map((role) => (
+                    <MenuItem key={role} value={role}>
+                      {roleNames[role]}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+            <Button variant="outlined" disabled={accessBusy} onClick={() => void onLogout()}>
+              {logoutBusy ? 'Saindo…' : 'Sair da conta'}
+            </Button>
+          </Stack>
         </Stack>
       </Paper>
       {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}

@@ -33,7 +33,7 @@ export type ServiceResult<T> =
 
 export interface AccessService {
   authenticate(input: LoginRequest): Promise<AuthenticationResult>;
-  getIdentity(accountId: string): Promise<Identity | undefined>;
+  getIdentity(accountId: string, activeRole?: Identity['role']): Promise<Identity | undefined>;
   changePassword(accountId: string, input: ChangePasswordRequest): Promise<ServiceResult<Identity>>;
   getAdminCatalogOptions(actor: Identity): Promise<ServiceResult<AdminCatalogOptionsResponse>>;
   listAdminAccounts(
@@ -77,7 +77,10 @@ export interface AccessService {
   ): Promise<ServiceResult<undefined>>;
   getStudentSelf(accountId: string): Promise<ServiceResult<unknown>>;
   getStudentSubjects(accountId: string): Promise<ServiceResult<StudentSubjectsResponse>>;
-  getProfessorClasses(accountId: string): Promise<ServiceResult<ProfessorClassesResponse>>;
+  getProfessorClasses(
+    accountId: string,
+    activeRole?: Extract<Identity['role'], 'PROFESSOR' | 'COORDINATOR'>,
+  ): Promise<ServiceResult<ProfessorClassesResponse>>;
   getStudentAcademicRecord(
     accountId: string,
     offeringId: string,

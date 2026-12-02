@@ -120,6 +120,7 @@ describe('PrismaAccessService — estrutura acadêmica administrativa', () => {
         id: '11111111-1111-4111-8111-111111111111',
         name: 'Admin Fictício',
         role: 'ADMIN',
+        roles: ['ADMIN'],
         mustChangePassword: false,
       },
       { query: 'ES-4', page: 1, pageSize: 20 },
@@ -212,6 +213,7 @@ describe('PrismaAccessService — estrutura acadêmica administrativa', () => {
         id: '11111111-1111-4111-8111-111111111111',
         name: 'Admin Fictício',
         role: 'ADMIN',
+        roles: ['ADMIN'],
         mustChangePassword: false,
       },
       '22222222-2222-4222-8222-222222222222',
@@ -269,6 +271,7 @@ describe('PrismaAccessService — estrutura acadêmica administrativa', () => {
       id: '11111111-1111-4111-8111-111111111111',
       name: 'Admin Fictício',
       role: 'ADMIN' as const,
+      roles: ['ADMIN' as const],
       mustChangePassword: false,
     };
 
@@ -325,6 +328,7 @@ function throttleDatabase() {
     id: '11111111-1111-4111-8111-111111111111',
     name: 'Aluna Fictícia',
     role: 'STUDENT',
+    roles: ['STUDENT'],
     mustChangePassword: false,
     status: 'ACTIVE',
     passwordHash: 'valid-hash',
@@ -592,6 +596,7 @@ const admin = {
   id: '44444444-4444-4444-8444-444444444444',
   name: 'Admin Fictício',
   role: 'ADMIN' as const,
+  roles: ['ADMIN' as const],
   mustChangePassword: false,
 };
 
@@ -643,7 +648,7 @@ describe('PrismaAccessService — catálogo administrativo', () => {
       },
     });
     expect(accountFindFirst).toHaveBeenCalledWith({
-      where: { id: admin.id, role: 'ADMIN', status: 'ACTIVE' },
+      where: { id: admin.id, roles: { has: 'ADMIN' }, status: 'ACTIVE' },
       select: { id: true },
     });
     expect(courseFindMany).toHaveBeenCalledWith({
@@ -713,7 +718,7 @@ describe('PrismaAccessService — contas administrativas', () => {
       ],
     };
     expect(findFirst).toHaveBeenCalledWith({
-      where: { id: admin.id, role: 'ADMIN', status: 'ACTIVE' },
+      where: { id: admin.id, roles: { has: 'ADMIN' }, status: 'ACTIVE' },
       select: { id: true },
     });
     expect(count).toHaveBeenCalledWith({ where });
@@ -973,6 +978,7 @@ describe('PrismaAccessService — lote acadêmico e revalidação transacional',
     id: '12121212-1212-4212-8212-121212121212',
     name: 'Professor Fictício',
     role: 'PROFESSOR' as const,
+    roles: ['PROFESSOR' as const],
     mustChangePassword: false,
   };
   const offeringId = '13131313-1313-4313-8313-131313131313';

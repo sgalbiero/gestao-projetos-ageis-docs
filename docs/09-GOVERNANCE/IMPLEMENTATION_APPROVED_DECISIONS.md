@@ -1,6 +1,6 @@
 # Decisões aprovadas para implementação da primeira fatia
 
-> Identificador: DOC-036 | Versão: 2.1 | Status: APPROVED | Atualização: 2026-11-30
+> Identificador: DOC-036 | Versão: 2.2 | Status: APPROVED | Atualização: 2026-12-02
 
 ## Evidência e alcance
 
@@ -32,6 +32,8 @@ Em 30/11/2026, horário de São Paulo, o usuário aprovador, não identificado n
 
 Em 30/11/2026, horário de São Paulo, o usuário aprovador, não identificado nominalmente, respondeu `Aprovo a mutação administrativa de renomear turma com essas regras` ao pacote mínimo apresentado. Essa evidência aprova IMP-DEC20 somente para renomeação versionada e auditada da turma, sem ampliar a manutenção estrutural.
 
+Em 02/12/2026, horário de São Paulo, o usuário aprovador, não identificado nominalmente, respondeu `confirmo` à proposta explícita de conta multipapel com perfil ativo por sessão, consolidação de Felipe de Paula como professor e coordenador na mesma identidade e população acadêmica completa da conta principal de aluno. A mesma aprovação interpreta “Prova F” como Etapa 3/fechamento do resultado, sem criar novo componente acadêmico.
+
 | ID | Decisão aprovada | Limites e consequências |
 | --- | --- | --- |
 | IMP-DEC01 | TypeScript em modo estrito no frontend e backend | Substitui JavaScript puro da direção R1-DEC01, preservando React/Node. Configuração não pode relaxar tipos para contornar erros |
@@ -54,6 +56,7 @@ Em 30/11/2026, horário de São Paulo, o usuário aprovador, não identificado n
 | IMP-DEC18 | `GET /api/v1/admin/class-groups` lista turmas persistidas com instituição opcional, curso, período curricular, período letivo, turno, situação, versão e contagens de matrículas/ofertas; busca opcional por código/nome, página padrão 1 e tamanho padrão 20/máximo 50; ordenação por curso, período, turma e ID | Somente administrador ativo, autenticado e sem troca pendente. Outros papéis recebem `403`; parâmetros inválidos recebem `422`. A UI substitui apenas a demonstração administrativa de estrutura. Sem alunos nominais, notas, faltas, financeiro, auditoria, mutação, migration, dependência, desativação, exclusão ou edição retroativa |
 | IMP-DEC19 | `GET /api/v1/admin/class-groups/{classGroupId}` detalha uma turma persistida com a projeção de IMP-DEC18, todas as ofertas vinculadas, disciplina, horários e vínculos docentes ativos/inativos, com identificadores, situações e versões já existentes | Somente administrador ativo, autenticado e sem troca pendente. UUID inválido recebe `422`, recurso inexistente `404` e outros papéis `403`. Mantém apenas contagem de matrículas, sem alunos nominais, notas, faltas, financeiro ou auditoria. É somente leitura, sem idempotência, transação de escrita, migration, dependência ou autorização de manutenção |
 | IMP-DEC20 | `PATCH /api/v1/admin/class-groups/{classGroupId}` altera somente o nome aparente da turma, limitado a 1–160 caracteres após normalização, e exige `expectedVersion`. Mudança real incrementa a versão e registra nome anterior/novo em auditoria na mesma transação; conteúdo idêntico é no-op sem incremento ou auditoria | Somente administrador ativo, autenticado e sem troca pendente; origem e CSRF obrigatórios. UUID/corpo inválidos retornam `422`, recurso inexistente `404`, outros papéis `403` e versão obsoleta `409 VERSION_CONFLICT`, sem repetição automática. A recuperação ocorre por recarga, nova revisão e renomeação auditada. O nome atualizado passa a aparecer também nas consultas históricas que referenciam a turma; sem migration, dependência, alteração de código/turno/vínculos, desativação ou exclusão |
+| IMP-DEC21 | Uma conta pode possuir vários papéis autorizados, mantendo um papel primário e um perfil ativo por sessão. `POST /api/v1/session/role` alterna somente para um papel vinculado. Felipe de Paula usa a conta principal `felipe@example.com` como professor e coordenador; suas seis ofertas e o vínculo de coordenação são consolidados nessa identidade. O seed preenche, para a conta principal de aluno, Etapas 1–3 publicadas, Interdisciplinar compartilhada e faltas determinísticas nas seis matérias | Migration estritamente aditiva; nenhum papel é concedido implicitamente. Origem, CSRF, sessão ativa e senha já trocada são obrigatórios para alternar perfil. A identidade antiga separada de coordenação é desativada e suas sessões revogadas, sem exclusão. “Prova F” significa Etapa 3/resultado final no contrato vigente; não cria recuperação, exame adicional ou nova regra acadêmica. Dados permanecem fictícios, idempotentes e restritos ao ambiente local |
 
 ## Resolução de versões
 
@@ -63,6 +66,6 @@ No preflight, consultar somente documentação/registro oficial dos projetos par
 
 Antes de modificar código, confirmar estado Git, Node/npm, acesso a PostgreSQL fictício e responsáveis por implementação, revisão e aceite. A primeira fatia segue [IMPLEMENTATION_QUICKSTART_PROMPT](../00-QUICKSTART/IMPLEMENTATION_QUICKSTART_PROMPT.md), UC-01/02, segurança e gates. Ausência de responsável nominal impede aceite/release, mas o diagnóstico e a proposta de arquivos podem avançar.
 
-Atualização v2.1 em 2026-11-30: renomeação administrativa versionada e auditada de turma aprovada como IMP-DEC20.
+Atualização v2.2 em 2026-12-02: conta multipapel, consolidação de Felipe e carga demonstrativa completa aprovadas como IMP-DEC21.
 
-Histórico: 2026-11-30 — v2.0 detalhe administrativo somente leitura aprovado como IMP-DEC19; 2026-11-29 — v1.5 Q14 aprovada como IMP-DEC14; v1.4 ambiente acadêmico de demonstração aprovado como IMP-DEC12; v1.3 Campus Nítido aprovado e registrado como IMP-DEC11; 2026-11-26 — v1.2 arquitetura incremental do frontend aprovada como IMP-DEC10; v1.1 Opção A do catálogo aprovada e registrada como IMP-DEC09; 2026-11-25 — v1.0 pacote final aceito e registrado como IMP-DEC01–08.
+Histórico: 2026-11-30 — v2.1 renomeação administrativa aprovada como IMP-DEC20; v2.0 detalhe administrativo somente leitura aprovado como IMP-DEC19; 2026-11-29 — v1.5 Q14 aprovada como IMP-DEC14; v1.4 ambiente acadêmico de demonstração aprovado como IMP-DEC12; v1.3 Campus Nítido aprovado e registrado como IMP-DEC11; 2026-11-26 — v1.2 arquitetura incremental do frontend aprovada como IMP-DEC10; v1.1 Opção A do catálogo aprovada e registrada como IMP-DEC09; 2026-11-25 — v1.0 pacote final aceito e registrado como IMP-DEC01–08.

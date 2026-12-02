@@ -13,7 +13,7 @@ async function bootstrap() {
   const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
   const input = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    if (await database.account.count({ where: { role: Role.ADMIN } })) {
+    if (await database.account.count({ where: { roles: { has: Role.ADMIN } } })) {
       throw new Error('Bootstrap recusado: já existe uma conta administrativa.');
     }
     const name = z
@@ -38,7 +38,7 @@ async function bootstrap() {
     const correlationId = crypto.randomUUID();
     await database.$transaction(
       async (transaction) => {
-        if (await transaction.account.count({ where: { role: Role.ADMIN } })) {
+        if (await transaction.account.count({ where: { roles: { has: Role.ADMIN } } })) {
           throw new Error('Bootstrap recusado: já existe uma conta administrativa.');
         }
         const account = await transaction.account.create({
@@ -47,6 +47,7 @@ async function bootstrap() {
             login,
             loginNormalized: login.toLocaleLowerCase('pt-BR'),
             role: Role.ADMIN,
+            roles: [Role.ADMIN],
             passwordHash,
             mustChangePassword: true,
           },

@@ -35,7 +35,8 @@ const expectedStudents = [
   'julio@example.com',
 ];
 const preexistingStudentLogin = 'vsgalbiero@gmail.com';
-const coordinatorLogin = 'felipe.de.paula@example.com';
+const coordinatorLogin = 'felipe@example.com';
+const legacyCoordinatorLogin = 'felipe.de.paula@example.com';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -103,6 +104,10 @@ async function validate() {
       offering.assignments.length === 1,
       `${offering.subject.name} deve possuir um professor.`,
     );
+    assert(
+      offering.assignments[0]?.professor.account.loginNormalized === coordinatorLogin,
+      `${offering.subject.name} deve estar centralizada na conta principal de Felipe.`,
+    );
     weeklyMinutes[offering.subject.code] = offering.schedules.reduce(
       (total, schedule) => total + minutes(schedule.startsAt, schedule.endsAt),
       0,
@@ -132,27 +137,31 @@ async function validate() {
   for (const login of expectedProfessors) {
     const account = await database.account.findUnique({
       where: { loginNormalized: login },
-      select: { id: true, role: true, status: true },
+      select: { id: true, role: true, roles: true, status: true },
     });
     assert(account, `Conta docente ausente para ${login}.`);
-    assert(account.role === Role.PROFESSOR, `Papel incorreto para ${login}.`);
+    assert(account.roles.includes(Role.PROFESSOR), `Papel docente ausente para ${login}.`);
     assert(account.status === 'ACTIVE', `Conta docente inativa para ${login}.`);
-    const classes = await service.getProfessorClasses(account.id);
+    const classes = await service.getProfessorClasses(account.id, 'PROFESSOR');
     assert(classes.status === 'ok', `Consulta docente indisponível para ${login}.`);
-    assert(classes.value.length === 1, `${login} deve visualizar uma turma.`);
-    const professorClass = classes.value[0];
-    assert(professorClass, `${login} deve visualizar uma turma.`);
-    assert(professorClass.subjects.length === 1, `${login} deve visualizar uma disciplina.`);
-    assert(professorClass.students.length === 7, `${login} deve visualizar sete alunos.`);
+    if (login === coordinatorLogin) {
+      assert(classes.value.length === 1, `${login} deve visualizar uma turma.`);
+      const professorClass = classes.value[0];
+      assert(professorClass, `${login} deve visualizar uma turma.`);
+      assert(professorClass.subjects.length === 6, `${login} deve visualizar seis disciplinas.`);
+      assert(professorClass.students.length === 7, `${login} deve visualizar sete alunos.`);
+    } else {
+      assert(classes.value.length === 0, `${login} não deve manter oferta ativa da demonstração.`);
+    }
   }
 
   for (const login of expectedStudents) {
     const account = await database.account.findUnique({
       where: { loginNormalized: login },
-      select: { id: true, role: true, status: true },
+      select: { id: true, role: true, roles: true, status: true },
     });
     assert(account, `Conta discente ausente para ${login}.`);
-    assert(account.role === Role.STUDENT, `Papel incorreto para ${login}.`);
+    assert(account.roles.includes(Role.STUDENT), `Papel discente ausente para ${login}.`);
     assert(account.status === 'ACTIVE', `Conta discente inativa para ${login}.`);
     const subjects = await service.getStudentSubjects(account.id);
     assert(subjects.status === 'ok', `Consulta discente indisponível para ${login}.`);
@@ -171,7 +180,9 @@ async function validate() {
     select: {
       id: true,
       role: true,
+      roles: true,
       status: true,
+      professor: { select: { id: true } },
       coordinator: {
         select: {
           assignments: {
@@ -184,19 +195,33 @@ async function validate() {
   });
   assert(coordinatorAccount, 'Conta de Felipe de Paula ausente.');
   assert(
-    coordinatorAccount.role === Role.COORDINATOR && coordinatorAccount.status === 'ACTIVE',
-    'Felipe de Paula não está ativo como coordenador.',
+    coordinatorAccount.roles.includes(Role.PROFESSOR) &&
+      coordinatorAccount.roles.includes(Role.COORDINATOR) &&
+      coordinatorAccount.status === 'ACTIVE' &&
+      coordinatorAccount.professor !== null,
+    'Felipe de Paula não está ativo como professor e coordenador na mesma conta.',
   );
   assert(
     coordinatorAccount.coordinator?.assignments.length === 1 &&
       coordinatorAccount.coordinator.assignments[0]?.course.code === 'ES',
     'Felipe de Paula deve possuir um único vínculo ativo com Engenharia de Software.',
   );
-  const coordinatorClasses = await service.getProfessorClasses(coordinatorAccount.id);
+  const coordinatorClasses = await service.getProfessorClasses(
+    coordinatorAccount.id,
+    'COORDINATOR',
+  );
   assert(coordinatorClasses.status === 'ok', 'Consulta do coordenador indisponível.');
   assert(
     coordinatorClasses.value.length === 1 && coordinatorClasses.value[0]?.subjects.length === 6,
     'Felipe de Paula deve visualizar uma turma com seis disciplinas.',
+  );
+  const legacyCoordinatorAccount = await database.account.findUnique({
+    where: { loginNormalized: legacyCoordinatorLogin },
+    select: { status: true },
+  });
+  assert(
+    !legacyCoordinatorAccount || legacyCoordinatorAccount.status === 'DISABLED',
+    'A identidade separada anterior de Felipe deve estar desativada.',
   );
 
   const preexistingAccount = await database.account.findUnique({
@@ -204,6 +229,7 @@ async function validate() {
     select: {
       id: true,
       role: true,
+      roles: true,
       status: true,
       student: {
         select: {
@@ -217,7 +243,7 @@ async function validate() {
   });
   assert(preexistingAccount, 'Conta preexistente de Vinicius Eduardo ausente.');
   assert(
-    preexistingAccount.role === Role.STUDENT && preexistingAccount.status === 'ACTIVE',
+    preexistingAccount.roles.includes(Role.STUDENT) && preexistingAccount.status === 'ACTIVE',
     'Conta preexistente de Vinicius Eduardo não está ativa como aluno.',
   );
   const preexistingSubjects = await service.getStudentSubjects(preexistingAccount.id);
@@ -226,6 +252,32 @@ async function validate() {
     preexistingSubjects.value.filter((subject) => subject.classGroup?.code === 'ES-4-NOTURNO')
       .length === 6,
     'Vinicius Eduardo deve visualizar seis disciplinas do 4º período.',
+  );
+  const principalSubjects = preexistingSubjects.value.filter(
+    (subject) => subject.classGroup?.code === 'ES-4-NOTURNO',
+  );
+  const absenceTotals: Record<string, number> = {};
+  for (const subject of principalSubjects) {
+    const record = await service.getStudentAcademicRecord(
+      preexistingAccount.id,
+      subject.offeringId,
+    );
+    assert(record.status === 'ok', `Registro acadêmico ausente para ${subject.code}.`);
+    assert(record.value.total.status === 'FINAL', `${subject.code} deve possuir resultado final.`);
+    assert(
+      record.value.grades.every((grade) => grade.status === 'PUBLISHED'),
+      `${subject.code} deve possuir Etapas 1–3 e Interdisciplinar publicadas.`,
+    );
+    absenceTotals[subject.code] = record.value.attendance.totalAbsences;
+  }
+  assert(
+    absenceTotals['MAT-DIS'] === 4 &&
+      absenceTotals.ECO === 4 &&
+      absenceTotals.IHC === 0 &&
+      absenceTotals['POO-II'] === 2 &&
+      absenceTotals.GP === 6 &&
+      absenceTotals.REDES === 0,
+    'Os cenários de faltas zero, um e vários registros estão inconsistentes.',
   );
   assert(
     preexistingAccount.student?.enrollments.some(
@@ -243,19 +295,24 @@ async function validate() {
         period: classGroup.period.code,
         classGroup: classGroup.code,
         subjects: classGroup.offerings.length,
-        professors: expectedProfessors.length,
+        activeDemoProfessors: 1,
         students: classGroup.enrollments.length,
         academicTerms: terms.map((term) => term.code),
         coordinator: {
           login: coordinatorLogin,
-          role: coordinatorAccount.role,
+          roles: coordinatorAccount.roles,
           activeCourseAssignments: coordinatorAccount.coordinator.assignments.length,
         },
         scheduleEntries: [...scheduleByWeekday.values()].flat().length,
         weeklyMinutes,
         preservedCredentialPolicy: 'reused account hashes are not overwritten or assumed',
-        accountsValidated: expectedProfessors.length + expectedStudents.length + 2,
+        accountsValidated: expectedProfessors.length + expectedStudents.length + 1,
         scheduleConflicts: 0,
+        principalStudent: {
+          login: preexistingStudentLogin,
+          subjectsWithFinalResult: principalSubjects.length,
+          absenceTotals,
+        },
       },
       null,
       2,

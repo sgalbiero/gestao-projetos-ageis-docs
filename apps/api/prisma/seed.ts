@@ -2,7 +2,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { z } from 'zod';
 
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import { Role } from '../src/generated/prisma/enums.js';
+import { GradeComponent, PublicationStatus, Role } from '../src/generated/prisma/enums.js';
 import { hashPassword } from '../src/security/password.js';
 
 const configuration = z
@@ -20,7 +20,7 @@ const professors = [
   { name: 'Anderson', login: 'anderson@example.com', subjectCode: 'MAT-DIS' },
   { name: 'Hilton', login: 'hilton@example.com', subjectCode: 'ECO' },
   { name: 'Saulo', login: 'saulo@example.com', subjectCode: 'IHC' },
-  { name: 'Felipe', login: 'felipe@example.com', subjectCode: 'POO-II' },
+  { name: 'Felipe de Paula', login: 'felipe@example.com', subjectCode: 'POO-II' },
   { name: 'Igor', login: 'igor@example.com', subjectCode: 'GP' },
   { name: 'Jhones', login: 'jhones@example.com', subjectCode: 'REDES' },
 ] as const;
@@ -38,7 +38,13 @@ const students = [
   },
   { name: 'Júlio', login: 'julio@example.com' },
 ] as const;
-const coordinator = { name: 'Felipe de Paula', login: 'felipe.de.paula@example.com' } as const;
+const coordinator = { name: 'Felipe de Paula', login: 'felipe@example.com' } as const;
+const legacyCoordinatorLogin = 'felipe.de.paula@example.com';
+const demoAccounts = [
+  ...new Map(
+    [...professors, ...students, coordinator].map((definition) => [definition.login, definition]),
+  ).values(),
+];
 
 const subjects = [
   {
@@ -102,9 +108,8 @@ function time(value: string) {
 }
 
 async function passwordHashes() {
-  const entries = [...professors, ...students, coordinator];
   const hashes = new Map<string, string>();
-  for (const entry of entries) {
+  for (const entry of demoAccounts) {
     hashes.set(entry.login, await hashPassword(configuration.DEMO_DEFAULT_PASSWORD));
   }
   return hashes;
@@ -294,31 +299,39 @@ async function seed() {
         }
       }
 
-      async function ensureAccount(definition: { name: string; login: string }, role: Role) {
-        const roleAccounts = await transaction.account.findMany({
-          where: { role },
-          select: { id: true, name: true, loginNormalized: true, role: true },
+      async function ensureAccount(
+        definition: { name: string; login: string },
+        roles: readonly Role[],
+      ) {
+        const [primaryRole] = roles;
+        if (!primaryRole) throw new Error(`Papel ausente para ${definition.name}.`);
+        const accounts = await transaction.account.findMany({
+          select: { id: true, name: true, loginNormalized: true, role: true, roles: true },
         });
-        const candidates = roleAccounts.filter(
-          (account) =>
-            account.loginNormalized === normalizedLogin(definition.login) ||
-            folded(account.name) === folded(definition.name),
+        const loginCandidate = accounts.find(
+          (account) => account.loginNormalized === normalizedLogin(definition.login),
         );
+        const candidates = loginCandidate
+          ? [loginCandidate]
+          : accounts.filter((account) => folded(account.name) === folded(definition.name));
         if (candidates.length > 1) {
           throw new Error(`Correspondência ambígua para ${definition.name}; população cancelada.`);
         }
-        const conflictingLogin = await transaction.account.findUnique({
-          where: { loginNormalized: normalizedLogin(definition.login) },
-          select: { id: true, role: true },
-        });
-        if (conflictingLogin && conflictingLogin.role !== role) {
-          throw new Error(
-            `O login de ${definition.name} pertence a outro perfil; população cancelada.`,
-          );
-        }
         if (candidates[0]) {
           reused.push(`conta ${definition.login}`);
-          return candidates[0];
+          return transaction.account.update({
+            where: { id: candidates[0].id },
+            data: {
+              name: definition.name,
+              login: definition.login,
+              loginNormalized: normalizedLogin(definition.login),
+              role: primaryRole,
+              roles: [...new Set(roles)],
+              status: 'ACTIVE',
+              disabledAt: null,
+            },
+            select: { id: true, name: true, loginNormalized: true, role: true, roles: true },
+          });
         }
         const passwordHash = hashes.get(definition.login);
         if (!passwordHash) throw new Error(`Hash ausente para ${definition.login}.`);
@@ -327,35 +340,54 @@ async function seed() {
             name: definition.name,
             login: definition.login,
             loginNormalized: normalizedLogin(definition.login),
-            role,
+            role: primaryRole,
+            roles: [...new Set(roles)],
             passwordHash,
             mustChangePassword: false,
           },
-          select: { id: true, name: true, loginNormalized: true, role: true },
+          select: { id: true, name: true, loginNormalized: true, role: true, roles: true },
         });
         created.push(`conta ${definition.login}`);
         return account;
       }
 
       for (const definition of professors) {
-        const account = await ensureAccount(definition, Role.PROFESSOR);
+        const isFelipe = definition.login === coordinator.login;
+        const account = await ensureAccount(
+          definition,
+          isFelipe ? [Role.PROFESSOR, Role.COORDINATOR] : [Role.PROFESSOR],
+        );
         const professor = await transaction.professor.upsert({
           where: { accountId: account.id },
           create: { accountId: account.id },
           update: {},
         });
-        const offering = offeringBySubjectCode.get(definition.subjectCode);
-        if (!offering) throw new Error(`Oferta ausente para ${definition.subjectCode}.`);
-        await transaction.professorAssignment.upsert({
-          where: {
-            professorId_offeringId: { professorId: professor.id, offeringId: offering.id },
-          },
-          create: { professorId: professor.id, offeringId: offering.id },
-          update: { active: true },
-        });
+        if (isFelipe) {
+          for (const offering of offeringBySubjectCode.values()) {
+            await transaction.professorAssignment.upsert({
+              where: {
+                professorId_offeringId: { professorId: professor.id, offeringId: offering.id },
+              },
+              create: { professorId: professor.id, offeringId: offering.id },
+              update: { active: true },
+            });
+          }
+        } else {
+          await transaction.professorAssignment.updateMany({
+            where: {
+              professorId: professor.id,
+              offeringId: { in: [...offeringBySubjectCode.values()].map(({ id }) => id) },
+              active: true,
+            },
+            data: { active: false, version: { increment: 1 } },
+          });
+        }
       }
 
-      const coordinatorAccount = await ensureAccount(coordinator, Role.COORDINATOR);
+      const coordinatorAccount = await ensureAccount(coordinator, [
+        Role.PROFESSOR,
+        Role.COORDINATOR,
+      ]);
       const courseCoordinator = await transaction.courseCoordinator.upsert({
         where: { accountId: coordinatorAccount.id },
         create: { accountId: coordinatorAccount.id },
@@ -369,8 +401,30 @@ async function seed() {
         update: { active: true },
       });
 
+      const legacyCoordinatorAccount = await transaction.account.findUnique({
+        where: { loginNormalized: normalizedLogin(legacyCoordinatorLogin) },
+        include: { coordinator: true },
+      });
+      if (legacyCoordinatorAccount && legacyCoordinatorAccount.id !== coordinatorAccount.id) {
+        if (legacyCoordinatorAccount.coordinator) {
+          await transaction.courseCoordinatorAssignment.updateMany({
+            where: { coordinatorId: legacyCoordinatorAccount.coordinator.id, active: true },
+            data: { active: false },
+          });
+        }
+        await transaction.account.update({
+          where: { id: legacyCoordinatorAccount.id },
+          data: { status: 'DISABLED', disabledAt: new Date(), version: { increment: 1 } },
+        });
+        await transaction.session.updateMany({
+          where: { accountId: legacyCoordinatorAccount.id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        updated.push('identidade anterior separada de Felipe de Paula desativada');
+      }
+
       for (const definition of students) {
-        const account = await ensureAccount(definition, Role.STUDENT);
+        const account = await ensureAccount(definition, [Role.STUDENT]);
         const student = await transaction.student.upsert({
           where: { accountId: account.id },
           create: { accountId: account.id },
@@ -420,6 +474,153 @@ async function seed() {
         }
       }
 
+      const principalStudentAccount = await transaction.account.findUnique({
+        where: { loginNormalized: normalizedLogin('vsgalbiero@gmail.com') },
+        include: {
+          student: {
+            include: {
+              enrollments: {
+                where: { courseId: course.id, periodId: period.id, termId: term.id, active: true },
+              },
+            },
+          },
+        },
+      });
+      const principalEnrollment = principalStudentAccount?.student?.enrollments[0];
+      if (!principalEnrollment) {
+        throw new Error('Matrícula da conta principal de aluno não foi encontrada.');
+      }
+
+      const gradePlan = {
+        'MAT-DIS': [22, 26, 32],
+        ECO: [20, 25, 30],
+        IHC: [25, 30, 35],
+        'POO-II': [18, 24, 29],
+        GP: [15, 22, 28],
+        REDES: [24, 28, 34],
+      } as const;
+      const regularComponents = [
+        GradeComponent.STAGE_1,
+        GradeComponent.STAGE_2,
+        GradeComponent.STAGE_3,
+      ] as const;
+      const examDates = [
+        new Date('2026-09-18T00:00:00.000Z'),
+        new Date('2026-10-23T00:00:00.000Z'),
+        new Date('2026-11-27T00:00:00.000Z'),
+      ] as const;
+      const publishedAt = new Date('2026-11-29T12:00:00.000Z');
+      for (const [subjectCode, scores] of Object.entries(gradePlan)) {
+        const offering = offeringBySubjectCode.get(subjectCode);
+        if (!offering) throw new Error(`Oferta ausente para ${subjectCode}.`);
+        for (const [index, component] of regularComponents.entries()) {
+          const examDate = examDates[index];
+          if (!examDate) throw new Error(`Data de avaliação ausente para ${component}.`);
+          await transaction.grade.upsert({
+            where: {
+              offeringId_enrollmentId_component: {
+                offeringId: offering.id,
+                enrollmentId: principalEnrollment.id,
+                component,
+              },
+            },
+            create: {
+              offeringId: offering.id,
+              enrollmentId: principalEnrollment.id,
+              component,
+              score: scores[index] ?? 0,
+              status: PublicationStatus.PUBLISHED,
+              examDate,
+              publishedAt,
+            },
+            update: {
+              score: scores[index] ?? 0,
+              status: PublicationStatus.PUBLISHED,
+              examDate,
+              publishedAt,
+              version: { increment: 1 },
+            },
+          });
+        }
+      }
+      await transaction.grade.upsert({
+        where: {
+          classGroupId_enrollmentId_component: {
+            classGroupId: classGroup.id,
+            enrollmentId: principalEnrollment.id,
+            component: GradeComponent.INTERDISCIPLINARY,
+          },
+        },
+        create: {
+          classGroupId: classGroup.id,
+          enrollmentId: principalEnrollment.id,
+          component: GradeComponent.INTERDISCIPLINARY,
+          score: 8,
+          status: PublicationStatus.PUBLISHED,
+          examDate: new Date('2026-11-07T00:00:00.000Z'),
+          publishedAt,
+        },
+        update: {
+          score: 8,
+          status: PublicationStatus.PUBLISHED,
+          examDate: new Date('2026-11-07T00:00:00.000Z'),
+          publishedAt,
+          version: { increment: 1 },
+        },
+      });
+
+      const attendancePlan = [
+        ['MAT-DIS', '2026-09-08', 1, 2, 2],
+        ['MAT-DIS', '2026-10-13', 2, 2, 2],
+        ['ECO', '2026-09-15', 1, 4, 4],
+        ['IHC', '2026-09-22', 1, 4, 0],
+        ['POO-II', '2026-10-14', 1, 2, 2],
+        ['GP', '2026-09-24', 1, 2, 2],
+        ['GP', '2026-10-29', 2, 4, 4],
+        ['REDES', '2026-10-16', 1, 4, 0],
+      ] as const;
+      for (const [subjectCode, occurredOn, slot, units, absenceUnits] of attendancePlan) {
+        const offering = offeringBySubjectCode.get(subjectCode);
+        if (!offering) throw new Error(`Oferta ausente para ${subjectCode}.`);
+        const meeting = await transaction.classMeeting.upsert({
+          where: {
+            offeringId_occurredOn_slot: {
+              offeringId: offering.id,
+              occurredOn: new Date(`${occurredOn}T00:00:00.000Z`),
+              slot,
+            },
+          },
+          create: {
+            offeringId: offering.id,
+            occurredOn: new Date(`${occurredOn}T00:00:00.000Z`),
+            slot,
+            units,
+          },
+          update: { units },
+        });
+        if (absenceUnits === 0) {
+          await transaction.attendanceEntry.deleteMany({
+            where: { meetingId: meeting.id, enrollmentId: principalEnrollment.id },
+          });
+        } else {
+          await transaction.attendanceEntry.upsert({
+            where: {
+              meetingId_enrollmentId: {
+                meetingId: meeting.id,
+                enrollmentId: principalEnrollment.id,
+              },
+            },
+            create: {
+              meetingId: meeting.id,
+              enrollmentId: principalEnrollment.id,
+              absenceUnits,
+            },
+            update: { absenceUnits, version: { increment: 1 } },
+          });
+        }
+      }
+      updated.push('dados acadêmicos completos da conta principal de aluno');
+
       return { created, reused, updated };
     },
     { isolationLevel: 'Serializable' },
@@ -432,7 +633,7 @@ async function seed() {
         created: summary.created,
         reused: summary.reused,
         updated: summary.updated,
-        demoLogins: [...professors, ...students, coordinator].map(({ name, login }) => ({
+        demoLogins: demoAccounts.map(({ name, login }) => ({
           name,
           login,
         })),

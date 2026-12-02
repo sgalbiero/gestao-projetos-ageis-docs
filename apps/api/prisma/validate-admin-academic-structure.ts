@@ -27,6 +27,7 @@ async function main() {
     id: account.id,
     name: account.name,
     role: 'ADMIN',
+    roles: ['ADMIN'],
     mustChangePassword: false,
   };
   const service = new PrismaAccessService(database, 'harness-read-only-key');

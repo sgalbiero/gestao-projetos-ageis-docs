@@ -42,6 +42,7 @@ async function main() {
           login: financeLogin,
           loginNormalized: financeLogin,
           role: Role.FINANCE,
+          roles: [Role.FINANCE],
           passwordHash: 'harness-does-not-authenticate',
           status: AccountStatus.ACTIVE,
           mustChangePassword: false,
@@ -51,18 +52,21 @@ async function main() {
         id: adminAccount.id,
         name: adminAccount.name,
         role: 'ADMIN',
+        roles: ['ADMIN'],
         mustChangePassword: false,
       };
       const finance: Identity = {
         id: financeAccount.id,
         name: financeAccount.name,
         role: 'FINANCE',
+        roles: ['FINANCE'],
         mustChangePassword: false,
       };
       const student: Identity = {
         id: enrollment.student.account.id,
         name: enrollment.student.account.name,
         role: 'STUDENT',
+        roles: ['STUDENT'],
         mustChangePassword: false,
       };
       const service = new PrismaFinanceService(transaction as unknown as DatabaseClient);

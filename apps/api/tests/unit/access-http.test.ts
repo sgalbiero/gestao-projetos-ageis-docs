@@ -17,6 +17,7 @@ const student: Identity = {
   id: '11111111-1111-4111-8111-111111111111',
   name: 'Aluna Fictícia',
   role: 'STUDENT',
+  roles: ['STUDENT'],
   mustChangePassword: false,
 };
 
@@ -31,7 +32,13 @@ function fakeService(
           ? { status: 'authenticated', identity }
           : { status: 'invalid' },
       ),
-    getIdentity: (id) => Promise.resolve(id === identity.id ? identity : undefined),
+    getIdentity: (id, activeRole) => {
+      if (id !== identity.id) return Promise.resolve(undefined);
+      return Promise.resolve({
+        ...identity,
+        role: activeRole && identity.roles.includes(activeRole) ? activeRole : identity.role,
+      });
+    },
     changePassword: () => Promise.resolve({ status: 'ok', value: identity }),
     getAdminCatalogOptions: () => Promise.resolve({ status: 'forbidden' }),
     listAdminAccounts: () => Promise.resolve({ status: 'forbidden' }),
@@ -80,6 +87,41 @@ function app(
 }
 
 describe('fatia HTTP de acesso', () => {
+  it('alterna somente entre os papéis vinculados à mesma conta', async () => {
+    const felipe: Identity = {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      name: 'Felipe de Paula',
+      role: 'PROFESSOR',
+      roles: ['PROFESSOR', 'COORDINATOR'],
+      mustChangePassword: false,
+    };
+    const agent = request.agent(app(fakeService(felipe)));
+    const csrf = await agent.get('/api/v1/csrf').expect(200);
+    const login = await agent
+      .post('/api/v1/session')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfResponseSchema.parse(csrf.body as unknown).csrfToken)
+      .send({ login: 'felipe@example.com', password: 'senha-ficticia' })
+      .expect(200);
+    const csrfToken = sessionResponseSchema.parse(login.body as unknown).csrfToken;
+    const changed = await agent
+      .post('/api/v1/session/role')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ role: 'COORDINATOR' })
+      .expect(200);
+    expect(sessionResponseSchema.parse(changed.body as unknown).identity).toMatchObject({
+      role: 'COORDINATOR',
+      roles: ['PROFESSOR', 'COORDINATOR'],
+    });
+    await agent
+      .post('/api/v1/session/role')
+      .set('Origin', 'http://localhost:5173')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ role: 'STUDENT' })
+      .expect(403);
+  });
+
   it('isola o registro acadêmico do aluno e reserva a interdisciplinar ao coordenador', async () => {
     const offeringId = '99999999-9999-4999-8999-999999999999';
     const record = {

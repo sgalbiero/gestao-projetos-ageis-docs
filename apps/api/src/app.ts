@@ -19,6 +19,7 @@ import {
   professorClassesResponseSchema,
   disableAccountRequestSchema,
   sessionResponseSchema,
+  switchRoleRequestSchema,
   studentSubjectsResponseSchema,
   academicRecordResponseSchema,
   saveGradeRequestSchema,
@@ -194,7 +195,10 @@ export function createApp(options: AppOptions) {
     if (!sessionIdentity) {
       return sendError(response, 401, 'AUTH_REQUIRED', response.locals.correlationId as string);
     }
-    const current = await options.accessService.getIdentity(sessionIdentity.id);
+    const current = await options.accessService.getIdentity(
+      sessionIdentity.id,
+      sessionIdentity.role,
+    );
     if (!current) {
       await destroy(request);
       return sendError(
@@ -285,6 +289,37 @@ export function createApp(options: AppOptions) {
       }),
     );
   });
+
+  app.post(
+    '/api/v1/session/role',
+    requireOrigin,
+    requireCsrf,
+    requireIdentity,
+    requirePasswordChanged,
+    async (request, response) => {
+      const parsed = switchRoleRequestSchema.safeParse(request.body);
+      if (!parsed.success) {
+        return sendError(
+          response,
+          422,
+          'VALIDATION_FAILED',
+          response.locals.correlationId as string,
+          undefined,
+          parsed.error,
+        );
+      }
+      const current = response.locals.identity as Identity;
+      const identity = await options.accessService.getIdentity(current.id, parsed.data.role);
+      if (identity?.role !== parsed.data.role) {
+        return sendError(response, 403, 'FORBIDDEN', response.locals.correlationId as string);
+      }
+      request.session.identity = identity;
+      await save(request);
+      return response
+        .status(200)
+        .json(sessionResponseSchema.parse({ identity, csrfToken: request.session.csrfToken }));
+    },
+  );
 
   app.delete('/api/v1/session', requireOrigin, requireCsrf, async (request, response) => {
     await destroy(request);
@@ -720,6 +755,7 @@ export function createApp(options: AppOptions) {
     async (_request, response) => {
       const result = await options.accessService.getProfessorClasses(
         (response.locals.identity as Identity).id,
+        (response.locals.identity as Identity).role as 'PROFESSOR' | 'COORDINATOR',
       );
       if (result.status !== 'ok') {
         return sendError(

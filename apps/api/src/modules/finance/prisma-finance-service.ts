@@ -154,7 +154,7 @@ export class PrismaFinanceService implements FinanceService {
   async getChargeTargets(actor: Identity): Promise<ServiceResult<ChargeTargetOptionsResponse>> {
     if (actor.role !== Role.FINANCE) return { status: 'forbidden' };
     const activeActor = await this.database.account.findFirst({
-      where: { id: actor.id, role: Role.FINANCE, status: AccountStatus.ACTIVE },
+      where: { id: actor.id, roles: { has: Role.FINANCE }, status: AccountStatus.ACTIVE },
     });
     if (!activeActor) return { status: 'forbidden' };
     const enrollments = await this.database.studentEnrollment.findMany({
@@ -184,7 +184,7 @@ export class PrismaFinanceService implements FinanceService {
   ): Promise<ServiceResult<ScholarshipTargetOptionsResponse>> {
     if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
     const activeActor = await this.database.account.findFirst({
-      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
     });
     if (!activeActor) return { status: 'forbidden' };
     const enrollments = await this.database.studentEnrollment.findMany({
@@ -243,7 +243,7 @@ export class PrismaFinanceService implements FinanceService {
     try {
       const value = await this.database.$transaction(async (transaction) => {
         const activeActor = await transaction.account.findFirst({
-          where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+          where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
         });
         if (!activeActor) throw new Error('FORBIDDEN');
         let enrollmentId: string;
@@ -358,7 +358,7 @@ export class PrismaFinanceService implements FinanceService {
     try {
       const value = await this.database.$transaction(async (transaction) => {
         const activeActor = await transaction.account.findFirst({
-          where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+          where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
         });
         const scholarship = await transaction.scholarshipBenefit.findUnique({
           where: { id: scholarshipId },
@@ -411,7 +411,7 @@ export class PrismaFinanceService implements FinanceService {
   ): Promise<ServiceResult<FinanceChargeListResponse>> {
     if (actor.role !== Role.FINANCE) return { status: 'forbidden' };
     const activeActor = await this.database.account.findFirst({
-      where: { id: actor.id, role: Role.FINANCE, status: AccountStatus.ACTIVE },
+      where: { id: actor.id, roles: { has: Role.FINANCE }, status: AccountStatus.ACTIVE },
     });
     if (!activeActor) return { status: 'forbidden' };
     const today = new Date(`${todayInSaoPaulo()}T00:00:00.000Z`);
@@ -454,7 +454,7 @@ export class PrismaFinanceService implements FinanceService {
     try {
       const value = await this.database.$transaction(async (transaction) => {
         const activeActor = await transaction.account.findFirst({
-          where: { id: actor.id, role: Role.FINANCE, status: AccountStatus.ACTIVE },
+          where: { id: actor.id, roles: { has: Role.FINANCE }, status: AccountStatus.ACTIVE },
         });
         const enrollment = await transaction.studentEnrollment.findFirst({
           where: {
@@ -577,7 +577,7 @@ export class PrismaFinanceService implements FinanceService {
     try {
       const value = await this.database.$transaction(async (transaction) => {
         const activeActor = await transaction.account.findFirst({
-          where: { id: actor.id, role: Role.FINANCE, status: AccountStatus.ACTIVE },
+          where: { id: actor.id, roles: { has: Role.FINANCE }, status: AccountStatus.ACTIVE },
         });
         const charge = await transaction.tuitionCharge.findUnique({ where: { id: chargeId } });
         if (!activeActor) throw new Error('FORBIDDEN');

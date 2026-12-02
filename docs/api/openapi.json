@@ -74,6 +74,25 @@
         }
       }
     },
+    "/api/v1/session/role": {
+      "post": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SwitchRoleRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Session" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
     "/api/v1/admin/student-accounts": {
       "post": {
         "parameters": [
@@ -369,13 +388,18 @@
       "AttendanceBatchRequest": { "type": "object", "additionalProperties": false, "required": ["occurredOn","slot","units","expectedMeetingVersion","entries"], "properties": { "occurredOn":{"type":"string","format":"date"}, "slot":{"type":"integer","minimum":1}, "units":{"type":"integer","enum":[2,4]}, "expectedMeetingVersion":{"type":["integer","null"],"minimum":1}, "entries":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["enrollmentId","absenceUnits","expectedVersion"],"properties":{"enrollmentId":{"type":"string","format":"uuid"},"absenceUnits":{"type":"integer","minimum":0},"expectedVersion":{"type":["integer","null"],"minimum":1}}}} } },
       "Identity": {
         "type": "object", "additionalProperties": false,
-        "required": ["id", "name", "role", "mustChangePassword"],
+        "required": ["id", "name", "role", "roles", "mustChangePassword"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "name": { "type": "string" },
           "role": { "type": "string", "enum": ["ADMIN", "STUDENT", "PROFESSOR", "COORDINATOR", "FINANCE"] },
+          "roles": { "type": "array", "minItems": 1, "items": { "type": "string", "enum": ["ADMIN", "STUDENT", "PROFESSOR", "COORDINATOR", "FINANCE"] } },
           "mustChangePassword": { "type": "boolean" }
         }
+      },
+      "SwitchRoleRequest": {
+        "type": "object", "additionalProperties": false, "required": ["role"],
+        "properties": { "role": { "type": "string", "enum": ["ADMIN", "STUDENT", "PROFESSOR", "COORDINATOR", "FINANCE"] } }
       },
       "CsrfResponse": {
         "type": "object", "additionalProperties": false, "required": ["csrfToken"],

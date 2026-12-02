@@ -74,6 +74,18 @@ export function useAccessSession() {
     }
   }
 
+  async function switchRole(role: Identity['role']) {
+    if (!beginAccessOperation() || identity?.role === role) return;
+    setLogoutError(undefined);
+    try {
+      setIdentity(await accessApi.switchRole(role));
+    } catch (error) {
+      setLogoutError(userMessage(error));
+    } finally {
+      finishAccessOperation();
+    }
+  }
+
   return {
     accessBusy,
     identity,
@@ -85,6 +97,7 @@ export function useAccessSession() {
     passwordFeedback,
     signIn,
     signOut,
+    switchRole,
     updatePassword,
   };
 }

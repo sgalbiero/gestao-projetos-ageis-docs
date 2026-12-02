@@ -21,6 +21,14 @@ export async function changePassword(
   return parsed.identity;
 }
 
+export async function switchRole(role: Identity['role']): Promise<Identity> {
+  const parsed = sessionResponseSchema.parse(
+    await mutate('/api/v1/session/role', 'POST', { role }),
+  );
+  replaceCsrfToken(parsed.csrfToken);
+  return parsed.identity;
+}
+
 export async function logout() {
   await mutate('/api/v1/session', 'DELETE');
   resetHttpClientState();

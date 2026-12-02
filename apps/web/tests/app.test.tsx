@@ -208,6 +208,42 @@ describe('navegação inicial', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it('alterna o perfil ativo de uma conta com mais de um papel', async () => {
+    const professorIdentity = {
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Felipe de Paula',
+      role: 'PROFESSOR',
+      roles: ['PROFESSOR', 'COORDINATOR'],
+      mustChangePassword: false,
+    } as const;
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ identity: professorIdentity, csrfToken: 'd'.repeat(43) })),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            identity: { ...professorIdentity, role: 'COORDINATOR' },
+            csrfToken: 'd'.repeat(43),
+          }),
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByRole('textbox', { name: 'Login' }), 'felipe@example.com');
+    await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Perfil ativo' }));
+    await user.click(screen.getByRole('option', { name: 'Coordenador de curso' }));
+
+    expect(await screen.findByRole('button', { name: 'Curso e turmas' })).toBeVisible();
+    expect(fetchMock.mock.calls[2]?.[0]).toBe('/api/v1/session/role');
+  });
+
   it('busca, filtra e pagina a listagem persistente de contas', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

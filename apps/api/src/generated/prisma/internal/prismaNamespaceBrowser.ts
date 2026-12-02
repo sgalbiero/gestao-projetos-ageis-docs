@@ -101,6 +101,7 @@ export const AccountScalarFieldEnum = {
   login: 'login',
   loginNormalized: 'loginNormalized',
   role: 'role',
+  roles: 'roles',
   passwordHash: 'passwordHash',
   status: 'status',
   mustChangePassword: 'mustChangePassword',

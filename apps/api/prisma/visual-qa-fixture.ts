@@ -62,6 +62,7 @@ async function createOrReuseAccount(
       login: definition.login,
       loginNormalized,
       role: definition.role,
+      roles: [definition.role],
       passwordHash,
       status: AccountStatus.ACTIVE,
       mustChangePassword: false,

@@ -44,16 +44,22 @@ function normalizedLogin(value: string) {
   return value.trim().toLocaleLowerCase('pt-BR');
 }
 
-function identityOf(account: {
-  id: string;
-  name: string;
-  role: Role;
-  mustChangePassword: boolean;
-}): Identity {
+function identityOf(
+  account: {
+    id: string;
+    name: string;
+    role: Role;
+    roles?: Role[];
+    mustChangePassword: boolean;
+  },
+  activeRole?: Role,
+): Identity {
+  const roles = account.roles?.length ? account.roles : [account.role];
   return {
     id: account.id,
     name: account.name,
-    role: account.role,
+    role: activeRole && roles.includes(activeRole) ? activeRole : account.role,
+    roles,
     mustChangePassword: account.mustChangePassword,
   };
 }
@@ -185,11 +191,14 @@ export class PrismaAccessService implements AccessService {
     return { status: 'authenticated', identity: identityOf(account) };
   }
 
-  async getIdentity(accountId: string): Promise<Identity | undefined> {
+  async getIdentity(
+    accountId: string,
+    activeRole?: Identity['role'],
+  ): Promise<Identity | undefined> {
     const account = await this.database.account.findFirst({
       where: { id: accountId, status: AccountStatus.ACTIVE },
     });
-    return account ? identityOf(account) : undefined;
+    return account ? identityOf(account, activeRole) : undefined;
   }
 
   async changePassword(
@@ -250,7 +259,7 @@ export class PrismaAccessService implements AccessService {
       const response = await this.database.$transaction(async (transaction) => {
         const [activeActor, course, period] = await Promise.all([
           transaction.account.findFirst({
-            where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+            where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
           }),
           transaction.course.findFirst({ where: { id: input.courseId, active: true } }),
           transaction.academicPeriod.findFirst({ where: { id: input.periodId, active: true } }),
@@ -263,6 +272,7 @@ export class PrismaAccessService implements AccessService {
             login: input.login,
             loginNormalized: normalizedLogin(input.login),
             role: Role.STUDENT,
+            roles: [Role.STUDENT],
             passwordHash,
             mustChangePassword: true,
           },
@@ -342,7 +352,7 @@ export class PrismaAccessService implements AccessService {
     if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
     const [activeActor, courses, periods] = await Promise.all([
       this.database.account.findFirst({
-        where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+        where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
         select: { id: true },
       }),
       this.database.course.findMany({
@@ -366,7 +376,7 @@ export class PrismaAccessService implements AccessService {
   ): Promise<ServiceResult<AdminAccountListResponse>> {
     if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
     const activeActor = await this.database.account.findFirst({
-      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
       select: { id: true },
     });
     if (!activeActor) return { status: 'forbidden' };
@@ -403,7 +413,7 @@ export class PrismaAccessService implements AccessService {
   ): Promise<ServiceResult<AdminClassGroupListResponse>> {
     if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
     const activeActor = await this.database.account.findFirst({
-      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
       select: { id: true },
     });
     if (!activeActor) return { status: 'forbidden' };
@@ -466,7 +476,7 @@ export class PrismaAccessService implements AccessService {
   ): Promise<ServiceResult<AdminClassGroupDetail>> {
     if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
     const activeActor = await this.database.account.findFirst({
-      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
       select: { id: true },
     });
     if (!activeActor) return { status: 'forbidden' };
@@ -561,7 +571,7 @@ export class PrismaAccessService implements AccessService {
     try {
       const value = await this.database.$transaction(async (transaction) => {
         const activeActor = await transaction.account.findFirst({
-          where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+          where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
           select: { id: true },
         });
         if (!activeActor) throw new Error('ACTOR_FORBIDDEN');
@@ -617,7 +627,7 @@ export class PrismaAccessService implements AccessService {
     try {
       await this.database.$transaction(async (transaction) => {
         const activeActor = await transaction.account.findFirst({
-          where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+          where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
         });
         if (!activeActor) throw new Error('ACTOR_FORBIDDEN');
         const updated = await transaction.account.updateMany({
@@ -665,7 +675,7 @@ export class PrismaAccessService implements AccessService {
       await this.database.$transaction(async (transaction) => {
         const [activeActor, account] = await Promise.all([
           transaction.account.findFirst({
-            where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+            where: { id: actor.id, roles: { has: Role.ADMIN }, status: AccountStatus.ACTIVE },
           }),
           transaction.account.findFirst({
             where: { id: accountId, status: AccountStatus.ACTIVE },
@@ -740,7 +750,7 @@ export class PrismaAccessService implements AccessService {
     const student = await this.database.student.findFirst({
       where: {
         accountId,
-        account: { status: AccountStatus.ACTIVE, role: Role.STUDENT },
+        account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
       },
       include: {
         enrollments: {
@@ -767,7 +777,7 @@ export class PrismaAccessService implements AccessService {
     const student = await this.database.student.findFirst({
       where: {
         accountId,
-        account: { status: AccountStatus.ACTIVE, role: Role.STUDENT },
+        account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
       },
       include: { enrollments: { where: { active: true } } },
     });
@@ -793,7 +803,9 @@ export class PrismaAccessService implements AccessService {
         assignments: {
           where: {
             active: true,
-            professor: { account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR } },
+            professor: {
+              account: { status: AccountStatus.ACTIVE, roles: { has: Role.PROFESSOR } },
+            },
           },
           include: { professor: { include: { account: true } } },
         },
@@ -836,43 +848,55 @@ export class PrismaAccessService implements AccessService {
     };
   }
 
-  async getProfessorClasses(accountId: string): Promise<ServiceResult<ProfessorClassesResponse>> {
-    const coordinator = await this.database.courseCoordinator.findFirst({
-      where: { accountId, account: { status: AccountStatus.ACTIVE, role: Role.COORDINATOR } },
-      include: {
-        assignments: {
-          where: { active: true },
-          include: {
-            course: {
-              include: {
-                classes: {
-                  where: { active: true },
-                  include: {
-                    period: true,
-                    offerings: {
-                      where: { active: true },
-                      include: { subject: true, schedules: true },
-                    },
-                    interdisciplinaryGrades: {
-                      where: { component: GradeComponent.INTERDISCIPLINARY },
-                    },
-                    enrollments: {
-                      where: {
-                        active: true,
-                        student: {
-                          account: { status: AccountStatus.ACTIVE, role: Role.STUDENT },
+  async getProfessorClasses(
+    accountId: string,
+    activeRole: 'PROFESSOR' | 'COORDINATOR' = 'PROFESSOR',
+  ): Promise<ServiceResult<ProfessorClassesResponse>> {
+    const coordinator =
+      activeRole === 'COORDINATOR'
+        ? await this.database.courseCoordinator.findFirst({
+            where: {
+              accountId,
+              account: { status: AccountStatus.ACTIVE, roles: { has: Role.COORDINATOR } },
+            },
+            include: {
+              assignments: {
+                where: { active: true },
+                include: {
+                  course: {
+                    include: {
+                      classes: {
+                        where: { active: true },
+                        include: {
+                          period: true,
+                          offerings: {
+                            where: { active: true },
+                            include: { subject: true, schedules: true },
+                          },
+                          interdisciplinaryGrades: {
+                            where: { component: GradeComponent.INTERDISCIPLINARY },
+                          },
+                          enrollments: {
+                            where: {
+                              active: true,
+                              student: {
+                                account: {
+                                  status: AccountStatus.ACTIVE,
+                                  roles: { has: Role.STUDENT },
+                                },
+                              },
+                            },
+                            include: { student: { include: { account: true } } },
+                          },
                         },
                       },
-                      include: { student: { include: { account: true } } },
                     },
                   },
                 },
               },
             },
-          },
-        },
-      },
-    });
+          })
+        : null;
     if (coordinator) {
       const values: ProfessorClassesResponse = coordinator.assignments.flatMap((assignment) =>
         assignment.course.classes.map((group) => {
@@ -926,7 +950,7 @@ export class PrismaAccessService implements AccessService {
     const professor = await this.database.professor.findFirst({
       where: {
         accountId,
-        account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+        account: { status: AccountStatus.ACTIVE, roles: { has: Role.PROFESSOR } },
       },
       include: {
         assignments: {
@@ -949,7 +973,10 @@ export class PrismaAccessService implements AccessService {
                       where: {
                         active: true,
                         student: {
-                          account: { status: AccountStatus.ACTIVE, role: Role.STUDENT },
+                          account: {
+                            status: AccountStatus.ACTIVE,
+                            roles: { has: Role.STUDENT },
+                          },
                         },
                       },
                       include: { student: { include: { account: true } } },
@@ -1096,7 +1123,10 @@ export class PrismaAccessService implements AccessService {
     offeringId: string,
   ): Promise<ServiceResult<AcademicRecordResponse>> {
     const student = await this.database.student.findFirst({
-      where: { accountId, account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+      where: {
+        accountId,
+        account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
+      },
     });
     if (!student) return { status: 'not-found' };
     const offering = await this.database.subjectOffering.findFirst({
@@ -1196,7 +1226,9 @@ export class PrismaAccessService implements AccessService {
         assignments: {
           where: {
             active: true,
-            professor: { account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR } },
+            professor: {
+              account: { status: AccountStatus.ACTIVE, roles: { has: Role.PROFESSOR } },
+            },
           },
           include: { professor: true },
         },
@@ -1205,7 +1237,9 @@ export class PrismaAccessService implements AccessService {
             enrollments: {
               where: {
                 active: true,
-                student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+                student: {
+                  account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
+                },
               },
             },
           },
@@ -1233,7 +1267,10 @@ export class PrismaAccessService implements AccessService {
                 active: true,
                 professor: {
                   accountId: actor.id,
-                  account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+                  account: {
+                    status: AccountStatus.ACTIVE,
+                    roles: { has: Role.PROFESSOR },
+                  },
                 },
               },
             },
@@ -1244,7 +1281,9 @@ export class PrismaAccessService implements AccessService {
                   some: {
                     id: input.enrollmentId,
                     active: true,
-                    student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+                    student: {
+                      account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
+                    },
                   },
                 },
               },
@@ -1335,7 +1374,10 @@ export class PrismaAccessService implements AccessService {
                   active: true,
                   coordinator: {
                     accountId: actor.id,
-                    account: { status: AccountStatus.ACTIVE, role: Role.COORDINATOR },
+                    account: {
+                      status: AccountStatus.ACTIVE,
+                      roles: { has: Role.COORDINATOR },
+                    },
                   },
                 },
               },
@@ -1344,7 +1386,9 @@ export class PrismaAccessService implements AccessService {
               some: {
                 id: input.enrollmentId,
                 active: true,
-                student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+                student: {
+                  account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
+                },
               },
             },
           },
@@ -1431,7 +1475,10 @@ export class PrismaAccessService implements AccessService {
             active: true,
             professor: {
               accountId: actor.id,
-              account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+              account: {
+                status: AccountStatus.ACTIVE,
+                roles: { has: Role.PROFESSOR },
+              },
             },
           },
         },
@@ -1443,7 +1490,9 @@ export class PrismaAccessService implements AccessService {
             enrollments: {
               where: {
                 active: true,
-                student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+                student: {
+                  account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
+                },
               },
             },
           },
@@ -1476,7 +1525,10 @@ export class PrismaAccessService implements AccessService {
                 active: true,
                 professor: {
                   accountId: actor.id,
-                  account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+                  account: {
+                    status: AccountStatus.ACTIVE,
+                    roles: { has: Role.PROFESSOR },
+                  },
                 },
               },
             },
@@ -1490,7 +1542,9 @@ export class PrismaAccessService implements AccessService {
             id: { in: enrollmentIds },
             classGroupId: authorizedOffering.classGroupId,
             active: true,
-            student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+            student: {
+              account: { status: AccountStatus.ACTIVE, roles: { has: Role.STUDENT } },
+            },
           },
         });
         if (activeEnrollmentCount !== enrollmentIds.length) throw new AcademicTargetNotFound();

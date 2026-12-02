@@ -55,6 +55,7 @@ model Account {
   login               String               @db.VarChar(254)
   loginNormalized     String               @unique @map("login_normalized") @db.VarChar(254)
   role                Role
+  roles               Role[]
   passwordHash        String               @map("password_hash") @db.Text
   status              AccountStatus        @default(ACTIVE)
   mustChangePassword  Boolean              @default(true) @map("must_change_password")

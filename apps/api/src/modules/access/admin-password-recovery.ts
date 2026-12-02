@@ -19,7 +19,7 @@ export function recoverAdminPassword(
     const account = await transaction.account.findFirst({
       where: {
         loginNormalized: input.loginNormalized,
-        role: Role.ADMIN,
+        roles: { has: Role.ADMIN },
         status: AccountStatus.ACTIVE,
       },
     });
@@ -29,7 +29,7 @@ export function recoverAdminPassword(
       where: {
         id: account.id,
         version: account.version,
-        role: Role.ADMIN,
+        roles: { has: Role.ADMIN },
         status: AccountStatus.ACTIVE,
       },
       data: {

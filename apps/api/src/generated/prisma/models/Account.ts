@@ -70,6 +70,7 @@ export type AccountCountAggregateOutputType = {
   login: number
   loginNormalized: number
   role: number
+  roles: number
   passwordHash: number
   status: number
   mustChangePassword: number
@@ -125,6 +126,7 @@ export type AccountCountAggregateInputType = {
   login?: true
   loginNormalized?: true
   role?: true
+  roles?: true
   passwordHash?: true
   status?: true
   mustChangePassword?: true
@@ -227,6 +229,7 @@ export type AccountGroupByOutputType = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles: $Enums.Role[]
   passwordHash: string
   status: $Enums.AccountStatus
   mustChangePassword: boolean
@@ -265,6 +268,7 @@ export type AccountWhereInput = {
   login?: Prisma.StringFilter<"Account"> | string
   loginNormalized?: Prisma.StringFilter<"Account"> | string
   role?: Prisma.EnumRoleFilter<"Account"> | $Enums.Role
+  roles?: Prisma.EnumRoleNullableListFilter<"Account">
   passwordHash?: Prisma.StringFilter<"Account"> | string
   status?: Prisma.EnumAccountStatusFilter<"Account"> | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFilter<"Account"> | boolean
@@ -293,6 +297,7 @@ export type AccountOrderByWithRelationInput = {
   login?: Prisma.SortOrder
   loginNormalized?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  roles?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
@@ -324,6 +329,7 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Account"> | string
   login?: Prisma.StringFilter<"Account"> | string
   role?: Prisma.EnumRoleFilter<"Account"> | $Enums.Role
+  roles?: Prisma.EnumRoleNullableListFilter<"Account">
   passwordHash?: Prisma.StringFilter<"Account"> | string
   status?: Prisma.EnumAccountStatusFilter<"Account"> | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFilter<"Account"> | boolean
@@ -352,6 +358,7 @@ export type AccountOrderByWithAggregationInput = {
   login?: Prisma.SortOrder
   loginNormalized?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  roles?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
@@ -375,6 +382,7 @@ export type AccountScalarWhereWithAggregatesInput = {
   login?: Prisma.StringWithAggregatesFilter<"Account"> | string
   loginNormalized?: Prisma.StringWithAggregatesFilter<"Account"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"Account"> | $Enums.Role
+  roles?: Prisma.EnumRoleNullableListFilter<"Account">
   passwordHash?: Prisma.StringWithAggregatesFilter<"Account"> | string
   status?: Prisma.EnumAccountStatusWithAggregatesFilter<"Account"> | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolWithAggregatesFilter<"Account"> | boolean
@@ -390,6 +398,7 @@ export type AccountCreateInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -418,6 +427,7 @@ export type AccountUncheckedCreateInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -446,6 +456,7 @@ export type AccountUpdateInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -474,6 +485,7 @@ export type AccountUncheckedUpdateInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -502,6 +514,7 @@ export type AccountCreateManyInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -517,6 +530,7 @@ export type AccountUpdateManyMutationInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -532,6 +546,7 @@ export type AccountUncheckedUpdateManyInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -541,12 +556,21 @@ export type AccountUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EnumRoleNullableListFilter<$PrismaModel = never> = {
+  equals?: $Enums.Role[] | Prisma.ListEnumRoleFieldRefInput<$PrismaModel> | null
+  has?: $Enums.Role | Prisma.EnumRoleFieldRefInput<$PrismaModel> | null
+  hasEvery?: $Enums.Role[] | Prisma.ListEnumRoleFieldRefInput<$PrismaModel>
+  hasSome?: $Enums.Role[] | Prisma.ListEnumRoleFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type AccountCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   login?: Prisma.SortOrder
   loginNormalized?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  roles?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
@@ -604,12 +628,21 @@ export type AccountNullableScalarRelationFilter = {
   isNot?: Prisma.AccountWhereInput | null
 }
 
+export type AccountCreaterolesInput = {
+  set: $Enums.Role[]
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
+}
+
+export type AccountUpdaterolesInput = {
+  set?: $Enums.Role[]
+  push?: $Enums.Role | $Enums.Role[]
 }
 
 export type EnumAccountStatusFieldUpdateOperationsInput = {
@@ -832,6 +865,7 @@ export type AccountCreateWithoutStudentInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -859,6 +893,7 @@ export type AccountUncheckedCreateWithoutStudentInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -902,6 +937,7 @@ export type AccountUpdateWithoutStudentInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -929,6 +965,7 @@ export type AccountUncheckedUpdateWithoutStudentInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -956,6 +993,7 @@ export type AccountCreateWithoutProfessorInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -983,6 +1021,7 @@ export type AccountUncheckedCreateWithoutProfessorInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1026,6 +1065,7 @@ export type AccountUpdateWithoutProfessorInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1053,6 +1093,7 @@ export type AccountUncheckedUpdateWithoutProfessorInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1080,6 +1121,7 @@ export type AccountCreateWithoutCoordinatorInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1107,6 +1149,7 @@ export type AccountUncheckedCreateWithoutCoordinatorInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1150,6 +1193,7 @@ export type AccountUpdateWithoutCoordinatorInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1177,6 +1221,7 @@ export type AccountUncheckedUpdateWithoutCoordinatorInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1204,6 +1249,7 @@ export type AccountCreateWithoutGrantedScholarshipsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1231,6 +1277,7 @@ export type AccountUncheckedCreateWithoutGrantedScholarshipsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1263,6 +1310,7 @@ export type AccountCreateWithoutRevokedScholarshipsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1290,6 +1338,7 @@ export type AccountUncheckedCreateWithoutRevokedScholarshipsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1333,6 +1382,7 @@ export type AccountUpdateWithoutGrantedScholarshipsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1360,6 +1410,7 @@ export type AccountUncheckedUpdateWithoutGrantedScholarshipsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1398,6 +1449,7 @@ export type AccountUpdateWithoutRevokedScholarshipsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1425,6 +1477,7 @@ export type AccountUncheckedUpdateWithoutRevokedScholarshipsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1452,6 +1505,7 @@ export type AccountCreateWithoutCreatedChargesInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1479,6 +1533,7 @@ export type AccountUncheckedCreateWithoutCreatedChargesInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1511,6 +1566,7 @@ export type AccountCreateWithoutCancelledChargesInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1538,6 +1594,7 @@ export type AccountUncheckedCreateWithoutCancelledChargesInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1581,6 +1638,7 @@ export type AccountUpdateWithoutCreatedChargesInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1608,6 +1666,7 @@ export type AccountUncheckedUpdateWithoutCreatedChargesInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1646,6 +1705,7 @@ export type AccountUpdateWithoutCancelledChargesInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1673,6 +1733,7 @@ export type AccountUncheckedUpdateWithoutCancelledChargesInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1700,6 +1761,7 @@ export type AccountCreateWithoutPaymentConfirmationsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1727,6 +1789,7 @@ export type AccountUncheckedCreateWithoutPaymentConfirmationsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1770,6 +1833,7 @@ export type AccountUpdateWithoutPaymentConfirmationsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1797,6 +1861,7 @@ export type AccountUncheckedUpdateWithoutPaymentConfirmationsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1824,6 +1889,7 @@ export type AccountCreateWithoutSessionsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1851,6 +1917,7 @@ export type AccountUncheckedCreateWithoutSessionsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1894,6 +1961,7 @@ export type AccountUpdateWithoutSessionsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1921,6 +1989,7 @@ export type AccountUncheckedUpdateWithoutSessionsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1948,6 +2017,7 @@ export type AccountCreateWithoutPasswordResetTokensInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -1975,6 +2045,7 @@ export type AccountUncheckedCreateWithoutPasswordResetTokensInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2007,6 +2078,7 @@ export type AccountCreateWithoutCreatedResetTokensInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2034,6 +2106,7 @@ export type AccountUncheckedCreateWithoutCreatedResetTokensInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2077,6 +2150,7 @@ export type AccountUpdateWithoutPasswordResetTokensInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2104,6 +2178,7 @@ export type AccountUncheckedUpdateWithoutPasswordResetTokensInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2142,6 +2217,7 @@ export type AccountUpdateWithoutCreatedResetTokensInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2169,6 +2245,7 @@ export type AccountUncheckedUpdateWithoutCreatedResetTokensInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2196,6 +2273,7 @@ export type AccountCreateWithoutIdempotencyRecordsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2223,6 +2301,7 @@ export type AccountUncheckedCreateWithoutIdempotencyRecordsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2266,6 +2345,7 @@ export type AccountUpdateWithoutIdempotencyRecordsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2293,6 +2373,7 @@ export type AccountUncheckedUpdateWithoutIdempotencyRecordsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2320,6 +2401,7 @@ export type AccountCreateWithoutAuditEventsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2347,6 +2429,7 @@ export type AccountUncheckedCreateWithoutAuditEventsInput = {
   login: string
   loginNormalized: string
   role: $Enums.Role
+  roles?: Prisma.AccountCreaterolesInput | $Enums.Role[]
   passwordHash: string
   status?: $Enums.AccountStatus
   mustChangePassword?: boolean
@@ -2390,6 +2473,7 @@ export type AccountUpdateWithoutAuditEventsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2417,6 +2501,7 @@ export type AccountUncheckedUpdateWithoutAuditEventsInput = {
   login?: Prisma.StringFieldUpdateOperationsInput | string
   loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  roles?: Prisma.AccountUpdaterolesInput | $Enums.Role[]
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2556,6 +2641,7 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   login?: boolean
   loginNormalized?: boolean
   role?: boolean
+  roles?: boolean
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
@@ -2585,6 +2671,7 @@ export type AccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   login?: boolean
   loginNormalized?: boolean
   role?: boolean
+  roles?: boolean
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
@@ -2600,6 +2687,7 @@ export type AccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   login?: boolean
   loginNormalized?: boolean
   role?: boolean
+  roles?: boolean
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
@@ -2615,6 +2703,7 @@ export type AccountSelectScalar = {
   login?: boolean
   loginNormalized?: boolean
   role?: boolean
+  roles?: boolean
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
@@ -2624,7 +2713,7 @@ export type AccountSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "login" | "loginNormalized" | "role" | "passwordHash" | "status" | "mustChangePassword" | "version" | "disabledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
+export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "login" | "loginNormalized" | "role" | "roles" | "passwordHash" | "status" | "mustChangePassword" | "version" | "disabledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
 export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.Account$studentArgs<ExtArgs>
   professor?: boolean | Prisma.Account$professorArgs<ExtArgs>
@@ -2667,6 +2756,7 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     login: string
     loginNormalized: string
     role: $Enums.Role
+    roles: $Enums.Role[]
     passwordHash: string
     status: $Enums.AccountStatus
     mustChangePassword: boolean
@@ -3115,6 +3205,7 @@ export interface AccountFieldRefs {
   readonly login: Prisma.FieldRef<"Account", 'String'>
   readonly loginNormalized: Prisma.FieldRef<"Account", 'String'>
   readonly role: Prisma.FieldRef<"Account", 'Role'>
+  readonly roles: Prisma.FieldRef<"Account", 'Role[]'>
   readonly passwordHash: Prisma.FieldRef<"Account", 'String'>
   readonly status: Prisma.FieldRef<"Account", 'AccountStatus'>
   readonly mustChangePassword: Prisma.FieldRef<"Account", 'Boolean'>

@@ -7,9 +7,13 @@ export const identitySchema = z
     id: z.uuid(),
     name: z.string(),
     role: roleSchema,
+    roles: z.array(roleSchema).min(1).optional(),
     mustChangePassword: z.boolean(),
   })
-  .strict();
+  .strict()
+  .transform((identity) => ({ ...identity, roles: identity.roles ?? [identity.role] }));
+
+export const switchRoleRequestSchema = z.object({ role: roleSchema }).strict();
 
 export const passwordSchema = z.string().min(12).max(256);
 
@@ -361,6 +365,7 @@ export const professorClassesResponseSchema = z.array(
 export type Identity = z.infer<typeof identitySchema>;
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
+export type SwitchRoleRequest = z.infer<typeof switchRoleRequestSchema>;
 export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
 export type DisableAccountRequest = z.infer<typeof disableAccountRequestSchema>;
 export type ConsumePasswordResetRequest = z.infer<typeof consumePasswordResetRequestSchema>;

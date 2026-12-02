@@ -1,6 +1,6 @@
 # Tarefas, equipe e releases
 
-> Identificador: DOC-009 | Versão: 0.4 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-009 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-12-02
 
 ## Equipe e premissas
 
@@ -35,6 +35,10 @@ T01–T08 preservam os IDs iniciais; T06 é pai de T06-N/F e não recebe horas p
 | T09 | Coordenação, decisões e mudança, acompanha T01–T08 | F / M01 apoia análise | 6/2/0/0 (8) | Registro de decisões, revisão de custos/evento e preparação do dossiê |
 | T10 | Quickstart, T02 e evidências de T03 | A / assistência documental | 2/5/1/0 (8) | Rules/skills da fase, links e estado consistentes, limitações de validação explícitas |
 | Total | Não somar pais e parcelas | Quatro pessoas | 32/38/40/38 (148) | 12 h livres, baseline por frentes, sem reserva adicional de pessoas |
+
+### Rastreabilidade da Task 2 — desempenho e demonstração
+
+A correção do card de desempenho por matéria é requisito funcional de T06-N/T07.2: deve apresentar Etapas 1–3, Interdisciplinar compartilhada, distinção entre pendência e zero e resultado parcial/final. Ela depende de T02 somente para o desenho aprovado de dados e contratos. A demonstração usa uma conta principal de aluno com as seis matérias completas e uma identidade única de Felipe de Paula, com perfis ativos de professor e coordenador conforme IMP-DEC21. “Prova F” é a Etapa 3 que fecha o resultado no contrato vigente; não representa exame ou recuperação adicional.
 
 Ponte com a Parte 1: R01 22 h + R02 22 h + R03 28 h + compartilhadas 38 h = 110 h. Compartilhadas: T01 6 + T02 8 + parcela de ambiente T03 4 + T04 8 + T07 8 + T08 4. Novas horas: restante de T03 22 + T09 8 + T10 8 = 38 h. Não somar 110 a 148. A redistribuição por papéis é nova estimativa, sem alegação de produtividade medida da IA.
 
@@ -82,4 +86,4 @@ Custos incrementais com reserva, no cenário de [custos](../08-OPERATIONS/COSTS.
 
 Datas acadêmicas são separadas em [R1](../10-DELIVERIES/R1.md). Se Q02–Q08 não estiverem resolvidas, simular e documentar bloqueios; não declarar entrega funcional. A viabilidade é condicional às regras, habilidades e limites confirmados pelo grupo.
 
-Histórico: 2026-11-19 — v0.4 grupo e atuação conjunta confirmados; v0.1 backlog inicial; v0.2 dependências, 148 h, alocação por papel/semana e riscos de capacidade; v0.3 impactos do piloto identificados, baseline preservada sem reestimativa fictícia.
+Histórico: 2026-12-02 — v0.5 card de desempenho e dados demonstrativos rastreados entre T02 e T06-N/T07.2; 2026-11-19 — v0.4 grupo e atuação conjunta confirmados; v0.1 backlog inicial; v0.2 dependências, 148 h, alocação por papel/semana e riscos de capacidade; v0.3 impactos do piloto identificados, baseline preservada sem reestimativa fictícia.
