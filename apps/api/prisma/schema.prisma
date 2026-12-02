@@ -32,6 +32,23 @@ enum AccountStatus {
   DISABLED
 }
 
+enum ScholarshipScope {
+  COURSE
+  CHARGE
+}
+
+enum ScholarshipStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum TuitionChargeStatus {
+  PENDING
+  PAID
+  CANCELLED
+  SCHOLARSHIP_EXEMPT
+}
+
 model Account {
   id                  String               @id @default(uuid()) @db.Uuid
   name                String               @db.VarChar(120)
@@ -53,6 +70,11 @@ model Account {
   createdResetTokens  PasswordResetToken[] @relation("ResetTokenCreator")
   idempotencyRecords  IdempotencyRecord[]
   auditEvents         AuditEvent[]
+  grantedScholarships ScholarshipBenefit[] @relation("ScholarshipGrantor")
+  revokedScholarships ScholarshipBenefit[] @relation("ScholarshipRevoker")
+  createdCharges      TuitionCharge[]       @relation("ChargeCreator")
+  cancelledCharges    TuitionCharge[]       @relation("ChargeCanceller")
+  paymentConfirmations PaymentConfirmation[]
 
   @@map("accounts")
 }
@@ -64,6 +86,7 @@ model Student {
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
   account     Account             @relation(fields: [accountId], references: [id], onDelete: Restrict)
   enrollments StudentEnrollment[]
+  charges     TuitionCharge[]
 
   @@map("students")
 }
@@ -232,11 +255,86 @@ model StudentEnrollment {
 
   grades       Grade[]
   attendanceEntries AttendanceEntry[]
+  scholarshipBenefits ScholarshipBenefit[]
+  tuitionCharges TuitionCharge[]
 
   @@unique([studentId, courseId, periodId, termId])
   @@index([courseId, periodId, active])
   @@index([classGroupId, active])
   @@map("student_enrollments")
+}
+
+model ScholarshipBenefit {
+  id                 String            @id @default(uuid()) @db.Uuid
+  enrollmentId       String            @map("enrollment_id") @db.Uuid
+  chargeId           String?           @map("charge_id") @db.Uuid
+  scope              ScholarshipScope
+  percentage         Int
+  startsOn           DateTime?         @map("starts_on") @db.Date
+  endsOn             DateTime?         @map("ends_on") @db.Date
+  status             ScholarshipStatus @default(ACTIVE)
+  grantedByAccountId String            @map("granted_by_account_id") @db.Uuid
+  revokedByAccountId String?           @map("revoked_by_account_id") @db.Uuid
+  revokedAt          DateTime?         @map("revoked_at") @db.Timestamptz(6)
+  revocationReason   String?           @map("revocation_reason") @db.VarChar(500)
+  version            Int               @default(1)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  enrollment         StudentEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  charge             TuitionCharge?    @relation("ChargeScholarships", fields: [chargeId], references: [id], onDelete: Restrict)
+  appliedCharges     TuitionCharge[]    @relation("AppliedScholarship")
+  grantedByAccount   Account           @relation("ScholarshipGrantor", fields: [grantedByAccountId], references: [id], onDelete: Restrict)
+  revokedByAccount   Account?          @relation("ScholarshipRevoker", fields: [revokedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([enrollmentId, status, startsOn, endsOn])
+  @@index([chargeId, status])
+  @@map("scholarship_benefits")
+}
+
+model TuitionCharge {
+  id                           String              @id @default(uuid()) @db.Uuid
+  studentId                    String              @map("student_id") @db.Uuid
+  enrollmentId                 String              @map("enrollment_id") @db.Uuid
+  referenceMonth               DateTime            @map("reference_month") @db.Date
+  dueOn                        DateTime            @map("due_on") @db.Date
+  originalAmount               Decimal             @map("original_amount") @db.Decimal(12, 2)
+  appliedScholarshipPercentage Int                 @default(0) @map("applied_scholarship_percentage")
+  scholarshipAmount            Decimal             @default(0) @map("scholarship_amount") @db.Decimal(12, 2)
+  finalAmount                  Decimal             @map("final_amount") @db.Decimal(12, 2)
+  status                       TuitionChargeStatus @default(PENDING)
+  appliedScholarshipId         String?             @map("applied_scholarship_id") @db.Uuid
+  createdByAccountId           String              @map("created_by_account_id") @db.Uuid
+  cancelledByAccountId         String?             @map("cancelled_by_account_id") @db.Uuid
+  cancelledAt                  DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+  cancellationReason           String?             @map("cancellation_reason") @db.VarChar(500)
+  version                      Int                 @default(1)
+  createdAt                    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student                      Student             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  enrollment                   StudentEnrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  scholarships                 ScholarshipBenefit[] @relation("ChargeScholarships")
+  appliedScholarship           ScholarshipBenefit? @relation("AppliedScholarship", fields: [appliedScholarshipId], references: [id], onDelete: Restrict)
+  createdByAccount             Account             @relation("ChargeCreator", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  cancelledByAccount           Account?            @relation("ChargeCanceller", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
+  paymentConfirmation          PaymentConfirmation?
+
+  @@unique([enrollmentId, referenceMonth])
+  @@index([status, dueOn])
+  @@index([studentId, referenceMonth])
+  @@map("tuition_charges")
+}
+
+model PaymentConfirmation {
+  id                   String        @id @default(uuid()) @db.Uuid
+  chargeId             String        @unique @map("charge_id") @db.Uuid
+  confirmedByAccountId String        @map("confirmed_by_account_id") @db.Uuid
+  confirmedAt          DateTime      @default(now()) @map("confirmed_at") @db.Timestamptz(6)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  charge               TuitionCharge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  confirmedByAccount   Account       @relation(fields: [confirmedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([confirmedByAccountId, confirmedAt])
+  @@map("payment_confirmations")
 }
 
 model CourseCoordinatorAssignment {

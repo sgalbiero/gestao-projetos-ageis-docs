@@ -60,6 +60,135 @@ export const adminCatalogOptionsResponseSchema = z
   })
   .strict();
 
+export const adminAccountListQuerySchema = z
+  .object({
+    query: z.string().trim().min(2).max(120).optional(),
+    role: roleSchema.optional(),
+    status: z.enum(['ACTIVE', 'DISABLED']).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict();
+
+export const adminAccountSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    login: z.string(),
+    role: roleSchema,
+    status: z.enum(['ACTIVE', 'DISABLED']),
+    version: z.int().min(1),
+  })
+  .strict();
+
+export const adminAccountListResponseSchema = z
+  .object({
+    items: z.array(adminAccountSchema),
+    page: z.int().min(1),
+    pageSize: z.int().min(1).max(50),
+    total: z.int().nonnegative(),
+  })
+  .strict();
+
+export const adminClassGroupListQuerySchema = z
+  .object({
+    query: z.string().trim().min(2).max(120).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict();
+
+export const adminClassGroupSchema = z
+  .object({
+    id: z.uuid(),
+    code: z.string(),
+    name: z.string(),
+    shift: z.string(),
+    active: z.boolean(),
+    version: z.int().min(1),
+    institution: catalogOptionSchema.nullable(),
+    course: catalogOptionSchema,
+    period: catalogOptionSchema,
+    term: z
+      .object({
+        id: z.uuid(),
+        code: z.string(),
+        year: z.int(),
+        semester: z.int().min(1).max(2),
+      })
+      .strict(),
+    enrollmentCount: z.int().nonnegative(),
+    offeringCount: z.int().nonnegative(),
+  })
+  .strict();
+
+export const adminClassGroupListResponseSchema = z
+  .object({
+    items: z.array(adminClassGroupSchema),
+    page: z.int().min(1),
+    pageSize: z.int().min(1).max(50),
+    total: z.int().nonnegative(),
+  })
+  .strict();
+
+export const adminClassGroupDetailSchema = adminClassGroupSchema
+  .extend({
+    offerings: z.array(
+      z
+        .object({
+          id: z.uuid(),
+          active: z.boolean(),
+          version: z.int().min(1),
+          subject: z
+            .object({
+              id: z.uuid(),
+              code: z.string(),
+              name: z.string(),
+              active: z.boolean(),
+              version: z.int().min(1),
+            })
+            .strict(),
+          schedules: z.array(
+            z
+              .object({
+                weekday: z.int().min(1).max(7),
+                startsAt: z.string().regex(/^\d{2}:\d{2}$/),
+                endsAt: z.string().regex(/^\d{2}:\d{2}$/),
+                minutes: z.int().positive(),
+              })
+              .strict(),
+          ),
+          professorAssignments: z.array(
+            z
+              .object({
+                id: z.uuid(),
+                active: z.boolean(),
+                version: z.int().min(1),
+                professor: z.object({ id: z.uuid(), name: z.string() }).strict(),
+              })
+              .strict(),
+          ),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const renameAdminClassGroupRequestSchema = z
+  .object({
+    name: z.string().trim().min(1).max(160),
+    expectedVersion: z.int().min(1),
+  })
+  .strict();
+
+export const renameAdminClassGroupResponseSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    version: z.int().min(1),
+  })
+  .strict();
+
 export const subjectSummarySchema = z
   .object({
     id: z.uuid(),
@@ -88,6 +217,7 @@ export const subjectSummarySchema = z
 export const studentSubjectsResponseSchema = z.array(subjectSummarySchema);
 
 export const gradeComponentSchema = z.enum(['STAGE_1', 'STAGE_2', 'INTERDISCIPLINARY', 'STAGE_3']);
+export const regularGradeComponentSchema = z.enum(['STAGE_1', 'STAGE_2', 'STAGE_3']);
 export const academicRecordResponseSchema = z
   .object({
     offeringId: z.uuid(),
@@ -131,11 +261,20 @@ export const academicRecordResponseSchema = z
 export const saveGradeRequestSchema = z
   .object({
     enrollmentId: z.uuid(),
-    component: gradeComponentSchema,
+    component: regularGradeComponentSchema,
     score: z.number().min(0),
     examDate: z.iso.date(),
     publish: z.boolean(),
-    expectedVersion: z.int().positive().optional(),
+    expectedVersion: z.int().positive().nullable(),
+  })
+  .strict();
+export const saveInterdisciplinaryGradeRequestSchema = z
+  .object({
+    enrollmentId: z.uuid(),
+    score: z.number().min(0).max(10),
+    examDate: z.iso.date(),
+    publish: z.boolean(),
+    expectedVersion: z.int().positive().nullable(),
   })
   .strict();
 export const attendanceBatchRequestSchema = z
@@ -143,9 +282,53 @@ export const attendanceBatchRequestSchema = z
     occurredOn: z.iso.date(),
     slot: z.int().positive(),
     units: z.union([z.literal(2), z.literal(4)]),
+    expectedMeetingVersion: z.int().positive().nullable(),
     entries: z
-      .array(z.object({ enrollmentId: z.uuid(), absenceUnits: z.int().nonnegative() }).strict())
+      .array(
+        z
+          .object({
+            enrollmentId: z.uuid(),
+            absenceUnits: z.int().nonnegative(),
+            expectedVersion: z.int().positive().nullable(),
+          })
+          .strict(),
+      )
       .min(1),
+  })
+  .strict();
+
+const editableGradeSchema = z
+  .object({
+    enrollmentId: z.uuid(),
+    component: gradeComponentSchema,
+    score: z.number(),
+    examDate: z.iso.date().nullable(),
+    status: z.enum(['DRAFT', 'PUBLISHED']),
+    version: z.int().positive(),
+  })
+  .strict();
+
+const editableRegularGradeSchema = editableGradeSchema.extend({
+  component: regularGradeComponentSchema,
+});
+
+const editableInterdisciplinaryGradeSchema = editableGradeSchema.omit({ component: true });
+
+const editableAttendanceMeetingSchema = z
+  .object({
+    occurredOn: z.iso.date(),
+    slot: z.int().positive(),
+    units: z.union([z.literal(2), z.literal(4)]),
+    version: z.int().positive(),
+    entries: z.array(
+      z
+        .object({
+          enrollmentId: z.uuid(),
+          absenceUnits: z.int().nonnegative(),
+          version: z.int().positive(),
+        })
+        .strict(),
+    ),
   })
   .strict();
 
@@ -158,8 +341,15 @@ export const professorClassesResponseSchema = z.array(
       shift: z.string(),
       course: catalogOptionSchema,
       period: catalogOptionSchema,
+      interdisciplinaryGrades: z.array(editableInterdisciplinaryGradeSchema),
       subjects: z.array(
-        subjectSummarySchema.omit({ professors: true, classGroup: true, term: true }),
+        subjectSummarySchema
+          .omit({ professors: true, classGroup: true, term: true })
+          .extend({
+            grades: z.array(editableRegularGradeSchema),
+            attendanceMeetings: z.array(editableAttendanceMeetingSchema),
+          })
+          .strict(),
       ),
       students: z.array(
         z.object({ id: z.uuid(), enrollmentId: z.uuid(), name: z.string() }).strict(),
@@ -178,9 +368,21 @@ export type CreateStudentAccountRequest = z.infer<typeof createStudentAccountReq
 export type CreateStudentAccountResponse = z.infer<typeof createStudentAccountResponseSchema>;
 export type CatalogOption = z.infer<typeof catalogOptionSchema>;
 export type AdminCatalogOptionsResponse = z.infer<typeof adminCatalogOptionsResponseSchema>;
+export type AdminAccountListQuery = z.infer<typeof adminAccountListQuerySchema>;
+export type AdminAccount = z.infer<typeof adminAccountSchema>;
+export type AdminAccountListResponse = z.infer<typeof adminAccountListResponseSchema>;
+export type AdminClassGroup = z.infer<typeof adminClassGroupSchema>;
+export type AdminClassGroupListQuery = z.infer<typeof adminClassGroupListQuerySchema>;
+export type AdminClassGroupListResponse = z.infer<typeof adminClassGroupListResponseSchema>;
+export type AdminClassGroupDetail = z.infer<typeof adminClassGroupDetailSchema>;
+export type RenameAdminClassGroupRequest = z.infer<typeof renameAdminClassGroupRequestSchema>;
+export type RenameAdminClassGroupResponse = z.infer<typeof renameAdminClassGroupResponseSchema>;
 export type SubjectSummary = z.infer<typeof subjectSummarySchema>;
 export type StudentSubjectsResponse = z.infer<typeof studentSubjectsResponseSchema>;
 export type AcademicRecordResponse = z.infer<typeof academicRecordResponseSchema>;
 export type SaveGradeRequest = z.infer<typeof saveGradeRequestSchema>;
+export type SaveInterdisciplinaryGradeRequest = z.infer<
+  typeof saveInterdisciplinaryGradeRequestSchema
+>;
 export type AttendanceBatchRequest = z.infer<typeof attendanceBatchRequestSchema>;
 export type ProfessorClassesResponse = z.infer<typeof professorClassesResponseSchema>;

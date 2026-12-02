@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type SyntheticEvent, useRef, useState } from 'react';
 
 import {
   Alert,
@@ -7,8 +7,8 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
+  MenuItem,
   Stack,
   Table,
   TableBody,
@@ -19,169 +19,306 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import {
+  type AdminAccount,
+  type AdminAccountListQuery,
+  type AdminAccountListResponse,
+} from '@gestao/shared';
 
 import { type PasswordResetGrant } from '../../services/admin-students-api.js';
 import { type Feedback } from '../../shared/feedback.js';
 import { ContentSection } from '../../shared/layout/ContentSection.js';
 import { StatusPanel } from '../../shared/states/StatusPanel.js';
 
-interface RecentAccount {
-  id: string;
-  login: string;
-  name: string;
-  status: 'ACTIVE' | 'DISABLED';
-  version: number;
-}
+const roleLabels = {
+  ADMIN: 'Administrador',
+  STUDENT: 'Aluno',
+  PROFESSOR: 'Professor',
+  COORDINATOR: 'Coordenador',
+  FINANCE: 'Financeiro',
+} as const;
 
-interface RecentAccountOperationsProps {
-  account: RecentAccount | undefined;
-  busy: 'disable' | 'reset' | undefined;
+interface AccountOperationsProps {
+  accounts: AdminAccountListResponse | undefined;
+  query: AdminAccountListQuery;
+  loading: boolean;
+  error: string | undefined;
+  busy: { accountId: string; action: 'disable' | 'reset' } | undefined;
   feedback: Feedback | undefined;
-  passwordReset: PasswordResetGrant | undefined;
-  onDisable: () => Promise<void>;
-  onReset: () => Promise<void>;
+  passwordReset: (PasswordResetGrant & { accountId: string }) | undefined;
+  onQuery: (query: AdminAccountListQuery) => Promise<void>;
+  onDisable: (account: AdminAccount) => Promise<void>;
+  onReset: (account: AdminAccount) => Promise<void>;
 }
 
 export function RecentAccountOperations({
-  account,
+  accounts,
+  query,
+  loading,
+  error,
   busy,
   feedback,
   passwordReset,
+  onQuery,
   onDisable,
   onReset,
-}: RecentAccountOperationsProps) {
-  const [confirmation, setConfirmation] = useState<'disable' | 'reset'>();
-  const active = account?.status === 'ACTIVE';
+}: AccountOperationsProps) {
+  const [search, setSearch] = useState(query.query ?? '');
+  const [role, setRole] = useState(query.role ?? '');
+  const [status, setStatus] = useState(query.status ?? '');
+  const [confirmation, setConfirmation] = useState<{
+    action: 'disable' | 'reset';
+    account: AdminAccount;
+  }>();
+  const trigger = useRef<HTMLButtonElement | null>(null);
+
+  function submitFilters(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = search.trim();
+    if (trimmed.length === 1) return;
+    void onQuery({
+      page: 1,
+      pageSize: query.pageSize,
+      ...(trimmed ? { query: trimmed } : {}),
+      ...(role ? { role: role as AdminAccountListQuery['role'] } : {}),
+      ...(status ? { status: status as AdminAccountListQuery['status'] } : {}),
+    });
+  }
+
+  function closeConfirmation() {
+    setConfirmation(undefined);
+    queueMicrotask(() => trigger.current?.focus());
+  }
 
   async function confirm() {
-    const action = confirmation;
+    const current = confirmation;
     setConfirmation(undefined);
-    if (action === 'disable') await onDisable();
-    if (action === 'reset') await onReset();
+    if (!current) return;
+    if (current.action === 'disable') await onDisable(current.account);
+    else await onReset(current.account);
+    queueMicrotask(() => trigger.current?.focus());
   }
+
+  const lastPage = accounts ? Math.max(1, Math.ceil(accounts.total / accounts.pageSize)) : 1;
 
   return (
     <ContentSection
-      title="Operações da conta recém-criada"
-      description="A API ainda não oferece uma listagem de contas. As ações reais abaixo ficam disponíveis para a última conta criada nesta sessão."
+      title="Contas existentes"
+      description="Consulta persistente com ordenação por nome. Somente os campos necessários à manutenção administrativa são exibidos."
     >
-      <Stack spacing={2.5} aria-busy={Boolean(busy)}>
+      <Stack spacing={2.5} aria-busy={loading || Boolean(busy)}>
+        <Stack
+          component="form"
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={2}
+          onSubmit={submitFilters}
+        >
+          <TextField
+            label="Buscar nome ou login"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+            }}
+            error={search.trim().length === 1}
+            helperText={
+              search.trim().length === 1 ? 'Digite ao menos 2 caracteres.' : 'Busca opcional.'
+            }
+            slotProps={{ htmlInput: { maxLength: 120 } }}
+            fullWidth
+          />
+          <TextField
+            select
+            label="Papel"
+            value={role}
+            onChange={(event) => {
+              setRole(event.target.value);
+            }}
+            sx={{ minWidth: 180 }}
+          >
+            <MenuItem value="">Todos</MenuItem>
+            {Object.entries(roleLabels).map(([value, label]) => (
+              <MenuItem key={value} value={value}>
+                {label}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="Situação"
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value);
+            }}
+            sx={{ minWidth: 180 }}
+          >
+            <MenuItem value="">Todas</MenuItem>
+            <MenuItem value="ACTIVE">Ativa</MenuItem>
+            <MenuItem value="DISABLED">Desabilitada</MenuItem>
+          </TextField>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={loading || search.trim().length === 1}
+          >
+            Aplicar filtros
+          </Button>
+        </Stack>
+
         {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
-        {!account ? (
+        {error ? (
+          <StatusPanel
+            state="error"
+            title="Não foi possível carregar as contas"
+            description={error}
+            actionLabel="Tentar novamente"
+            onAction={() => void onQuery(query)}
+          />
+        ) : loading && !accounts ? (
+          <StatusPanel
+            state="loading"
+            title="Carregando contas"
+            description="Consultando registros persistentes."
+          />
+        ) : !accounts?.items.length ? (
           <StatusPanel
             state="empty"
-            title="Nenhuma conta criada nesta sessão"
-            description="Conclua o cadastro abaixo para desabilitar a conta ou gerar um reset administrativo."
+            title="Nenhuma conta encontrada"
+            description="Revise a busca ou os filtros aplicados."
           />
         ) : (
           <>
             <TableContainer sx={{ overflowX: 'auto' }}>
-              <Table aria-label="Conta de aluno recém-criada" sx={{ minWidth: 680 }}>
+              <Table aria-label="Contas administrativas" sx={{ minWidth: 880 }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell>Aluno</TableCell>
+                    <TableCell>Nome</TableCell>
                     <TableCell>Login fictício</TableCell>
+                    <TableCell>Papel</TableCell>
                     <TableCell>Situação</TableCell>
                     <TableCell align="right">Ações</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  <TableRow>
-                    <TableCell>{account.name}</TableCell>
-                    <TableCell>{account.login}</TableCell>
-                    <TableCell>
-                      <Chip
-                        label={active ? 'Ativa' : 'Desabilitada'}
-                        size="small"
-                        color={active ? 'success' : 'default'}
-                        variant="outlined"
-                      />
-                    </TableCell>
-                    <TableCell align="right">
-                      <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
-                        <Button
-                          disabled={!active || Boolean(busy)}
-                          onClick={() => {
-                            setConfirmation('reset');
-                          }}
-                        >
-                          {busy === 'reset' ? 'Gerando…' : 'Gerar reset'}
-                        </Button>
-                        <Button
-                          color="error"
-                          disabled={!active || Boolean(busy)}
-                          onClick={() => {
-                            setConfirmation('disable');
-                          }}
-                        >
-                          {busy === 'disable' ? 'Desabilitando…' : 'Desabilitar conta'}
-                        </Button>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
+                  {accounts.items.map((account) => {
+                    const active = account.status === 'ACTIVE';
+                    const rowBusy = busy?.accountId === account.id;
+                    return (
+                      <TableRow key={account.id}>
+                        <TableCell>{account.name}</TableCell>
+                        <TableCell>{account.login}</TableCell>
+                        <TableCell>{roleLabels[account.role]}</TableCell>
+                        <TableCell>
+                          <Chip
+                            label={active ? 'Ativa' : 'Desabilitada'}
+                            size="small"
+                            color={active ? 'success' : 'default'}
+                            variant="outlined"
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
+                            <Button
+                              ref={
+                                confirmation?.account.id === account.id &&
+                                confirmation.action === 'reset'
+                                  ? trigger
+                                  : undefined
+                              }
+                              size="small"
+                              disabled={!active || Boolean(busy)}
+                              onClick={(event) => {
+                                trigger.current = event.currentTarget;
+                                setConfirmation({ action: 'reset', account });
+                              }}
+                            >
+                              {rowBusy && busy.action === 'reset'
+                                ? 'Gerando…'
+                                : `Gerar reset de ${account.name}`}
+                            </Button>
+                            <Button
+                              color="error"
+                              size="small"
+                              disabled={!active || Boolean(busy)}
+                              onClick={(event) => {
+                                trigger.current = event.currentTarget;
+                                setConfirmation({ action: 'disable', account });
+                              }}
+                            >
+                              {rowBusy && busy.action === 'disable'
+                                ? 'Desabilitando…'
+                                : `Desabilitar ${account.name}`}
+                            </Button>
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </TableContainer>
-            {passwordReset && (
-              <Alert severity="warning">
-                <Stack spacing={1.5}>
-                  <Typography sx={{ fontWeight: 700 }}>
-                    Token exibido uma única vez nesta tela
-                  </Typography>
-                  <Typography variant="body2">
-                    Expira em {new Date(passwordReset.expiresAt).toLocaleString('pt-BR')}.
-                  </Typography>
-                  <TextField
-                    label="Token de reset"
-                    value={passwordReset.token}
-                    slotProps={{ htmlInput: { readOnly: true } }}
-                    multiline
-                  />
-                </Stack>
-              </Alert>
-            )}
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+            >
+              <Typography variant="body2">
+                Página {accounts.page} de {lastPage} · {accounts.total} conta(s)
+              </Typography>
+              <Stack direction="row" spacing={1}>
+                <Button
+                  disabled={loading || accounts.page <= 1}
+                  onClick={() => void onQuery({ ...query, page: accounts.page - 1 })}
+                >
+                  Anterior
+                </Button>
+                <Button
+                  disabled={loading || accounts.page >= lastPage}
+                  onClick={() => void onQuery({ ...query, page: accounts.page + 1 })}
+                >
+                  Próxima
+                </Button>
+              </Stack>
+            </Stack>
           </>
         )}
+
+        {passwordReset && (
+          <TextField
+            label="Token de reset — exibição única"
+            value={passwordReset.token}
+            helperText={`Expira em ${new Date(passwordReset.expiresAt).toLocaleString('pt-BR')}. Entregue somente pelo canal externo autorizado.`}
+            slotProps={{ htmlInput: { readOnly: true } }}
+            fullWidth
+          />
+        )}
       </Stack>
-      {confirmation && (
-        <Dialog
-          open
-          onClose={() => {
-            setConfirmation(undefined);
-          }}
-          aria-labelledby="account-operation-title"
-        >
-          <DialogTitle id="account-operation-title">
-            {confirmation === 'disable' ? 'Desabilitar esta conta?' : 'Gerar reset de senha?'}
-          </DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              {confirmation === 'disable'
-                ? 'A conta perderá o acesso imediatamente e todas as sessões ativas serão revogadas.'
-                : 'Um token temporário será exibido uma única vez e deverá ser entregue fora do sistema.'}
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={() => {
-                setConfirmation(undefined);
-              }}
-            >
-              Cancelar
-            </Button>
-            <Button
-              autoFocus
-              color={confirmation === 'disable' ? 'error' : 'primary'}
-              variant="contained"
-              onClick={() => {
-                void confirm();
-              }}
-            >
-              {confirmation === 'disable' ? 'Confirmar desabilitação' : 'Confirmar reset'}
-            </Button>
-          </DialogActions>
-        </Dialog>
-      )}
+
+      <Dialog
+        open={Boolean(confirmation)}
+        onClose={closeConfirmation}
+        aria-labelledby="account-operation-title"
+      >
+        <DialogTitle id="account-operation-title">
+          {confirmation?.action === 'disable' ? 'Desabilitar esta conta?' : 'Gerar reset de senha?'}
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
+            {confirmation?.action === 'disable'
+              ? 'A conta perderá acesso e todas as sessões serão revogadas.'
+              : 'O token será mostrado uma única vez e deverá ser entregue fora do sistema.'}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeConfirmation}>Cancelar</Button>
+          <Button
+            color={confirmation?.action === 'disable' ? 'error' : 'primary'}
+            variant="contained"
+            onClick={() => void confirm()}
+          >
+            {confirmation?.action === 'disable' ? 'Confirmar desabilitação' : 'Confirmar reset'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </ContentSection>
   );
 }

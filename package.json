@@ -33,6 +33,8 @@
     "db:seed": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api db:seed",
     "db:demo:validate": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api db:demo:validate",
     "db:academic-flow:validate": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api db:academic-flow:validate",
+    "db:financial-flow:validate": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api db:financial-flow:validate",
+    "db:admin-academic-structure:validate": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api db:admin-academic-structure:validate",
     "db:visual-qa:fixture": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api db:visual-qa:fixture",
     "bootstrap:admin": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api bootstrap:admin",
     "recover:admin": "node --env-file-if-exists=.env scripts/run-workspace-script.mjs @gestao/api recover:admin",

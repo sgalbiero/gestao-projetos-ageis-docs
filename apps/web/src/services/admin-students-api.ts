@@ -1,5 +1,8 @@
 import {
+  adminAccountListResponseSchema,
   adminCatalogOptionsResponseSchema,
+  type AdminAccountListQuery,
+  type AdminAccountListResponse,
   createStudentAccountResponseSchema,
   type AdminCatalogOptionsResponse,
   type CreateStudentAccountRequest,
@@ -33,6 +36,20 @@ function parsePasswordResetGrant(value: unknown): PasswordResetGrant {
 
 export async function loadAdminCatalogOptions(): Promise<AdminCatalogOptionsResponse> {
   return adminCatalogOptionsResponseSchema.parse(await get('/api/v1/admin/catalog-options'));
+}
+
+export async function loadAdminAccounts(
+  input: AdminAccountListQuery,
+): Promise<AdminAccountListResponse> {
+  const parameters = new URLSearchParams();
+  if (input.query) parameters.set('query', input.query);
+  if (input.role) parameters.set('role', input.role);
+  if (input.status) parameters.set('status', input.status);
+  parameters.set('page', String(input.page));
+  parameters.set('pageSize', String(input.pageSize));
+  return adminAccountListResponseSchema.parse(
+    await get(`/api/v1/admin/accounts?${parameters.toString()}`),
+  );
 }
 
 export async function createStudentAccount(

@@ -54,10 +54,18 @@ const requestSchemas = {
   'post /api/v1/admin/student-accounts': 'CreateStudentAccountRequest',
   'post /api/v1/admin/accounts/{accountId}/disable': 'DisableAccountRequest',
   'post /api/v1/admin/accounts/{accountId}/password-resets': 'CreatePasswordResetRequest',
+  'patch /api/v1/admin/class-groups/{classGroupId}': 'RenameAdminClassGroupRequest',
   'post /api/v1/password-resets/consume': 'ConsumePasswordResetRequest',
   'put /api/v1/academic/subject-offerings/{offeringId}/grades': 'SaveGradeRequest',
+  'put /api/v1/academic/class-groups/{classGroupId}/interdisciplinary-grades':
+    'SaveInterdisciplinaryGradeRequest',
   'post /api/v1/academic/subject-offerings/{offeringId}/attendance-batches':
     'AttendanceBatchRequest',
+  'post /api/v1/admin/scholarships': 'GrantScholarshipRequest',
+  'post /api/v1/admin/scholarships/{scholarshipId}/revoke': 'RevokeScholarshipRequest',
+  'post /api/v1/finance/charges': 'CreateTuitionChargeRequest',
+  'post /api/v1/finance/charges/{chargeId}/confirm-payment': 'ChargeMutationRequest',
+  'post /api/v1/finance/charges/{chargeId}/cancel': 'CancelChargeRequest',
 };
 
 async function loadDocument(): Promise<OpenApiDocument> {
@@ -140,6 +148,32 @@ describe('paridade manual verificável do OpenAPI', () => {
     expect(openapi.components.schemas.AdminCatalogOptionsResponse?.additionalProperties).toBe(
       false,
     );
+    expect(
+      openapi.paths['/api/v1/admin/accounts']?.get?.responses?.['200']?.content?.[
+        'application/json'
+      ]?.schema?.$ref,
+    ).toBe('#/components/schemas/AdminAccountListResponse');
+    expect(openapi.components.schemas.AdminAccountListResponse?.additionalProperties).toBe(false);
+    expect(
+      openapi.paths['/api/v1/admin/class-groups']?.get?.responses?.['200']?.content?.[
+        'application/json'
+      ]?.schema?.$ref,
+    ).toBe('#/components/schemas/AdminClassGroupListResponse');
+    expect(openapi.components.schemas.AdminClassGroupListResponse?.additionalProperties).toBe(
+      false,
+    );
+    expect(
+      openapi.paths['/api/v1/admin/class-groups/{classGroupId}']?.get?.responses?.['200']
+        ?.content?.['application/json']?.schema?.$ref,
+    ).toBe('#/components/schemas/AdminClassGroupDetail');
+    expect(openapi.components.schemas.AdminClassGroupDetail?.additionalProperties).toBe(false);
+    expect(
+      openapi.paths['/api/v1/admin/class-groups/{classGroupId}']?.patch?.responses?.['200']
+        ?.content?.['application/json']?.schema?.$ref,
+    ).toBe('#/components/schemas/RenameAdminClassGroupResponse');
+    expect(openapi.components.schemas.RenameAdminClassGroupResponse?.additionalProperties).toBe(
+      false,
+    );
   });
 
   it('mantém parâmetros e respostas acadêmicas alinhados aos contratos compartilhados', async () => {
@@ -160,6 +194,28 @@ describe('paridade manual verificável do OpenAPI', () => {
         ?.responses?.['200']?.content?.['application/json']?.schema?.$ref,
     ).toBe('#/components/schemas/AcademicRecordResponse');
     expect(openapi.components.schemas.AcademicRecordResponse?.additionalProperties).toBe(false);
+    expect(openapi.components.schemas.SaveGradeRequest?.required).toContain('expectedVersion');
+    expect(openapi.components.schemas.SaveInterdisciplinaryGradeRequest?.required).toContain(
+      'expectedVersion',
+    );
+    expect(
+      openapi.paths[
+        '/api/v1/academic/class-groups/{classGroupId}/interdisciplinary-grades'
+      ]?.put?.parameters?.map((item) => item.$ref),
+    ).toContain('#/components/parameters/ClassGroupId');
+    expect(openapi.components.schemas.AttendanceBatchRequest?.required).toContain(
+      'expectedMeetingVersion',
+    );
+    const professorClassesSchema = openapi.components.schemas.ProfessorClassesResponse as {
+      items?: {
+        required?: string[];
+        properties?: { subjects?: { items?: { required?: string[] } } };
+      };
+    };
+    expect(professorClassesSchema.items?.required).toContain('interdisciplinaryGrades');
+    expect(professorClassesSchema.items?.properties?.subjects?.items?.required).toEqual(
+      expect.arrayContaining(['grades', 'attendanceMeetings']),
+    );
     expect(openapi.components.schemas.SubjectSummary?.properties?.professors?.items).toMatchObject({
       additionalProperties: false,
       required: ['id', 'name'],

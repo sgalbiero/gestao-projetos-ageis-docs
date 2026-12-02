@@ -263,6 +263,8 @@ export type StudentEnrollmentWhereInput = {
   classGroup?: Prisma.XOR<Prisma.ClassGroupNullableScalarRelationFilter, Prisma.ClassGroupWhereInput> | null
   grades?: Prisma.GradeListRelationFilter
   attendanceEntries?: Prisma.AttendanceEntryListRelationFilter
+  scholarshipBenefits?: Prisma.ScholarshipBenefitListRelationFilter
+  tuitionCharges?: Prisma.TuitionChargeListRelationFilter
 }
 
 export type StudentEnrollmentOrderByWithRelationInput = {
@@ -283,6 +285,8 @@ export type StudentEnrollmentOrderByWithRelationInput = {
   classGroup?: Prisma.ClassGroupOrderByWithRelationInput
   grades?: Prisma.GradeOrderByRelationAggregateInput
   attendanceEntries?: Prisma.AttendanceEntryOrderByRelationAggregateInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitOrderByRelationAggregateInput
+  tuitionCharges?: Prisma.TuitionChargeOrderByRelationAggregateInput
 }
 
 export type StudentEnrollmentWhereUniqueInput = Prisma.AtLeast<{
@@ -307,6 +311,8 @@ export type StudentEnrollmentWhereUniqueInput = Prisma.AtLeast<{
   classGroup?: Prisma.XOR<Prisma.ClassGroupNullableScalarRelationFilter, Prisma.ClassGroupWhereInput> | null
   grades?: Prisma.GradeListRelationFilter
   attendanceEntries?: Prisma.AttendanceEntryListRelationFilter
+  scholarshipBenefits?: Prisma.ScholarshipBenefitListRelationFilter
+  tuitionCharges?: Prisma.TuitionChargeListRelationFilter
 }, "id" | "studentId_courseId_periodId_termId">
 
 export type StudentEnrollmentOrderByWithAggregationInput = {
@@ -356,6 +362,8 @@ export type StudentEnrollmentCreateInput = {
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateInput = {
@@ -371,6 +379,8 @@ export type StudentEnrollmentUncheckedCreateInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUpdateInput = {
@@ -386,6 +396,8 @@ export type StudentEnrollmentUpdateInput = {
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateInput = {
@@ -401,6 +413,8 @@ export type StudentEnrollmentUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentCreateManyInput = {
@@ -716,6 +730,34 @@ export type StudentEnrollmentUncheckedUpdateManyWithoutClassGroupNestedInput = {
   deleteMany?: Prisma.StudentEnrollmentScalarWhereInput | Prisma.StudentEnrollmentScalarWhereInput[]
 }
 
+export type StudentEnrollmentCreateNestedOneWithoutScholarshipBenefitsInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUncheckedCreateWithoutScholarshipBenefitsInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutScholarshipBenefitsInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+}
+
+export type StudentEnrollmentUpdateOneRequiredWithoutScholarshipBenefitsNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUncheckedCreateWithoutScholarshipBenefitsInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutScholarshipBenefitsInput
+  upsert?: Prisma.StudentEnrollmentUpsertWithoutScholarshipBenefitsInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentEnrollmentUpdateToOneWithWhereWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUpdateWithoutScholarshipBenefitsInput>, Prisma.StudentEnrollmentUncheckedUpdateWithoutScholarshipBenefitsInput>
+}
+
+export type StudentEnrollmentCreateNestedOneWithoutTuitionChargesInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTuitionChargesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTuitionChargesInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutTuitionChargesInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+}
+
+export type StudentEnrollmentUpdateOneRequiredWithoutTuitionChargesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTuitionChargesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTuitionChargesInput>
+  connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutTuitionChargesInput
+  upsert?: Prisma.StudentEnrollmentUpsertWithoutTuitionChargesInput
+  connect?: Prisma.StudentEnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentEnrollmentUpdateToOneWithWhereWithoutTuitionChargesInput, Prisma.StudentEnrollmentUpdateWithoutTuitionChargesInput>, Prisma.StudentEnrollmentUncheckedUpdateWithoutTuitionChargesInput>
+}
+
 export type StudentEnrollmentCreateNestedOneWithoutAttendanceEntriesInput = {
   create?: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutAttendanceEntriesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput>
   connectOrCreate?: Prisma.StudentEnrollmentCreateOrConnectWithoutAttendanceEntriesInput
@@ -756,6 +798,8 @@ export type StudentEnrollmentCreateWithoutStudentInput = {
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutStudentInput = {
@@ -770,6 +814,8 @@ export type StudentEnrollmentUncheckedCreateWithoutStudentInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutStudentInput = {
@@ -826,6 +872,8 @@ export type StudentEnrollmentCreateWithoutTermInput = {
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutTermInput = {
@@ -840,6 +888,8 @@ export type StudentEnrollmentUncheckedCreateWithoutTermInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutTermInput = {
@@ -880,6 +930,8 @@ export type StudentEnrollmentCreateWithoutCourseInput = {
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutCourseInput = {
@@ -894,6 +946,8 @@ export type StudentEnrollmentUncheckedCreateWithoutCourseInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutCourseInput = {
@@ -934,6 +988,8 @@ export type StudentEnrollmentCreateWithoutPeriodInput = {
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutPeriodInput = {
@@ -948,6 +1004,8 @@ export type StudentEnrollmentUncheckedCreateWithoutPeriodInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutPeriodInput = {
@@ -988,6 +1046,8 @@ export type StudentEnrollmentCreateWithoutClassGroupInput = {
   term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutClassGroupInput = {
@@ -1002,6 +1062,8 @@ export type StudentEnrollmentUncheckedCreateWithoutClassGroupInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutClassGroupInput = {
@@ -1030,6 +1092,166 @@ export type StudentEnrollmentUpdateManyWithWhereWithoutClassGroupInput = {
   data: Prisma.XOR<Prisma.StudentEnrollmentUpdateManyMutationInput, Prisma.StudentEnrollmentUncheckedUpdateManyWithoutClassGroupInput>
 }
 
+export type StudentEnrollmentCreateWithoutScholarshipBenefitsInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentUncheckedCreateWithoutScholarshipBenefitsInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  termId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentCreateOrConnectWithoutScholarshipBenefitsInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUncheckedCreateWithoutScholarshipBenefitsInput>
+}
+
+export type StudentEnrollmentUpsertWithoutScholarshipBenefitsInput = {
+  update: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutScholarshipBenefitsInput>
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUncheckedCreateWithoutScholarshipBenefitsInput>
+  where?: Prisma.StudentEnrollmentWhereInput
+}
+
+export type StudentEnrollmentUpdateToOneWithWhereWithoutScholarshipBenefitsInput = {
+  where?: Prisma.StudentEnrollmentWhereInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutScholarshipBenefitsInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutScholarshipBenefitsInput>
+}
+
+export type StudentEnrollmentUpdateWithoutScholarshipBenefitsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateWithoutScholarshipBenefitsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentCreateWithoutTuitionChargesInput = {
+  id?: string
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  period: Prisma.AcademicPeriodCreateNestedOneWithoutEnrollmentsInput
+  term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
+  classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentUncheckedCreateWithoutTuitionChargesInput = {
+  id?: string
+  studentId: string
+  courseId: string
+  periodId: string
+  termId: string
+  classGroupId?: string | null
+  active?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type StudentEnrollmentCreateOrConnectWithoutTuitionChargesInput = {
+  where: Prisma.StudentEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTuitionChargesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTuitionChargesInput>
+}
+
+export type StudentEnrollmentUpsertWithoutTuitionChargesInput = {
+  update: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutTuitionChargesInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutTuitionChargesInput>
+  create: Prisma.XOR<Prisma.StudentEnrollmentCreateWithoutTuitionChargesInput, Prisma.StudentEnrollmentUncheckedCreateWithoutTuitionChargesInput>
+  where?: Prisma.StudentEnrollmentWhereInput
+}
+
+export type StudentEnrollmentUpdateToOneWithWhereWithoutTuitionChargesInput = {
+  where?: Prisma.StudentEnrollmentWhereInput
+  data: Prisma.XOR<Prisma.StudentEnrollmentUpdateWithoutTuitionChargesInput, Prisma.StudentEnrollmentUncheckedUpdateWithoutTuitionChargesInput>
+}
+
+export type StudentEnrollmentUpdateWithoutTuitionChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  period?: Prisma.AcademicPeriodUpdateOneRequiredWithoutEnrollmentsNestedInput
+  term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type StudentEnrollmentUncheckedUpdateWithoutTuitionChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodId?: Prisma.StringFieldUpdateOperationsInput | string
+  termId?: Prisma.StringFieldUpdateOperationsInput | string
+  classGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
 export type StudentEnrollmentCreateWithoutAttendanceEntriesInput = {
   id?: string
   active?: boolean
@@ -1042,6 +1264,8 @@ export type StudentEnrollmentCreateWithoutAttendanceEntriesInput = {
   term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput = {
@@ -1056,6 +1280,8 @@ export type StudentEnrollmentUncheckedCreateWithoutAttendanceEntriesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutAttendanceEntriesInput = {
@@ -1086,6 +1312,8 @@ export type StudentEnrollmentUpdateWithoutAttendanceEntriesInput = {
   term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutAttendanceEntriesInput = {
@@ -1100,6 +1328,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutAttendanceEntriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentCreateWithoutGradesInput = {
@@ -1114,6 +1344,8 @@ export type StudentEnrollmentCreateWithoutGradesInput = {
   term: Prisma.AcademicTermCreateNestedOneWithoutEnrollmentsInput
   classGroup?: Prisma.ClassGroupCreateNestedOneWithoutEnrollmentsInput
   attendanceEntries?: Prisma.AttendanceEntryCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentUncheckedCreateWithoutGradesInput = {
@@ -1128,6 +1360,8 @@ export type StudentEnrollmentUncheckedCreateWithoutGradesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attendanceEntries?: Prisma.AttendanceEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutEnrollmentInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type StudentEnrollmentCreateOrConnectWithoutGradesInput = {
@@ -1158,6 +1392,8 @@ export type StudentEnrollmentUpdateWithoutGradesInput = {
   term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutGradesInput = {
@@ -1172,6 +1408,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutGradesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentCreateManyStudentInput = {
@@ -1198,6 +1436,8 @@ export type StudentEnrollmentUpdateWithoutStudentInput = {
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutStudentInput = {
@@ -1212,6 +1452,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutStudentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutStudentInput = {
@@ -1250,6 +1492,8 @@ export type StudentEnrollmentUpdateWithoutTermInput = {
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutTermInput = {
@@ -1264,6 +1508,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutTermInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutTermInput = {
@@ -1302,6 +1548,8 @@ export type StudentEnrollmentUpdateWithoutCourseInput = {
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutCourseInput = {
@@ -1316,6 +1564,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutCourseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutCourseInput = {
@@ -1354,6 +1604,8 @@ export type StudentEnrollmentUpdateWithoutPeriodInput = {
   classGroup?: Prisma.ClassGroupUpdateOneWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutPeriodInput = {
@@ -1368,6 +1620,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutPeriodInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutPeriodInput = {
@@ -1406,6 +1660,8 @@ export type StudentEnrollmentUpdateWithoutClassGroupInput = {
   term?: Prisma.AcademicTermUpdateOneRequiredWithoutEnrollmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateWithoutClassGroupInput = {
@@ -1420,6 +1676,8 @@ export type StudentEnrollmentUncheckedUpdateWithoutClassGroupInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   attendanceEntries?: Prisma.AttendanceEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  scholarshipBenefits?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutEnrollmentNestedInput
+  tuitionCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type StudentEnrollmentUncheckedUpdateManyWithoutClassGroupInput = {
@@ -1442,11 +1700,15 @@ export type StudentEnrollmentUncheckedUpdateManyWithoutClassGroupInput = {
 export type StudentEnrollmentCountOutputType = {
   grades: number
   attendanceEntries: number
+  scholarshipBenefits: number
+  tuitionCharges: number
 }
 
 export type StudentEnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grades?: boolean | StudentEnrollmentCountOutputTypeCountGradesArgs
   attendanceEntries?: boolean | StudentEnrollmentCountOutputTypeCountAttendanceEntriesArgs
+  scholarshipBenefits?: boolean | StudentEnrollmentCountOutputTypeCountScholarshipBenefitsArgs
+  tuitionCharges?: boolean | StudentEnrollmentCountOutputTypeCountTuitionChargesArgs
 }
 
 /**
@@ -1473,6 +1735,20 @@ export type StudentEnrollmentCountOutputTypeCountAttendanceEntriesArgs<ExtArgs e
   where?: Prisma.AttendanceEntryWhereInput
 }
 
+/**
+ * StudentEnrollmentCountOutputType without action
+ */
+export type StudentEnrollmentCountOutputTypeCountScholarshipBenefitsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScholarshipBenefitWhereInput
+}
+
+/**
+ * StudentEnrollmentCountOutputType without action
+ */
+export type StudentEnrollmentCountOutputTypeCountTuitionChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionChargeWhereInput
+}
+
 
 export type StudentEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1492,6 +1768,8 @@ export type StudentEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.Int
   classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
   grades?: boolean | Prisma.StudentEnrollment$gradesArgs<ExtArgs>
   attendanceEntries?: boolean | Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs>
+  scholarshipBenefits?: boolean | Prisma.StudentEnrollment$scholarshipBenefitsArgs<ExtArgs>
+  tuitionCharges?: boolean | Prisma.StudentEnrollment$tuitionChargesArgs<ExtArgs>
   _count?: boolean | Prisma.StudentEnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentEnrollment"]>
 
@@ -1553,6 +1831,8 @@ export type StudentEnrollmentInclude<ExtArgs extends runtime.Types.Extensions.In
   classGroup?: boolean | Prisma.StudentEnrollment$classGroupArgs<ExtArgs>
   grades?: boolean | Prisma.StudentEnrollment$gradesArgs<ExtArgs>
   attendanceEntries?: boolean | Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs>
+  scholarshipBenefits?: boolean | Prisma.StudentEnrollment$scholarshipBenefitsArgs<ExtArgs>
+  tuitionCharges?: boolean | Prisma.StudentEnrollment$tuitionChargesArgs<ExtArgs>
   _count?: boolean | Prisma.StudentEnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StudentEnrollmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1580,6 +1860,8 @@ export type $StudentEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.I
     classGroup: Prisma.$ClassGroupPayload<ExtArgs> | null
     grades: Prisma.$GradePayload<ExtArgs>[]
     attendanceEntries: Prisma.$AttendanceEntryPayload<ExtArgs>[]
+    scholarshipBenefits: Prisma.$ScholarshipBenefitPayload<ExtArgs>[]
+    tuitionCharges: Prisma.$TuitionChargePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1993,6 +2275,8 @@ export interface Prisma__StudentEnrollmentClient<T, Null = never, ExtArgs extend
   classGroup<T extends Prisma.StudentEnrollment$classGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$classGroupArgs<ExtArgs>>): Prisma.Prisma__ClassGroupClient<runtime.Types.Result.GetResult<Prisma.$ClassGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   grades<T extends Prisma.StudentEnrollment$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attendanceEntries<T extends Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$attendanceEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendanceEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  scholarshipBenefits<T extends Prisma.StudentEnrollment$scholarshipBenefitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$scholarshipBenefitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScholarshipBenefitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tuitionCharges<T extends Prisma.StudentEnrollment$tuitionChargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentEnrollment$tuitionChargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2497,6 +2781,54 @@ export type StudentEnrollment$attendanceEntriesArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.AttendanceEntryScalarFieldEnum | Prisma.AttendanceEntryScalarFieldEnum[]
+}
+
+/**
+ * StudentEnrollment.scholarshipBenefits
+ */
+export type StudentEnrollment$scholarshipBenefitsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScholarshipBenefit
+   */
+  select?: Prisma.ScholarshipBenefitSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScholarshipBenefit
+   */
+  omit?: Prisma.ScholarshipBenefitOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScholarshipBenefitInclude<ExtArgs> | null
+  where?: Prisma.ScholarshipBenefitWhereInput
+  orderBy?: Prisma.ScholarshipBenefitOrderByWithRelationInput | Prisma.ScholarshipBenefitOrderByWithRelationInput[]
+  cursor?: Prisma.ScholarshipBenefitWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScholarshipBenefitScalarFieldEnum | Prisma.ScholarshipBenefitScalarFieldEnum[]
+}
+
+/**
+ * StudentEnrollment.tuitionCharges
+ */
+export type StudentEnrollment$tuitionChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionCharge
+   */
+  select?: Prisma.TuitionChargeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionCharge
+   */
+  omit?: Prisma.TuitionChargeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionChargeInclude<ExtArgs> | null
+  where?: Prisma.TuitionChargeWhereInput
+  orderBy?: Prisma.TuitionChargeOrderByWithRelationInput | Prisma.TuitionChargeOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionChargeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionChargeScalarFieldEnum | Prisma.TuitionChargeScalarFieldEnum[]
 }
 
 /**

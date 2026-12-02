@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -14,52 +14,97 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import type { Identity, ProfessorClassesResponse } from '@gestao/shared';
+import type { ProfessorClassesResponse } from '@gestao/shared';
 import { saveAttendance, saveGrade } from '../../services/academic-entry-api.js';
+import { ApiError } from '../../services/http-client.js';
 import { userMessage } from '../../shared/errors/user-message.js';
 
 type ClassItem = ProfessorClassesResponse[number];
 type SubjectItem = ClassItem['subjects'][number];
 export function AcademicEntryPanel({
-  role,
   classGroup,
   subject,
+  onRefresh,
 }: {
-  role: Identity['role'];
   classGroup: ClassItem;
   subject: SubjectItem;
+  onRefresh: () => Promise<void>;
 }) {
   const [studentId, setStudentId] = useState(classGroup.students[0]?.enrollmentId ?? '');
-  const [score, setScore] = useState('');
-  const [absenceUnits, setAbsenceUnits] = useState<Record<string, string>>({});
-  const [date, setDate] = useState('');
+  const [attendanceDate, setAttendanceDate] = useState('');
   const [meetingSlot, setMeetingSlot] = useState('1');
-  const [component, setComponent] = useState(
-    role === 'COORDINATOR' ? 'INTERDISCIPLINARY' : 'STAGE_1',
-  );
-  const [publish, setPublish] = useState(true);
+  const [component, setComponent] = useState<'STAGE_1' | 'STAGE_2' | 'STAGE_3'>('STAGE_1');
+  const [gradeDraft, setGradeDraft] = useState({
+    sourceKey: '',
+    score: '',
+    date: '',
+    publish: true,
+  });
+  const [attendanceDraft, setAttendanceDraft] = useState<{
+    sourceKey: string;
+    values: Record<string, string>;
+  }>({ sourceKey: '', values: {} });
   const [feedback, setFeedback] = useState<{ severity: 'success' | 'error'; message: string }>();
   const [busy, setBusy] = useState(false);
   const [pendingAction, setPendingAction] = useState<'grade' | 'attendance'>();
+  const [conflictAction, setConflictAction] = useState<'grade' | 'attendance'>();
+  const reloadButtonRef = useRef<HTMLButtonElement>(null);
+  const gradeButtonRef = useRef<HTMLButtonElement>(null);
+  const attendanceButtonRef = useRef<HTMLButtonElement>(null);
   const units = ['MAT-DIS', 'ECO'].includes(subject.code) ? 2 : 4;
-  const maximum =
-    component === 'STAGE_1' ? 25 : component === 'STAGE_2' ? 30 : component === 'STAGE_3' ? 35 : 10;
+  const maximum = component === 'STAGE_1' ? 25 : component === 'STAGE_2' ? 30 : 35;
+  const currentGrade = subject.grades.find(
+    (item) => item.enrollmentId === studentId && item.component === component,
+  );
+  const currentMeeting = subject.attendanceMeetings.find(
+    (item) => item.occurredOn === attendanceDate && item.slot === Number(meetingSlot),
+  );
+  const gradeSourceKey = `${studentId}:${component}:${String(currentGrade?.version ?? 'new')}`;
+  const displayedGrade =
+    gradeDraft.sourceKey === gradeSourceKey
+      ? gradeDraft
+      : {
+          sourceKey: gradeSourceKey,
+          score: currentGrade ? String(currentGrade.score) : '',
+          date: currentGrade?.examDate ?? '',
+          publish: currentGrade?.status !== 'DRAFT',
+        };
+  const meetingSourceKey = `${attendanceDate}:${meetingSlot}:${String(currentMeeting?.version ?? 'new')}:${(currentMeeting?.entries ?? []).map((entry) => `${entry.enrollmentId}:${String(entry.version)}`).join(',')}`;
+  const absenceUnits =
+    attendanceDraft.sourceKey === meetingSourceKey
+      ? attendanceDraft.values
+      : Object.fromEntries(
+          (currentMeeting?.entries ?? []).map((entry) => [
+            entry.enrollmentId,
+            String(entry.absenceUnits),
+          ]),
+        );
+  const { score, publish } = displayedGrade;
+  const gradeDate = displayedGrade.date;
+
+  useEffect(() => {
+    if (conflictAction) reloadButtonRef.current?.focus();
+  }, [conflictAction]);
+
   async function grade() {
     setBusy(true);
     setFeedback(undefined);
     try {
       await saveGrade(subject.offeringId, {
         enrollmentId: studentId,
-        component: component as 'STAGE_1' | 'STAGE_2' | 'INTERDISCIPLINARY' | 'STAGE_3',
+        component,
         score: Number(score),
-        examDate: date,
+        examDate: gradeDate,
         publish,
+        expectedVersion: currentGrade?.version ?? null,
       });
+      await onRefresh();
       setFeedback({
         severity: 'success',
         message: publish ? 'Nota publicada.' : 'Rascunho salvo.',
       });
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') setConflictAction('grade');
       setFeedback({ severity: 'error', message: userMessage(e) });
     } finally {
       setBusy(false);
@@ -70,18 +115,24 @@ export function AcademicEntryPanel({
     setFeedback(undefined);
     try {
       await saveAttendance(subject.offeringId, {
-        occurredOn: date,
+        occurredOn: attendanceDate,
         slot: Number(meetingSlot),
         units: units,
+        expectedMeetingVersion: currentMeeting?.version ?? null,
         entries: classGroup.students
           .filter((student) => absenceUnits[student.enrollmentId] !== undefined)
           .map((student) => ({
             enrollmentId: student.enrollmentId,
             absenceUnits: Number(absenceUnits[student.enrollmentId]),
+            expectedVersion:
+              currentMeeting?.entries.find((entry) => entry.enrollmentId === student.enrollmentId)
+                ?.version ?? null,
           })),
       });
+      await onRefresh();
       setFeedback({ severity: 'success', message: 'Faltas registradas.' });
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') setConflictAction('attendance');
       setFeedback({ severity: 'error', message: userMessage(e) });
     } finally {
       setBusy(false);
@@ -105,11 +156,18 @@ export function AcademicEntryPanel({
     if (action === 'grade') await grade();
     if (action === 'attendance') await attendance();
   }
+  async function reloadAfterConflict() {
+    const action = conflictAction;
+    await onRefresh();
+    setConflictAction(undefined);
+    setFeedback(undefined);
+    requestAnimationFrame(() => {
+      (action === 'grade' ? gradeButtonRef.current : attendanceButtonRef.current)?.focus();
+    });
+  }
   return (
     <Stack spacing={1.5} sx={{ mt: 1.5, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
-      <Typography variant="subtitle2">
-        {role === 'COORDINATOR' ? 'Publicar nota interdisciplinar' : 'Lançamentos acadêmicos'}
-      </Typography>
+      <Typography variant="subtitle2">Lançamentos acadêmicos</Typography>
       <TextField
         select
         size="small"
@@ -128,10 +186,10 @@ export function AcademicEntryPanel({
       <TextField
         size="small"
         type="date"
-        label="Data"
-        value={date}
+        label="Data da avaliação"
+        value={gradeDate}
         onChange={(e) => {
-          setDate(e.target.value);
+          setGradeDraft({ ...displayedGrade, sourceKey: gradeSourceKey, date: e.target.value });
         }}
         slotProps={{ inputLabel: { shrink: true } }}
       />
@@ -141,18 +199,14 @@ export function AcademicEntryPanel({
         label="Componente"
         value={component}
         onChange={(e) => {
-          setComponent(e.target.value);
+          setComponent(e.target.value as 'STAGE_1' | 'STAGE_2' | 'STAGE_3');
         }}
-        disabled={role === 'COORDINATOR'}
       >
-        {(role === 'COORDINATOR'
-          ? [['INTERDISCIPLINARY', 'Interdisciplinar']]
-          : [
-              ['STAGE_1', 'Etapa 1'],
-              ['STAGE_2', 'Etapa 2'],
-              ['STAGE_3', 'Etapa 3'],
-            ]
-        ).map(([v, l]) => (
+        {[
+          ['STAGE_1', 'Etapa 1'],
+          ['STAGE_2', 'Etapa 2'],
+          ['STAGE_3', 'Etapa 3'],
+        ].map(([v, l]) => (
           <MenuItem key={v} value={v}>
             {l}
           </MenuItem>
@@ -164,7 +218,7 @@ export function AcademicEntryPanel({
         label={`Nota (0 a ${String(maximum)})`}
         value={score}
         onChange={(e) => {
-          setScore(e.target.value);
+          setGradeDraft({ ...displayedGrade, sourceKey: gradeSourceKey, score: e.target.value });
         }}
         slotProps={{ htmlInput: { min: 0, max: maximum, step: 0.01 } }}
         helperText="Use até duas casas decimais."
@@ -174,7 +228,11 @@ export function AcademicEntryPanel({
           <Switch
             checked={publish}
             onChange={(e) => {
-              setPublish(e.target.checked);
+              setGradeDraft({
+                ...displayedGrade,
+                sourceKey: gradeSourceKey,
+                publish: e.target.checked,
+              });
             }}
           />
         }
@@ -182,10 +240,11 @@ export function AcademicEntryPanel({
       />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
         <Button
+          ref={gradeButtonRef}
           disabled={
             busy ||
             !studentId ||
-            !date ||
+            !gradeDate ||
             score === '' ||
             Number(score) < 0 ||
             Number(score) > maximum
@@ -198,69 +257,91 @@ export function AcademicEntryPanel({
           {publish ? 'Publicar nota' : 'Salvar rascunho'}
         </Button>
       </Stack>
-      {role === 'PROFESSOR' && (
-        <Stack spacing={1.5} sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
-          <Typography variant="subtitle2">Registrar faltas</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Preencha um aluno para lançamento individual ou vários para um lote atômico. Deixe os
-            demais em branco.
-          </Typography>
+      <Stack spacing={1.5} sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
+        <Typography variant="subtitle2">Registrar faltas</Typography>
+        <Typography variant="body2" color="text.secondary">
+          Preencha um aluno para lançamento individual ou vários para um lote atômico. Deixe os
+          demais em branco.
+        </Typography>
+        <TextField
+          size="small"
+          type="date"
+          label="Data do encontro"
+          value={attendanceDate}
+          onChange={(event) => {
+            setAttendanceDate(event.target.value);
+          }}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+        <TextField
+          size="small"
+          type="number"
+          label="Encontro do dia"
+          value={meetingSlot}
+          onChange={(event) => {
+            setMeetingSlot(event.target.value);
+          }}
+          slotProps={{ htmlInput: { min: 1, step: 1 } }}
+        />
+        {classGroup.students.map((student) => (
           <TextField
+            key={student.enrollmentId}
             size="small"
             type="number"
-            label="Encontro do dia"
-            value={meetingSlot}
+            label={`Faltas de ${student.name} (0 a ${String(units)})`}
+            value={absenceUnits[student.enrollmentId] ?? ''}
             onChange={(event) => {
-              setMeetingSlot(event.target.value);
-            }}
-            slotProps={{ htmlInput: { min: 1, step: 1 } }}
-          />
-          {classGroup.students.map((student) => (
-            <TextField
-              key={student.enrollmentId}
-              size="small"
-              type="number"
-              label={`Faltas de ${student.name} (0 a ${String(units)})`}
-              value={absenceUnits[student.enrollmentId] ?? ''}
-              onChange={(event) => {
-                const value = event.target.value;
-                setAbsenceUnits((current) => {
-                  if (value === '')
-                    return Object.fromEntries(
-                      Object.entries(current).filter(
+              const value = event.target.value;
+              const values =
+                value === ''
+                  ? Object.fromEntries(
+                      Object.entries(absenceUnits).filter(
                         ([enrollmentId]) => enrollmentId !== student.enrollmentId,
                       ),
-                    );
-                  return { ...current, [student.enrollmentId]: value };
-                });
-              }}
-              slotProps={{ htmlInput: { min: 0, max: units, step: 1 } }}
-            />
-          ))}
-          <Typography variant="caption" color="text.secondary">
-            Esta disciplina usa encontros de {String(units)} horários.
-          </Typography>
-          <Button
-            disabled={
-              busy ||
-              !date ||
-              !Number.isInteger(Number(meetingSlot)) ||
-              Number(meetingSlot) < 1 ||
-              attendanceInvalid
-            }
-            variant="outlined"
-            onClick={() => {
-              setPendingAction('attendance');
+                    )
+                  : { ...absenceUnits, [student.enrollmentId]: value };
+              setAttendanceDraft({ sourceKey: meetingSourceKey, values });
             }}
-          >
-            Registrar faltas
-          </Button>
-        </Stack>
-      )}
+            slotProps={{ htmlInput: { min: 0, max: units, step: 1 } }}
+          />
+        ))}
+        <Typography variant="caption" color="text.secondary">
+          Esta disciplina usa encontros de {String(units)} horários.
+        </Typography>
+        <Button
+          ref={attendanceButtonRef}
+          disabled={
+            busy ||
+            !attendanceDate ||
+            !Number.isInteger(Number(meetingSlot)) ||
+            Number(meetingSlot) < 1 ||
+            attendanceInvalid
+          }
+          variant="outlined"
+          onClick={() => {
+            setPendingAction('attendance');
+          }}
+        >
+          Registrar faltas
+        </Button>
+      </Stack>
       {feedback && (
         <Alert
           severity={feedback.severity}
           role={feedback.severity === 'error' ? 'alert' : 'status'}
+          action={
+            conflictAction ? (
+              <Button
+                ref={reloadButtonRef}
+                color="inherit"
+                size="small"
+                disabled={busy}
+                onClick={() => void reloadAfterConflict()}
+              >
+                Recarregar dados
+              </Button>
+            ) : undefined
+          }
         >
           {feedback.message}
         </Alert>

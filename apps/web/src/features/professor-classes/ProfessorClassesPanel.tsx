@@ -15,6 +15,7 @@ import { ContentSection } from '../../shared/layout/ContentSection.js';
 import { PageHeader } from '../../shared/layout/PageHeader.js';
 import { StatusPanel } from '../../shared/states/StatusPanel.js';
 import { AcademicEntryPanel } from './AcademicEntryPanel.js';
+import { InterdisciplinaryGradePanel } from './InterdisciplinaryGradePanel.js';
 
 const weekdayNames: Record<number, string> = {
   1: 'Segunda-feira',
@@ -106,6 +107,9 @@ export function ProfessorClassesPanel({
                     <Chip label={classGroup.shift} color="primary" size="small" />
                   </Stack>
                   <Divider />
+                  {role === 'COORDINATOR' && (
+                    <InterdisciplinaryGradePanel classGroup={classGroup} onRefresh={onRefresh} />
+                  )}
                   <Stack spacing={1}>
                     {classGroup.subjects.map((subject) => (
                       <Accordion key={subject.id} disableGutters variant="outlined">
@@ -133,11 +137,13 @@ export function ProfessorClassesPanel({
                                 {schedule.endsAt} ({String(schedule.minutes)} min)
                               </Typography>
                             ))}
-                            <AcademicEntryPanel
-                              role={role}
-                              classGroup={classGroup}
-                              subject={subject}
-                            />
+                            {role === 'PROFESSOR' && (
+                              <AcademicEntryPanel
+                                classGroup={classGroup}
+                                subject={subject}
+                                onRefresh={onRefresh}
+                              />
+                            )}
                           </Stack>
                         </AccordionDetails>
                       </Accordion>

@@ -1,5 +1,12 @@
 import type {
   AdminCatalogOptionsResponse,
+  AdminAccountListQuery,
+  AdminAccountListResponse,
+  AdminClassGroupListQuery,
+  AdminClassGroupListResponse,
+  AdminClassGroupDetail,
+  RenameAdminClassGroupRequest,
+  RenameAdminClassGroupResponse,
   ChangePasswordRequest,
   ConsumePasswordResetRequest,
   CreateStudentAccountRequest,
@@ -11,6 +18,7 @@ import type {
   StudentSubjectsResponse,
   AcademicRecordResponse,
   SaveGradeRequest,
+  SaveInterdisciplinaryGradeRequest,
   AttendanceBatchRequest,
 } from '@gestao/shared';
 
@@ -28,6 +36,24 @@ export interface AccessService {
   getIdentity(accountId: string): Promise<Identity | undefined>;
   changePassword(accountId: string, input: ChangePasswordRequest): Promise<ServiceResult<Identity>>;
   getAdminCatalogOptions(actor: Identity): Promise<ServiceResult<AdminCatalogOptionsResponse>>;
+  listAdminAccounts(
+    actor: Identity,
+    input: AdminAccountListQuery,
+  ): Promise<ServiceResult<AdminAccountListResponse>>;
+  listAdminClassGroups(
+    actor: Identity,
+    input: AdminClassGroupListQuery,
+  ): Promise<ServiceResult<AdminClassGroupListResponse>>;
+  getAdminClassGroup(
+    actor: Identity,
+    classGroupId: string,
+  ): Promise<ServiceResult<AdminClassGroupDetail>>;
+  renameAdminClassGroup(
+    actor: Identity,
+    classGroupId: string,
+    input: RenameAdminClassGroupRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<RenameAdminClassGroupResponse>>;
   createStudentAccount(
     actor: Identity,
     idempotencyKey: string,
@@ -62,6 +88,12 @@ export interface AccessService {
     input: SaveGradeRequest,
     correlationId: string,
   ): Promise<ServiceResult<AcademicRecordResponse | undefined>>;
+  saveInterdisciplinaryGrade(
+    actor: Identity,
+    classGroupId: string,
+    input: SaveInterdisciplinaryGradeRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>>;
   saveAttendanceBatch(
     actor: Identity,
     offeringId: string,

@@ -17,6 +17,11 @@ const modules: Record<Identity['role'], { page: Page; title: string; description
       title: 'Acompanhamento',
       description: 'Contas, vínculos e auditoria.',
     },
+    {
+      page: 'admin-scholarships',
+      title: 'Bolsas',
+      description: 'Concessão por curso ou mensalidade.',
+    },
   ],
   STUDENT: [
     { page: 'subjects', title: 'Matérias', description: 'Disciplinas, horários e docentes.' },
@@ -34,6 +39,11 @@ const modules: Record<Identity['role'], { page: Page; title: string; description
       page: 'student-notices',
       title: 'Avisos',
       description: 'Comunicados e lembretes demonstrativos.',
+    },
+    {
+      page: 'student-billing',
+      title: 'Mensalidades',
+      description: 'Cobranças próprias e bolsas aplicadas.',
     },
   ],
   PROFESSOR: [
@@ -60,7 +70,6 @@ const modules: Record<Identity['role'], { page: Page; title: string; description
       title: 'Mensalidades',
       description: 'Cobranças e confirmações fictícias.',
     },
-    { page: 'finance-scholarships', title: 'Bolsas', description: 'Benefícios e histórico.' },
     { page: 'finance-reports', title: 'Acompanhamento', description: 'Indicadores e pendências.' },
   ],
 };

@@ -14,11 +14,15 @@ export function AdminStudentAccountsFeature({ visible }: AdminStudentAccountsFea
   return (
     <Stack spacing={3}>
       <RecentAccountOperations
-        account={controller.recentAccount}
+        accounts={controller.accounts}
+        query={controller.accountsQuery}
+        loading={controller.accountsLoading}
+        error={controller.accountsError}
         busy={controller.operationBusy}
         feedback={controller.operationFeedback}
         passwordReset={controller.passwordReset}
-        onDisable={controller.disableRecentAccount}
+        onQuery={controller.refreshAccounts}
+        onDisable={controller.disableAccount}
         onReset={controller.createPasswordReset}
       />
       <CreateStudentAccountPanel

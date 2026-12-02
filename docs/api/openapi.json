@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "Plataforma Estudantil — Acesso", "version": "0.3.0" },
+  "info": { "title": "Plataforma Estudantil — Acesso", "version": "0.6.0" },
   "servers": [{ "url": "/" }],
   "paths": {
     "/health": {
@@ -112,6 +112,85 @@
         }
       }
     },
+    "/api/v1/admin/accounts": {
+      "get": {
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string", "minLength": 2, "maxLength": 120 } },
+          { "name": "role", "in": "query", "required": false, "schema": { "type": "string", "enum": ["ADMIN", "STUDENT", "PROFESSOR", "COORDINATOR", "FINANCE"] } },
+          { "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["ACTIVE", "DISABLED"] } },
+          { "name": "page", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "pageSize", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contas ordenadas por nome e identificador, com exposição mínima",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminAccountListResponse" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/admin/class-groups": {
+      "get": {
+        "parameters": [
+          { "name": "query", "in": "query", "required": false, "schema": { "type": "string", "minLength": 2, "maxLength": 120 } },
+          { "name": "page", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "pageSize", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Turmas e vínculos estruturais ordenados por curso, período, código e identificador",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminClassGroupListResponse" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/v1/admin/class-groups/{classGroupId}": {
+      "get": {
+        "parameters": [{ "$ref": "#/components/parameters/ClassGroupId" }],
+        "responses": {
+          "200": {
+            "description": "Detalhe somente leitura da turma, ofertas, horários e vínculos docentes",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminClassGroupDetail" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "patch": {
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/Csrf" },
+          { "$ref": "#/components/parameters/ClassGroupId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RenameAdminClassGroupRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Nome da turma atualizado com versão incrementada",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RenameAdminClassGroupResponse" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
     "/api/v1/admin/accounts/{accountId}/disable": {
       "post": {
         "parameters": [
@@ -219,6 +298,9 @@
     "/api/v1/academic/subject-offerings/{offeringId}/grades": {
       "put": { "parameters": [{ "$ref": "#/components/parameters/OfferingId" }, { "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SaveGradeRequest" } } } }, "responses": { "204": { "description": "Nota salva ou publicada" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" }, "500": { "$ref": "#/components/responses/InternalError" } } }
     },
+    "/api/v1/academic/class-groups/{classGroupId}/interdisciplinary-grades": {
+      "put": { "parameters": [{ "$ref": "#/components/parameters/ClassGroupId" }, { "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SaveInterdisciplinaryGradeRequest" } } } }, "responses": { "204": { "description": "Nota interdisciplinar da turma salva ou publicada" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" }, "500": { "$ref": "#/components/responses/InternalError" } } }
+    },
     "/api/v1/professors/me/classes": {
       "get": {
         "responses": {
@@ -232,6 +314,31 @@
           "500": { "$ref": "#/components/responses/InternalError" }
         }
       }
+    },
+    "/api/v1/admin/scholarship-targets": {
+      "get": { "responses": { "200": { "description": "Matrículas ativas e cobranças abertas para concessão administrativa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ScholarshipTargetOptionsResponse" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } } }
+    },
+    "/api/v1/admin/scholarships": {
+      "post": { "parameters": [{ "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }, { "$ref": "#/components/parameters/IdempotencyKey" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GrantScholarshipRequest" } } } }, "responses": { "201": { "description": "Bolsa concedida e auditada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Scholarship" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" } } }
+    },
+    "/api/v1/admin/scholarships/{scholarshipId}/revoke": {
+      "post": { "parameters": [{ "$ref": "#/components/parameters/ScholarshipId" }, { "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RevokeScholarshipRequest" } } } }, "responses": { "200": { "description": "Bolsa por curso revogada para cobranças futuras", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Scholarship" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" } } }
+    },
+    "/api/v1/finance/charge-targets": {
+      "get": { "responses": { "200": { "description": "Matrículas ativas para criação manual de cobrança", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChargeTargetOptionsResponse" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } } }
+    },
+    "/api/v1/finance/charges": {
+      "get": { "responses": { "200": { "description": "Cobranças fictícias autorizadas", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FinanceChargeListResponse" } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "422": { "$ref": "#/components/responses/ValidationFailed" } } },
+      "post": { "parameters": [{ "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }, { "$ref": "#/components/parameters/IdempotencyKey" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateTuitionChargeRequest" } } } }, "responses": { "201": { "description": "Cobrança criada com snapshot da maior bolsa elegível", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TuitionCharge" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" } } }
+    },
+    "/api/v1/finance/charges/{chargeId}/confirm-payment": {
+      "post": { "parameters": [{ "$ref": "#/components/parameters/ChargeId" }, { "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }, { "$ref": "#/components/parameters/IdempotencyKey" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChargeMutationRequest" } } } }, "responses": { "200": { "description": "Pagamento fictício confirmado uma única vez", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TuitionCharge" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" } } }
+    },
+    "/api/v1/finance/charges/{chargeId}/cancel": {
+      "post": { "parameters": [{ "$ref": "#/components/parameters/ChargeId" }, { "$ref": "#/components/parameters/Origin" }, { "$ref": "#/components/parameters/Csrf" }, { "$ref": "#/components/parameters/IdempotencyKey" }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CancelChargeRequest" } } } }, "responses": { "200": { "description": "Cobrança aberta cancelada com justificativa", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TuitionCharge" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" }, "422": { "$ref": "#/components/responses/ValidationFailed" } } }
+    },
+    "/api/v1/students/me/charges": {
+      "get": { "responses": { "200": { "description": "Cobranças próprias e snapshots de bolsa", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TuitionCharge" } } } } }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" } } }
     }
   },
   "components": {
@@ -240,11 +347,26 @@
       "Csrf": { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string", "minLength": 32 } },
       "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "format": "uuid" } },
       "AccountId": { "name": "accountId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
-      "OfferingId": { "name": "offeringId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      "OfferingId": { "name": "offeringId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+      "ClassGroupId": { "name": "classGroupId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ,"ScholarshipId": { "name": "scholarshipId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ,"ChargeId": { "name": "chargeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
     },
     "schemas": {
-      "SaveGradeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId","component","score","examDate","publish"], "properties": { "enrollmentId": {"type":"string","format":"uuid"}, "component": {"type":"string","enum":["STAGE_1","STAGE_2","INTERDISCIPLINARY","STAGE_3"]}, "score":{"type":"number","minimum":0}, "examDate":{"type":"string","format":"date"}, "publish":{"type":"boolean"}, "expectedVersion":{"type":"integer","minimum":1} } },
-      "AttendanceBatchRequest": { "type": "object", "additionalProperties": false, "required": ["occurredOn","slot","units","entries"], "properties": { "occurredOn":{"type":"string","format":"date"}, "slot":{"type":"integer","minimum":1}, "units":{"type":"integer","enum":[2,4]}, "entries":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["enrollmentId","absenceUnits"],"properties":{"enrollmentId":{"type":"string","format":"uuid"},"absenceUnits":{"type":"integer","minimum":0}}}} } },
+      "GrantScholarshipRequest": { "type": "object", "additionalProperties": false, "required": ["scope", "percentage"], "properties": { "scope": { "type": "string", "enum": ["COURSE", "CHARGE"] }, "enrollmentId": { "type": "string", "format": "uuid" }, "chargeId": { "type": "string", "format": "uuid" }, "percentage": { "type": "integer", "minimum": 1, "maximum": 100 }, "startsOn": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" }, "endsOn": { "type": ["string", "null"] }, "expectedVersion": { "type": "integer", "minimum": 1 } } },
+      "RevokeScholarshipRequest": { "type": "object", "additionalProperties": false, "required": ["expectedVersion", "reason"], "properties": { "expectedVersion": { "type": "integer", "minimum": 1 }, "reason": { "type": "string", "minLength": 3, "maxLength": 500 } } },
+      "CreateTuitionChargeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId", "referenceMonth", "dueOn", "originalAmount"], "properties": { "enrollmentId": { "type": "string", "format": "uuid" }, "referenceMonth": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" }, "dueOn": { "type": "string", "format": "date" }, "originalAmount": { "type": "string", "pattern": "^(0|[1-9]\\d{0,9})\\.\\d{2}$" } } },
+      "ChargeMutationRequest": { "type": "object", "additionalProperties": false, "required": ["expectedVersion"], "properties": { "expectedVersion": { "type": "integer", "minimum": 1 } } },
+      "CancelChargeRequest": { "type": "object", "additionalProperties": false, "required": ["expectedVersion", "reason"], "properties": { "expectedVersion": { "type": "integer", "minimum": 1 }, "reason": { "type": "string", "minLength": 3, "maxLength": 500 } } },
+      "TuitionCharge": { "type": "object", "additionalProperties": false, "required": ["id", "enrollmentId", "studentName", "courseCode", "referenceMonth", "dueOn", "originalAmount", "scholarshipPercentage", "scholarshipAmount", "finalAmount", "status", "version", "paidAt"], "properties": { "id": { "type": "string", "format": "uuid" }, "enrollmentId": { "type": "string", "format": "uuid" }, "studentName": { "type": "string" }, "courseCode": { "type": "string" }, "referenceMonth": { "type": "string" }, "dueOn": { "type": "string", "format": "date" }, "originalAmount": { "type": "string" }, "scholarshipPercentage": { "type": "integer" }, "scholarshipAmount": { "type": "string" }, "finalAmount": { "type": "string" }, "status": { "type": "string", "enum": ["PENDING", "OVERDUE", "PAID", "CANCELLED", "SCHOLARSHIP_EXEMPT"] }, "version": { "type": "integer" }, "paidAt": { "type": ["string", "null"], "format": "date-time" } } },
+      "Scholarship": { "type": "object", "additionalProperties": false, "required": ["id", "scope", "enrollmentId", "chargeId", "percentage", "startsOn", "endsOn", "status", "version"], "properties": { "id": { "type": "string", "format": "uuid" }, "scope": { "type": "string", "enum": ["COURSE", "CHARGE"] }, "enrollmentId": { "type": "string", "format": "uuid" }, "chargeId": { "type": ["string", "null"], "format": "uuid" }, "percentage": { "type": "integer" }, "startsOn": { "type": ["string", "null"] }, "endsOn": { "type": ["string", "null"] }, "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"] }, "version": { "type": "integer" } } },
+      "EnrollmentFinancialOption": { "type": "object", "additionalProperties": false, "required": ["id", "studentName", "courseCode", "courseName"], "properties": { "id": { "type": "string", "format": "uuid" }, "studentName": { "type": "string" }, "courseCode": { "type": "string" }, "courseName": { "type": "string" } } },
+      "ChargeTargetOptionsResponse": { "type": "object", "additionalProperties": false, "required": ["enrollments"], "properties": { "enrollments": { "type": "array", "items": { "$ref": "#/components/schemas/EnrollmentFinancialOption" } } } },
+      "ScholarshipTargetOptionsResponse": { "type": "object", "additionalProperties": false, "required": ["enrollments", "charges"], "properties": { "enrollments": { "type": "array", "items": { "$ref": "#/components/schemas/EnrollmentFinancialOption" } }, "charges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "enrollmentId", "studentName", "referenceMonth", "originalAmount", "version"], "properties": { "id": { "type": "string", "format": "uuid" }, "enrollmentId": { "type": "string", "format": "uuid" }, "studentName": { "type": "string" }, "referenceMonth": { "type": "string" }, "originalAmount": { "type": "string" }, "version": { "type": "integer" } } } } } },
+      "FinanceChargeListResponse": { "type": "object", "additionalProperties": false, "required": ["items", "page", "pageSize", "total"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/TuitionCharge" } }, "page": { "type": "integer" }, "pageSize": { "type": "integer" }, "total": { "type": "integer" } } },
+      "SaveGradeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId","component","score","examDate","publish","expectedVersion"], "properties": { "enrollmentId": {"type":"string","format":"uuid"}, "component": {"type":"string","enum":["STAGE_1","STAGE_2","STAGE_3"]}, "score":{"type":"number","minimum":0}, "examDate":{"type":"string","format":"date"}, "publish":{"type":"boolean"}, "expectedVersion":{"type":["integer","null"],"minimum":1} } },
+      "SaveInterdisciplinaryGradeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId","score","examDate","publish","expectedVersion"], "properties": { "enrollmentId": {"type":"string","format":"uuid"}, "score":{"type":"number","minimum":0,"maximum":10}, "examDate":{"type":"string","format":"date"}, "publish":{"type":"boolean"}, "expectedVersion":{"type":["integer","null"],"minimum":1} } },
+      "AttendanceBatchRequest": { "type": "object", "additionalProperties": false, "required": ["occurredOn","slot","units","expectedMeetingVersion","entries"], "properties": { "occurredOn":{"type":"string","format":"date"}, "slot":{"type":"integer","minimum":1}, "units":{"type":"integer","enum":[2,4]}, "expectedMeetingVersion":{"type":["integer","null"],"minimum":1}, "entries":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["enrollmentId","absenceUnits","expectedVersion"],"properties":{"enrollmentId":{"type":"string","format":"uuid"},"absenceUnits":{"type":"integer","minimum":0},"expectedVersion":{"type":["integer","null"],"minimum":1}}}} } },
       "Identity": {
         "type": "object", "additionalProperties": false,
         "required": ["id", "name", "role", "mustChangePassword"],
@@ -295,6 +417,153 @@
         "properties": {
           "courses": { "type": "array", "items": { "$ref": "#/components/schemas/CatalogOption" } },
           "periods": { "type": "array", "items": { "$ref": "#/components/schemas/CatalogOption" } }
+        }
+      },
+      "AdminAccount": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "login", "role", "status", "version"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "login": { "type": "string" },
+          "role": { "type": "string", "enum": ["ADMIN", "STUDENT", "PROFESSOR", "COORDINATOR", "FINANCE"] },
+          "status": { "type": "string", "enum": ["ACTIVE", "DISABLED"] },
+          "version": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "AdminAccountListResponse": {
+        "type": "object", "additionalProperties": false,
+        "required": ["items", "page", "pageSize", "total"],
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/AdminAccount" } },
+          "page": { "type": "integer", "minimum": 1 },
+          "pageSize": { "type": "integer", "minimum": 1, "maximum": 50 },
+          "total": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "AdminClassGroup": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "code", "name", "shift", "active", "version", "institution", "course", "period", "term", "enrollmentCount", "offeringCount"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "shift": { "type": "string" },
+          "active": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 },
+          "institution": { "anyOf": [{ "$ref": "#/components/schemas/CatalogOption" }, { "type": "null" }] },
+          "course": { "$ref": "#/components/schemas/CatalogOption" },
+          "period": { "$ref": "#/components/schemas/CatalogOption" },
+          "term": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "code", "year", "semester"],
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "code": { "type": "string" },
+              "year": { "type": "integer" },
+              "semester": { "type": "integer", "minimum": 1, "maximum": 2 }
+            }
+          },
+          "enrollmentCount": { "type": "integer", "minimum": 0 },
+          "offeringCount": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "AdminClassGroupListResponse": {
+        "type": "object", "additionalProperties": false,
+        "required": ["items", "page", "pageSize", "total"],
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/AdminClassGroup" } },
+          "page": { "type": "integer", "minimum": 1 },
+          "pageSize": { "type": "integer", "minimum": 1, "maximum": 50 },
+          "total": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "AdminClassGroupDetail": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "code", "name", "shift", "active", "version", "institution", "course", "period", "term", "enrollmentCount", "offeringCount", "offerings"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "shift": { "type": "string" },
+          "active": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 },
+          "institution": { "anyOf": [{ "$ref": "#/components/schemas/CatalogOption" }, { "type": "null" }] },
+          "course": { "$ref": "#/components/schemas/CatalogOption" },
+          "period": { "$ref": "#/components/schemas/CatalogOption" },
+          "term": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "code", "year", "semester"],
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "code": { "type": "string" },
+              "year": { "type": "integer" },
+              "semester": { "type": "integer", "minimum": 1, "maximum": 2 }
+            }
+          },
+          "enrollmentCount": { "type": "integer", "minimum": 0 },
+          "offeringCount": { "type": "integer", "minimum": 0 },
+          "offerings": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "active", "version", "subject", "schedules", "professorAssignments"],
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "active": { "type": "boolean" },
+                "version": { "type": "integer", "minimum": 1 },
+                "subject": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["id", "code", "name", "active", "version"],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "code": { "type": "string" },
+                    "name": { "type": "string" },
+                    "active": { "type": "boolean" },
+                    "version": { "type": "integer", "minimum": 1 }
+                  }
+                },
+                "schedules": { "type": "array", "items": { "$ref": "#/components/schemas/Schedule" } },
+                "professorAssignments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["id", "active", "version", "professor"],
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "active": { "type": "boolean" },
+                      "version": { "type": "integer", "minimum": 1 },
+                      "professor": {
+                        "type": "object", "additionalProperties": false,
+                        "required": ["id", "name"],
+                        "properties": {
+                          "id": { "type": "string", "format": "uuid" },
+                          "name": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "RenameAdminClassGroupRequest": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "expectedVersion"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedVersion": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "RenameAdminClassGroupResponse": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "version"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "version": { "type": "integer", "minimum": 1 }
         }
       },
       "Schedule": {
@@ -399,11 +668,56 @@
           }
         }
       },
+      "EditableGrade": {
+        "type": "object", "additionalProperties": false,
+        "required": ["enrollmentId", "component", "score", "examDate", "status", "version"],
+        "properties": {
+          "enrollmentId": { "type": "string", "format": "uuid" },
+          "component": { "type": "string", "enum": ["STAGE_1", "STAGE_2", "STAGE_3"] },
+          "score": { "type": "number" },
+          "examDate": { "type": ["string", "null"], "format": "date" },
+          "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] },
+          "version": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "EditableInterdisciplinaryGrade": {
+        "type": "object", "additionalProperties": false,
+        "required": ["enrollmentId", "score", "examDate", "status", "version"],
+        "properties": {
+          "enrollmentId": { "type": "string", "format": "uuid" },
+          "score": { "type": "number" },
+          "examDate": { "type": ["string", "null"], "format": "date" },
+          "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] },
+          "version": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "EditableAttendanceMeeting": {
+        "type": "object", "additionalProperties": false,
+        "required": ["occurredOn", "slot", "units", "version", "entries"],
+        "properties": {
+          "occurredOn": { "type": "string", "format": "date" },
+          "slot": { "type": "integer", "minimum": 1 },
+          "units": { "type": "integer", "enum": [2, 4] },
+          "version": { "type": "integer", "minimum": 1 },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["enrollmentId", "absenceUnits", "version"],
+              "properties": {
+                "enrollmentId": { "type": "string", "format": "uuid" },
+                "absenceUnits": { "type": "integer", "minimum": 0 },
+                "version": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      },
       "ProfessorClassesResponse": {
         "type": "array",
         "items": {
           "type": "object", "additionalProperties": false,
-          "required": ["id", "code", "name", "shift", "course", "period", "subjects", "students"],
+          "required": ["id", "code", "name", "shift", "course", "period", "interdisciplinaryGrades", "subjects", "students"],
           "properties": {
             "id": { "type": "string", "format": "uuid" },
             "code": { "type": "string" },
@@ -411,17 +725,20 @@
             "shift": { "type": "string" },
             "course": { "$ref": "#/components/schemas/CatalogOption" },
             "period": { "$ref": "#/components/schemas/CatalogOption" },
+            "interdisciplinaryGrades": { "type": "array", "items": { "$ref": "#/components/schemas/EditableInterdisciplinaryGrade" } },
             "subjects": {
               "type": "array",
               "items": {
                 "type": "object", "additionalProperties": false,
-                "required": ["id", "offeringId", "code", "name", "schedules"],
+                "required": ["id", "offeringId", "code", "name", "schedules", "grades", "attendanceMeetings"],
                 "properties": {
                   "id": { "type": "string", "format": "uuid" },
                   "offeringId": { "type": "string", "format": "uuid" },
                   "code": { "type": "string" },
                   "name": { "type": "string" },
-                  "schedules": { "type": "array", "items": { "$ref": "#/components/schemas/Schedule" } }
+                  "schedules": { "type": "array", "items": { "$ref": "#/components/schemas/Schedule" } },
+                  "grades": { "type": "array", "items": { "$ref": "#/components/schemas/EditableGrade" } },
+                  "attendanceMeetings": { "type": "array", "items": { "$ref": "#/components/schemas/EditableAttendanceMeeting" } }
                 }
               }
             },

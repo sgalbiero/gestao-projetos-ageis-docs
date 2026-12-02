@@ -24,7 +24,7 @@ export * as $Enums from './enums.js'
 export * from "./enums.js"
 /**
  * ## Prisma Client
- * 
+ *
  * Type-safe database client for TypeScript
  * @example
  * ```
@@ -34,7 +34,7 @@ export * from "./enums.js"
  * // Fetch zero or more Accounts
  * const accounts = await prisma.account.findMany()
  * ```
- * 
+ *
  * Read more in our [docs](https://pris.ly/d/client).
  */
 export const PrismaClient = $Class.getPrismaClientClass()
@@ -43,7 +43,7 @@ export { Prisma }
 
 /**
  * Model Account
- * 
+ *
  */
 export type Account = Prisma.AccountModel
 /**
@@ -101,6 +101,21 @@ export type SubjectOffering = Prisma.SubjectOfferingModel
  * 
  */
 export type StudentEnrollment = Prisma.StudentEnrollmentModel
+/**
+ * Model ScholarshipBenefit
+ *
+ */
+export type ScholarshipBenefit = Prisma.ScholarshipBenefitModel
+/**
+ * Model TuitionCharge
+ *
+ */
+export type TuitionCharge = Prisma.TuitionChargeModel
+/**
+ * Model PaymentConfirmation
+ *
+ */
+export type PaymentConfirmation = Prisma.PaymentConfirmationModel
 /**
  * Model CourseCoordinatorAssignment
  * 

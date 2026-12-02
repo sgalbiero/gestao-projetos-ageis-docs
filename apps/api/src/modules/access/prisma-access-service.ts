@@ -2,6 +2,13 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 import type {
   AdminCatalogOptionsResponse,
+  AdminAccountListQuery,
+  AdminAccountListResponse,
+  AdminClassGroupListQuery,
+  AdminClassGroupListResponse,
+  AdminClassGroupDetail,
+  RenameAdminClassGroupRequest,
+  RenameAdminClassGroupResponse,
   ChangePasswordRequest,
   ConsumePasswordResetRequest,
   CreateStudentAccountRequest,
@@ -13,6 +20,7 @@ import type {
   StudentSubjectsResponse,
   AcademicRecordResponse,
   SaveGradeRequest,
+  SaveInterdisciplinaryGradeRequest,
   AttendanceBatchRequest,
 } from '@gestao/shared';
 
@@ -30,6 +38,7 @@ const WINDOW_MILLISECONDS = 15 * 60 * 1000;
 let dummyPasswordHash: Promise<string> | undefined;
 
 class AcademicVersionConflict extends Error {}
+class AcademicTargetNotFound extends Error {}
 
 function normalizedLogin(value: string) {
   return value.trim().toLocaleLowerCase('pt-BR');
@@ -351,6 +360,248 @@ export class PrismaAccessService implements AccessService {
     return { status: 'ok', value: { courses, periods } };
   }
 
+  async listAdminAccounts(
+    actor: Identity,
+    input: AdminAccountListQuery,
+  ): Promise<ServiceResult<AdminAccountListResponse>> {
+    if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
+    const activeActor = await this.database.account.findFirst({
+      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!activeActor) return { status: 'forbidden' };
+
+    const search = input.query?.trim();
+    const where = {
+      ...(input.role ? { role: input.role } : {}),
+      ...(input.status ? { status: input.status } : {}),
+      ...(search
+        ? {
+            OR: [
+              { name: { contains: search, mode: 'insensitive' as const } },
+              { loginNormalized: { contains: normalizedLogin(search) } },
+            ],
+          }
+        : {}),
+    };
+    const [total, items] = await Promise.all([
+      this.database.account.count({ where }),
+      this.database.account.findMany({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (input.page - 1) * input.pageSize,
+        take: input.pageSize,
+        select: { id: true, name: true, login: true, role: true, status: true, version: true },
+      }),
+    ]);
+    return { status: 'ok', value: { items, page: input.page, pageSize: input.pageSize, total } };
+  }
+
+  async listAdminClassGroups(
+    actor: Identity,
+    input: AdminClassGroupListQuery,
+  ): Promise<ServiceResult<AdminClassGroupListResponse>> {
+    if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
+    const activeActor = await this.database.account.findFirst({
+      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!activeActor) return { status: 'forbidden' };
+
+    const search = input.query?.trim();
+    const where = search
+      ? {
+          OR: [
+            { code: { contains: search, mode: 'insensitive' as const } },
+            { name: { contains: search, mode: 'insensitive' as const } },
+          ],
+        }
+      : {};
+    const [total, rows] = await Promise.all([
+      this.database.classGroup.count({ where }),
+      this.database.classGroup.findMany({
+        where,
+        orderBy: [
+          { course: { code: 'asc' } },
+          { period: { code: 'asc' } },
+          { code: 'asc' },
+          { id: 'asc' },
+        ],
+        skip: (input.page - 1) * input.pageSize,
+        take: input.pageSize,
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          shift: true,
+          active: true,
+          version: true,
+          course: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              institution: { select: { id: true, code: true, name: true } },
+            },
+          },
+          period: { select: { id: true, code: true, name: true } },
+          term: { select: { id: true, code: true, year: true, semester: true } },
+          _count: { select: { enrollments: true, offerings: true } },
+        },
+      }),
+    ]);
+    const items = rows.map(({ course, _count, ...group }) => ({
+      ...group,
+      institution: course.institution,
+      course: { id: course.id, code: course.code, name: course.name },
+      enrollmentCount: _count.enrollments,
+      offeringCount: _count.offerings,
+    }));
+    return { status: 'ok', value: { items, page: input.page, pageSize: input.pageSize, total } };
+  }
+
+  async getAdminClassGroup(
+    actor: Identity,
+    classGroupId: string,
+  ): Promise<ServiceResult<AdminClassGroupDetail>> {
+    if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
+    const activeActor = await this.database.account.findFirst({
+      where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!activeActor) return { status: 'forbidden' };
+
+    const row = await this.database.classGroup.findUnique({
+      where: { id: classGroupId },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        shift: true,
+        active: true,
+        version: true,
+        course: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            institution: { select: { id: true, code: true, name: true } },
+          },
+        },
+        period: { select: { id: true, code: true, name: true } },
+        term: { select: { id: true, code: true, year: true, semester: true } },
+        offerings: {
+          orderBy: [{ subject: { code: 'asc' } }, { id: 'asc' }],
+          select: {
+            id: true,
+            active: true,
+            version: true,
+            subject: {
+              select: { id: true, code: true, name: true, active: true, version: true },
+            },
+            schedules: {
+              orderBy: [{ weekday: 'asc' }, { startsAt: 'asc' }],
+              select: { weekday: true, startsAt: true, endsAt: true },
+            },
+            assignments: {
+              orderBy: [{ professor: { account: { name: 'asc' } } }, { id: 'asc' }],
+              select: {
+                id: true,
+                active: true,
+                version: true,
+                professor: { select: { id: true, account: { select: { name: true } } } },
+              },
+            },
+          },
+        },
+        _count: { select: { enrollments: true, offerings: true } },
+      },
+    });
+    if (!row) return { status: 'not-found' };
+
+    const { course, offerings, _count, ...group } = row;
+    return {
+      status: 'ok',
+      value: {
+        ...group,
+        institution: course.institution,
+        course: { id: course.id, code: course.code, name: course.name },
+        enrollmentCount: _count.enrollments,
+        offeringCount: _count.offerings,
+        offerings: offerings.map(({ assignments, schedules, ...offering }) => ({
+          ...offering,
+          schedules: schedules.map((schedule) => ({
+            weekday: schedule.weekday,
+            startsAt: timeText(schedule.startsAt),
+            endsAt: timeText(schedule.endsAt),
+            minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+          })),
+          professorAssignments: assignments.map((assignment) => ({
+            id: assignment.id,
+            active: assignment.active,
+            version: assignment.version,
+            professor: {
+              id: assignment.professor.id,
+              name: assignment.professor.account.name,
+            },
+          })),
+        })),
+      },
+    };
+  }
+
+  async renameAdminClassGroup(
+    actor: Identity,
+    classGroupId: string,
+    input: RenameAdminClassGroupRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<RenameAdminClassGroupResponse>> {
+    if (actor.role !== Role.ADMIN) return { status: 'forbidden' };
+    const name = input.name.trim();
+    try {
+      const value = await this.database.$transaction(async (transaction) => {
+        const activeActor = await transaction.account.findFirst({
+          where: { id: actor.id, role: Role.ADMIN, status: AccountStatus.ACTIVE },
+          select: { id: true },
+        });
+        if (!activeActor) throw new Error('ACTOR_FORBIDDEN');
+
+        const current = await transaction.classGroup.findUnique({
+          where: { id: classGroupId },
+          select: { id: true, name: true, version: true },
+        });
+        if (!current) throw new Error('RESOURCE_NOT_FOUND');
+        if (current.version !== input.expectedVersion) throw new Error('VERSION_CONFLICT');
+        if (current.name === name) return current;
+
+        const updated = await transaction.classGroup.updateMany({
+          where: { id: classGroupId, version: input.expectedVersion },
+          data: { name, version: { increment: 1 } },
+        });
+        if (updated.count !== 1) throw new Error('VERSION_CONFLICT');
+
+        await transaction.auditEvent.create({
+          data: {
+            actorAccountId: actor.id,
+            action: 'class-group.renamed',
+            resourceType: 'class-group',
+            resourceId: classGroupId,
+            result: 'success',
+            correlationId,
+            metadata: { previousName: current.name, nextName: name },
+          },
+        });
+        return { id: current.id, name, version: current.version + 1 };
+      });
+      return { status: 'ok', value };
+    } catch (error) {
+      if (hasMessage(error, 'ACTOR_FORBIDDEN')) return { status: 'forbidden' };
+      if (hasMessage(error, 'RESOURCE_NOT_FOUND')) return { status: 'not-found' };
+      if (hasMessage(error, 'VERSION_CONFLICT')) return { status: 'conflict' };
+      throw error;
+    }
+  }
+
   async disableAccount(
     actor: Identity,
     accountId: string,
@@ -602,6 +853,9 @@ export class PrismaAccessService implements AccessService {
                       where: { active: true },
                       include: { subject: true, schedules: true },
                     },
+                    interdisciplinaryGrades: {
+                      where: { component: GradeComponent.INTERDISCIPLINARY },
+                    },
                     enrollments: {
                       where: {
                         active: true,
@@ -621,37 +875,51 @@ export class PrismaAccessService implements AccessService {
     });
     if (coordinator) {
       const values: ProfessorClassesResponse = coordinator.assignments.flatMap((assignment) =>
-        assignment.course.classes.map((group) => ({
-          id: group.id,
-          code: group.code,
-          name: group.name,
-          shift: group.shift,
-          course: {
-            id: assignment.course.id,
-            code: assignment.course.code,
-            name: assignment.course.name,
-          },
-          period: { id: group.period.id, code: group.period.code, name: group.period.name },
-          subjects: group.offerings.map((offering) => ({
-            id: offering.subject.id,
-            offeringId: offering.id,
-            code: offering.subject.code,
-            name: offering.subject.name,
-            schedules: offering.schedules.map((schedule) => ({
-              weekday: schedule.weekday,
-              startsAt: timeText(schedule.startsAt),
-              endsAt: timeText(schedule.endsAt),
-              minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+        assignment.course.classes.map((group) => {
+          const enrollmentIds = new Set(group.enrollments.map((item) => item.id));
+          return {
+            id: group.id,
+            code: group.code,
+            name: group.name,
+            shift: group.shift,
+            course: {
+              id: assignment.course.id,
+              code: assignment.course.code,
+              name: assignment.course.name,
+            },
+            period: { id: group.period.id, code: group.period.code, name: group.period.name },
+            interdisciplinaryGrades: group.interdisciplinaryGrades
+              .filter((grade) => enrollmentIds.has(grade.enrollmentId))
+              .map((grade) => ({
+                enrollmentId: grade.enrollmentId,
+                score: Number(grade.score),
+                examDate: grade.examDate?.toISOString().slice(0, 10) ?? null,
+                status: grade.status,
+                version: grade.version,
+              })),
+            subjects: group.offerings.map((offering) => ({
+              id: offering.subject.id,
+              offeringId: offering.id,
+              code: offering.subject.code,
+              name: offering.subject.name,
+              schedules: offering.schedules.map((schedule) => ({
+                weekday: schedule.weekday,
+                startsAt: timeText(schedule.startsAt),
+                endsAt: timeText(schedule.endsAt),
+                minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+              })),
+              grades: [],
+              attendanceMeetings: [],
             })),
-          })),
-          students: group.enrollments
-            .map((enrollment) => ({
-              id: enrollment.student.id,
-              enrollmentId: enrollment.id,
-              name: enrollment.student.account.name,
-            }))
-            .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
-        })),
+            students: group.enrollments
+              .map((enrollment) => ({
+                id: enrollment.student.id,
+                enrollmentId: enrollment.id,
+                name: enrollment.student.account.name,
+              }))
+              .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+          };
+        }),
       );
       return { status: 'ok', value: values };
     }
@@ -671,6 +939,8 @@ export class PrismaAccessService implements AccessService {
               include: {
                 subject: true,
                 schedules: { orderBy: [{ weekday: 'asc' }, { startsAt: 'asc' }] },
+                grades: true,
+                meetings: { include: { entries: true } },
                 classGroup: {
                   include: {
                     course: true,
@@ -703,6 +973,7 @@ export class PrismaAccessService implements AccessService {
         shift: string;
         course: { id: string; code: string; name: string };
         period: { id: string; code: string; name: string };
+        interdisciplinaryGrades: never[];
         subjects: {
           id: string;
           offeringId: string;
@@ -713,6 +984,21 @@ export class PrismaAccessService implements AccessService {
             startsAt: string;
             endsAt: string;
             minutes: number;
+          }[];
+          grades: {
+            enrollmentId: string;
+            component: Exclude<GradeComponent, 'INTERDISCIPLINARY'>;
+            score: number;
+            examDate: string | null;
+            status: PublicationStatus;
+            version: number;
+          }[];
+          attendanceMeetings: {
+            occurredOn: string;
+            slot: number;
+            units: 2 | 4;
+            version: number;
+            entries: { enrollmentId: string; absenceUnits: number; version: number }[];
           }[];
         }[];
         students: { id: string; enrollmentId: string; name: string }[];
@@ -740,6 +1026,7 @@ export class PrismaAccessService implements AccessService {
             code: classGroup.period.code,
             name: classGroup.period.name,
           },
+          interdisciplinaryGrades: [],
           subjects: [],
           students: classGroup.enrollments
             .map((enrollment) => ({
@@ -761,6 +1048,39 @@ export class PrismaAccessService implements AccessService {
           startsAt: timeText(schedule.startsAt),
           endsAt: timeText(schedule.endsAt),
           minutes: minutesBetween(schedule.startsAt, schedule.endsAt),
+        })),
+        grades: offering.grades
+          .filter(
+            (
+              grade,
+            ): grade is typeof grade & {
+              component: Exclude<GradeComponent, 'INTERDISCIPLINARY'>;
+            } =>
+              grade.component !== GradeComponent.INTERDISCIPLINARY &&
+              item.students.some((student) => student.enrollmentId === grade.enrollmentId),
+          )
+          .map((grade) => ({
+            enrollmentId: grade.enrollmentId,
+            component: grade.component,
+            score: Number(grade.score),
+            examDate: grade.examDate?.toISOString().slice(0, 10) ?? null,
+            status: grade.status,
+            version: grade.version,
+          })),
+        attendanceMeetings: offering.meetings.map((meeting) => ({
+          occurredOn: meeting.occurredOn.toISOString().slice(0, 10),
+          slot: meeting.slot,
+          units: meeting.units as 2 | 4,
+          version: meeting.version,
+          entries: meeting.entries
+            .filter((entry) =>
+              item.students.some((student) => student.enrollmentId === entry.enrollmentId),
+            )
+            .map((entry) => ({
+              enrollmentId: entry.enrollmentId,
+              absenceUnits: entry.absenceUnits,
+              version: entry.version,
+            })),
         })),
       });
     }
@@ -896,39 +1216,50 @@ export class PrismaAccessService implements AccessService {
       (item) => item.id === input.enrollmentId,
     );
     if (!offering?.classGroup || !enrollment) return { status: 'not-found' };
-    const isInterdisciplinary = input.component === 'INTERDISCIPLINARY';
     const professorAllowed =
       actor.role === 'PROFESSOR' &&
-      !isInterdisciplinary &&
       offering.assignments.some((item) => item.professor.accountId === actor.id);
-    const coordinatorAllowed =
-      actor.role === 'COORDINATOR' &&
-      isInterdisciplinary &&
-      Boolean(
-        await this.database.courseCoordinatorAssignment.findFirst({
-          where: {
-            active: true,
-            courseId: offering.courseId,
-            coordinator: { accountId: actor.id },
-          },
-        }),
-      );
-    if (!professorAllowed && !coordinatorAllowed) return { status: 'not-found' };
-    const maximum = { STAGE_1: 25, STAGE_2: 30, INTERDISCIPLINARY: 10, STAGE_3: 35 }[
-      input.component
-    ];
+    if (!professorAllowed) return { status: 'not-found' };
+    const maximum = { STAGE_1: 25, STAGE_2: 30, STAGE_3: 35 }[input.component];
     if (input.score > maximum) return { status: 'invalid' };
     try {
       await this.database.$transaction(async (tx) => {
+        const authorizedOffering = await tx.subjectOffering.findFirst({
+          where: {
+            id: offeringId,
+            active: true,
+            assignments: {
+              some: {
+                active: true,
+                professor: {
+                  accountId: actor.id,
+                  account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+                },
+              },
+            },
+            classGroup: {
+              is: {
+                active: true,
+                enrollments: {
+                  some: {
+                    id: input.enrollmentId,
+                    active: true,
+                    student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+                  },
+                },
+              },
+            },
+          },
+          select: { id: true },
+        });
+        if (!authorizedOffering) throw new AcademicTargetNotFound();
         const existing = await tx.grade.findFirst({
           where: {
             enrollmentId: enrollment.id,
             component: input.component,
-            ...(isInterdisciplinary ? { classGroupId: offering.classGroupId } : { offeringId }),
+            offeringId,
           },
         });
-        if (input.expectedVersion !== undefined && existing?.version !== input.expectedVersion)
-          throw new AcademicVersionConflict();
         const examDate = new Date(`${input.examDate}T00:00:00.000Z`);
         const status = input.publish ? PublicationStatus.PUBLISHED : PublicationStatus.DRAFT;
         const unchanged =
@@ -937,6 +1268,8 @@ export class PrismaAccessService implements AccessService {
           existing.examDate?.getTime() === examDate.getTime() &&
           existing.status === status;
         if (unchanged) return;
+        if ((existing?.version ?? null) !== input.expectedVersion)
+          throw new AcademicVersionConflict();
         if (existing) {
           const updated = await tx.grade.updateMany({
             where: { id: existing.id, version: existing.version },
@@ -958,7 +1291,7 @@ export class PrismaAccessService implements AccessService {
               publishedAt: input.publish ? new Date() : null,
               enrollmentId: enrollment.id,
               component: input.component,
-              ...(isInterdisciplinary ? { classGroupId: offering.classGroupId } : { offeringId }),
+              offeringId,
             },
           });
         }
@@ -973,6 +1306,105 @@ export class PrismaAccessService implements AccessService {
           },
         });
       });
+    } catch (error) {
+      if (error instanceof AcademicTargetNotFound) return { status: 'not-found' };
+      if (error instanceof AcademicVersionConflict || isTransactionConflict(error))
+        return { status: 'conflict' };
+      if (isUniqueViolation(error)) return { status: 'conflict' };
+      throw error;
+    }
+    return { status: 'ok', value: undefined };
+  }
+
+  async saveInterdisciplinaryGrade(
+    actor: Identity,
+    classGroupId: string,
+    input: SaveInterdisciplinaryGradeRequest,
+    correlationId: string,
+  ): Promise<ServiceResult<undefined>> {
+    if (actor.role !== 'COORDINATOR') return { status: 'not-found' };
+    try {
+      const saved = await this.database.$transaction(async (tx) => {
+        const group = await tx.classGroup.findFirst({
+          where: {
+            id: classGroupId,
+            active: true,
+            course: {
+              coordinators: {
+                some: {
+                  active: true,
+                  coordinator: {
+                    accountId: actor.id,
+                    account: { status: AccountStatus.ACTIVE, role: Role.COORDINATOR },
+                  },
+                },
+              },
+            },
+            enrollments: {
+              some: {
+                id: input.enrollmentId,
+                active: true,
+                student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+              },
+            },
+          },
+        });
+        if (!group) return false;
+        const existing = await tx.grade.findFirst({
+          where: {
+            enrollmentId: input.enrollmentId,
+            component: GradeComponent.INTERDISCIPLINARY,
+            classGroupId,
+          },
+        });
+        const examDate = new Date(`${input.examDate}T00:00:00.000Z`);
+        const status = input.publish ? PublicationStatus.PUBLISHED : PublicationStatus.DRAFT;
+        const unchanged =
+          existing !== null &&
+          Number(existing.score) === input.score &&
+          existing.examDate?.getTime() === examDate.getTime() &&
+          existing.status === status;
+        if (unchanged) return true;
+        if ((existing?.version ?? null) !== input.expectedVersion)
+          throw new AcademicVersionConflict();
+        if (existing) {
+          const updated = await tx.grade.updateMany({
+            where: { id: existing.id, version: existing.version },
+            data: {
+              score: input.score,
+              examDate,
+              status,
+              publishedAt: input.publish ? new Date() : null,
+              version: { increment: 1 },
+            },
+          });
+          if (updated.count !== 1) throw new AcademicVersionConflict();
+        } else {
+          await tx.grade.create({
+            data: {
+              score: input.score,
+              examDate,
+              status,
+              publishedAt: input.publish ? new Date() : null,
+              enrollmentId: input.enrollmentId,
+              component: GradeComponent.INTERDISCIPLINARY,
+              classGroupId,
+            },
+          });
+        }
+        await tx.auditEvent.create({
+          data: {
+            actorAccountId: actor.id,
+            action: input.publish ? 'GRADE_PUBLISHED' : 'GRADE_SAVED',
+            resourceType: 'GRADE',
+            resourceId: input.enrollmentId,
+            result: 'SUCCESS',
+            correlationId,
+          },
+        });
+        return true;
+      });
+      if (!saved) return { status: 'not-found' };
     } catch (error) {
       if (error instanceof AcademicVersionConflict || isTransactionConflict(error))
         return { status: 'conflict' };
@@ -1035,22 +1467,57 @@ export class PrismaAccessService implements AccessService {
       return { status: 'invalid' };
     try {
       await this.database.$transaction(async (tx) => {
+        const authorizedOffering = await tx.subjectOffering.findFirst({
+          where: {
+            id: offeringId,
+            active: true,
+            assignments: {
+              some: {
+                active: true,
+                professor: {
+                  accountId: actor.id,
+                  account: { status: AccountStatus.ACTIVE, role: Role.PROFESSOR },
+                },
+              },
+            },
+            classGroup: { is: { active: true } },
+          },
+          select: { classGroupId: true },
+        });
+        if (!authorizedOffering?.classGroupId) throw new AcademicTargetNotFound();
+        const activeEnrollmentCount = await tx.studentEnrollment.count({
+          where: {
+            id: { in: enrollmentIds },
+            classGroupId: authorizedOffering.classGroupId,
+            active: true,
+            student: { account: { status: AccountStatus.ACTIVE, role: Role.STUDENT } },
+          },
+        });
+        if (activeEnrollmentCount !== enrollmentIds.length) throw new AcademicTargetNotFound();
         const occurredOn = new Date(`${input.occurredOn}T00:00:00.000Z`);
         let meeting = await tx.classMeeting.findUnique({
           where: { offeringId_occurredOn_slot: { offeringId, occurredOn, slot: input.slot } },
         });
         if (meeting && meeting.units !== input.units) throw new AcademicVersionConflict();
-        meeting ??= await tx.classMeeting.create({
-          data: { offeringId, occurredOn, slot: input.slot, units: input.units },
-        });
-        const existingEntries = await tx.attendanceEntry.findMany({
-          where: { meetingId: meeting.id, enrollmentId: { in: enrollmentIds } },
-        });
+        const existingEntries = meeting
+          ? await tx.attendanceEntry.findMany({
+              where: { meetingId: meeting.id, enrollmentId: { in: enrollmentIds } },
+            })
+          : [];
         const byEnrollment = new Map(existingEntries.map((item) => [item.enrollmentId, item]));
         const changed = input.entries.filter(
           (entry) => byEnrollment.get(entry.enrollmentId)?.absenceUnits !== entry.absenceUnits,
         );
         if (changed.length === 0) return;
+        if ((meeting?.version ?? null) !== input.expectedMeetingVersion)
+          throw new AcademicVersionConflict();
+        for (const entry of changed) {
+          if ((byEnrollment.get(entry.enrollmentId)?.version ?? null) !== entry.expectedVersion)
+            throw new AcademicVersionConflict();
+        }
+        meeting ??= await tx.classMeeting.create({
+          data: { offeringId, occurredOn, slot: input.slot, units: input.units },
+        });
         for (const entry of changed) {
           const existing = byEnrollment.get(entry.enrollmentId);
           if (!existing) {
@@ -1081,6 +1548,7 @@ export class PrismaAccessService implements AccessService {
         });
       });
     } catch (error) {
+      if (error instanceof AcademicTargetNotFound) return { status: 'not-found' };
       if (
         error instanceof AcademicVersionConflict ||
         isTransactionConflict(error) ||

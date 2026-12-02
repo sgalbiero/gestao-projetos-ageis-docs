@@ -63,6 +63,9 @@ export const ModelName = {
   Subject: 'Subject',
   SubjectOffering: 'SubjectOffering',
   StudentEnrollment: 'StudentEnrollment',
+  ScholarshipBenefit: 'ScholarshipBenefit',
+  TuitionCharge: 'TuitionCharge',
+  PaymentConfirmation: 'PaymentConfirmation',
   CourseCoordinatorAssignment: 'CourseCoordinatorAssignment',
   ClassMeeting: 'ClassMeeting',
   AttendanceEntry: 'AttendanceEntry',
@@ -252,6 +255,62 @@ export const StudentEnrollmentScalarFieldEnum = {
 } as const
 
 export type StudentEnrollmentScalarFieldEnum = (typeof StudentEnrollmentScalarFieldEnum)[keyof typeof StudentEnrollmentScalarFieldEnum]
+
+
+export const ScholarshipBenefitScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  chargeId: 'chargeId',
+  scope: 'scope',
+  percentage: 'percentage',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  status: 'status',
+  grantedByAccountId: 'grantedByAccountId',
+  revokedByAccountId: 'revokedByAccountId',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScholarshipBenefitScalarFieldEnum = (typeof ScholarshipBenefitScalarFieldEnum)[keyof typeof ScholarshipBenefitScalarFieldEnum]
+
+
+export const TuitionChargeScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  enrollmentId: 'enrollmentId',
+  referenceMonth: 'referenceMonth',
+  dueOn: 'dueOn',
+  originalAmount: 'originalAmount',
+  appliedScholarshipPercentage: 'appliedScholarshipPercentage',
+  scholarshipAmount: 'scholarshipAmount',
+  finalAmount: 'finalAmount',
+  status: 'status',
+  appliedScholarshipId: 'appliedScholarshipId',
+  createdByAccountId: 'createdByAccountId',
+  cancelledByAccountId: 'cancelledByAccountId',
+  cancelledAt: 'cancelledAt',
+  cancellationReason: 'cancellationReason',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TuitionChargeScalarFieldEnum = (typeof TuitionChargeScalarFieldEnum)[keyof typeof TuitionChargeScalarFieldEnum]
+
+
+export const PaymentConfirmationScalarFieldEnum = {
+  id: 'id',
+  chargeId: 'chargeId',
+  confirmedByAccountId: 'confirmedByAccountId',
+  confirmedAt: 'confirmedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentConfirmationScalarFieldEnum = (typeof PaymentConfirmationScalarFieldEnum)[keyof typeof PaymentConfirmationScalarFieldEnum]
 
 
 export const CourseCoordinatorAssignmentScalarFieldEnum = {

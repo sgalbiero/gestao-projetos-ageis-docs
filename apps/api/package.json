@@ -17,6 +17,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:demo:validate": "tsx prisma/validate-demo.ts",
     "db:academic-flow:validate": "tsx prisma/validate-academic-flow.ts",
+    "db:financial-flow:validate": "tsx prisma/validate-financial-flow.ts",
+    "db:admin-academic-structure:validate": "tsx prisma/validate-admin-academic-structure.ts",
     "db:visual-qa:fixture": "tsx prisma/visual-qa-fixture.ts",
     "bootstrap:admin": "tsx src/cli/bootstrap-admin.ts",
     "recover:admin": "tsx src/cli/recover-admin-password.ts",

@@ -280,6 +280,11 @@ export type AccountWhereInput = {
   createdResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   idempotencyRecords?: Prisma.IdempotencyRecordListRelationFilter
   auditEvents?: Prisma.AuditEventListRelationFilter
+  grantedScholarships?: Prisma.ScholarshipBenefitListRelationFilter
+  revokedScholarships?: Prisma.ScholarshipBenefitListRelationFilter
+  createdCharges?: Prisma.TuitionChargeListRelationFilter
+  cancelledCharges?: Prisma.TuitionChargeListRelationFilter
+  paymentConfirmations?: Prisma.PaymentConfirmationListRelationFilter
 }
 
 export type AccountOrderByWithRelationInput = {
@@ -303,6 +308,11 @@ export type AccountOrderByWithRelationInput = {
   createdResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   idempotencyRecords?: Prisma.IdempotencyRecordOrderByRelationAggregateInput
   auditEvents?: Prisma.AuditEventOrderByRelationAggregateInput
+  grantedScholarships?: Prisma.ScholarshipBenefitOrderByRelationAggregateInput
+  revokedScholarships?: Prisma.ScholarshipBenefitOrderByRelationAggregateInput
+  createdCharges?: Prisma.TuitionChargeOrderByRelationAggregateInput
+  cancelledCharges?: Prisma.TuitionChargeOrderByRelationAggregateInput
+  paymentConfirmations?: Prisma.PaymentConfirmationOrderByRelationAggregateInput
 }
 
 export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -329,6 +339,11 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   createdResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   idempotencyRecords?: Prisma.IdempotencyRecordListRelationFilter
   auditEvents?: Prisma.AuditEventListRelationFilter
+  grantedScholarships?: Prisma.ScholarshipBenefitListRelationFilter
+  revokedScholarships?: Prisma.ScholarshipBenefitListRelationFilter
+  createdCharges?: Prisma.TuitionChargeListRelationFilter
+  cancelledCharges?: Prisma.TuitionChargeListRelationFilter
+  paymentConfirmations?: Prisma.PaymentConfirmationListRelationFilter
 }, "id" | "loginNormalized">
 
 export type AccountOrderByWithAggregationInput = {
@@ -390,6 +405,11 @@ export type AccountCreateInput = {
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateInput = {
@@ -413,6 +433,11 @@ export type AccountUncheckedCreateInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUpdateInput = {
@@ -436,6 +461,11 @@ export type AccountUpdateInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateInput = {
@@ -459,6 +489,11 @@ export type AccountUncheckedUpdateInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountCreateManyInput = {
@@ -643,6 +678,80 @@ export type AccountUpdateOneRequiredWithoutCoordinatorNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutCoordinatorInput, Prisma.AccountUpdateWithoutCoordinatorInput>, Prisma.AccountUncheckedUpdateWithoutCoordinatorInput>
 }
 
+export type AccountCreateNestedOneWithoutGrantedScholarshipsInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutGrantedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutGrantedScholarshipsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutGrantedScholarshipsInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountCreateNestedOneWithoutRevokedScholarshipsInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutRevokedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutRevokedScholarshipsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutRevokedScholarshipsInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutGrantedScholarshipsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutGrantedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutGrantedScholarshipsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutGrantedScholarshipsInput
+  upsert?: Prisma.AccountUpsertWithoutGrantedScholarshipsInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutGrantedScholarshipsInput, Prisma.AccountUpdateWithoutGrantedScholarshipsInput>, Prisma.AccountUncheckedUpdateWithoutGrantedScholarshipsInput>
+}
+
+export type AccountUpdateOneWithoutRevokedScholarshipsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutRevokedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutRevokedScholarshipsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutRevokedScholarshipsInput
+  upsert?: Prisma.AccountUpsertWithoutRevokedScholarshipsInput
+  disconnect?: Prisma.AccountWhereInput | boolean
+  delete?: Prisma.AccountWhereInput | boolean
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutRevokedScholarshipsInput, Prisma.AccountUpdateWithoutRevokedScholarshipsInput>, Prisma.AccountUncheckedUpdateWithoutRevokedScholarshipsInput>
+}
+
+export type AccountCreateNestedOneWithoutCreatedChargesInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutCreatedChargesInput, Prisma.AccountUncheckedCreateWithoutCreatedChargesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutCreatedChargesInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountCreateNestedOneWithoutCancelledChargesInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutCancelledChargesInput, Prisma.AccountUncheckedCreateWithoutCancelledChargesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutCancelledChargesInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutCreatedChargesNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutCreatedChargesInput, Prisma.AccountUncheckedCreateWithoutCreatedChargesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutCreatedChargesInput
+  upsert?: Prisma.AccountUpsertWithoutCreatedChargesInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutCreatedChargesInput, Prisma.AccountUpdateWithoutCreatedChargesInput>, Prisma.AccountUncheckedUpdateWithoutCreatedChargesInput>
+}
+
+export type AccountUpdateOneWithoutCancelledChargesNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutCancelledChargesInput, Prisma.AccountUncheckedCreateWithoutCancelledChargesInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutCancelledChargesInput
+  upsert?: Prisma.AccountUpsertWithoutCancelledChargesInput
+  disconnect?: Prisma.AccountWhereInput | boolean
+  delete?: Prisma.AccountWhereInput | boolean
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutCancelledChargesInput, Prisma.AccountUpdateWithoutCancelledChargesInput>, Prisma.AccountUncheckedUpdateWithoutCancelledChargesInput>
+}
+
+export type AccountCreateNestedOneWithoutPaymentConfirmationsInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutPaymentConfirmationsInput, Prisma.AccountUncheckedCreateWithoutPaymentConfirmationsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPaymentConfirmationsInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutPaymentConfirmationsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutPaymentConfirmationsInput, Prisma.AccountUncheckedCreateWithoutPaymentConfirmationsInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutPaymentConfirmationsInput
+  upsert?: Prisma.AccountUpsertWithoutPaymentConfirmationsInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutPaymentConfirmationsInput, Prisma.AccountUpdateWithoutPaymentConfirmationsInput>, Prisma.AccountUncheckedUpdateWithoutPaymentConfirmationsInput>
+}
+
 export type AccountCreateNestedOneWithoutSessionsInput = {
   create?: Prisma.XOR<Prisma.AccountCreateWithoutSessionsInput, Prisma.AccountUncheckedCreateWithoutSessionsInput>
   connectOrCreate?: Prisma.AccountCreateOrConnectWithoutSessionsInput
@@ -737,6 +846,11 @@ export type AccountCreateWithoutStudentInput = {
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutStudentInput = {
@@ -759,6 +873,11 @@ export type AccountUncheckedCreateWithoutStudentInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutStudentInput = {
@@ -797,6 +916,11 @@ export type AccountUpdateWithoutStudentInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutStudentInput = {
@@ -819,6 +943,11 @@ export type AccountUncheckedUpdateWithoutStudentInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountCreateWithoutProfessorInput = {
@@ -841,6 +970,11 @@ export type AccountCreateWithoutProfessorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutProfessorInput = {
@@ -863,6 +997,11 @@ export type AccountUncheckedCreateWithoutProfessorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutProfessorInput = {
@@ -901,6 +1040,11 @@ export type AccountUpdateWithoutProfessorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutProfessorInput = {
@@ -923,6 +1067,11 @@ export type AccountUncheckedUpdateWithoutProfessorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountCreateWithoutCoordinatorInput = {
@@ -945,6 +1094,11 @@ export type AccountCreateWithoutCoordinatorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutCoordinatorInput = {
@@ -967,6 +1121,11 @@ export type AccountUncheckedCreateWithoutCoordinatorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutCoordinatorInput = {
@@ -1005,6 +1164,11 @@ export type AccountUpdateWithoutCoordinatorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutCoordinatorInput = {
@@ -1027,6 +1191,631 @@ export type AccountUncheckedUpdateWithoutCoordinatorInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountCreateWithoutGrantedScholarshipsInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountUncheckedCreateWithoutGrantedScholarshipsInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountCreateOrConnectWithoutGrantedScholarshipsInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutGrantedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutGrantedScholarshipsInput>
+}
+
+export type AccountCreateWithoutRevokedScholarshipsInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountUncheckedCreateWithoutRevokedScholarshipsInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountCreateOrConnectWithoutRevokedScholarshipsInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutRevokedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutRevokedScholarshipsInput>
+}
+
+export type AccountUpsertWithoutGrantedScholarshipsInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutGrantedScholarshipsInput, Prisma.AccountUncheckedUpdateWithoutGrantedScholarshipsInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutGrantedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutGrantedScholarshipsInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutGrantedScholarshipsInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutGrantedScholarshipsInput, Prisma.AccountUncheckedUpdateWithoutGrantedScholarshipsInput>
+}
+
+export type AccountUpdateWithoutGrantedScholarshipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutGrantedScholarshipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountUpsertWithoutRevokedScholarshipsInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutRevokedScholarshipsInput, Prisma.AccountUncheckedUpdateWithoutRevokedScholarshipsInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutRevokedScholarshipsInput, Prisma.AccountUncheckedCreateWithoutRevokedScholarshipsInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutRevokedScholarshipsInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutRevokedScholarshipsInput, Prisma.AccountUncheckedUpdateWithoutRevokedScholarshipsInput>
+}
+
+export type AccountUpdateWithoutRevokedScholarshipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutRevokedScholarshipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountCreateWithoutCreatedChargesInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountUncheckedCreateWithoutCreatedChargesInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountCreateOrConnectWithoutCreatedChargesInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutCreatedChargesInput, Prisma.AccountUncheckedCreateWithoutCreatedChargesInput>
+}
+
+export type AccountCreateWithoutCancelledChargesInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountUncheckedCreateWithoutCancelledChargesInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
+}
+
+export type AccountCreateOrConnectWithoutCancelledChargesInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutCancelledChargesInput, Prisma.AccountUncheckedCreateWithoutCancelledChargesInput>
+}
+
+export type AccountUpsertWithoutCreatedChargesInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutCreatedChargesInput, Prisma.AccountUncheckedUpdateWithoutCreatedChargesInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutCreatedChargesInput, Prisma.AccountUncheckedCreateWithoutCreatedChargesInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutCreatedChargesInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutCreatedChargesInput, Prisma.AccountUncheckedUpdateWithoutCreatedChargesInput>
+}
+
+export type AccountUpdateWithoutCreatedChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutCreatedChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountUpsertWithoutCancelledChargesInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutCancelledChargesInput, Prisma.AccountUncheckedUpdateWithoutCancelledChargesInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutCancelledChargesInput, Prisma.AccountUncheckedCreateWithoutCancelledChargesInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutCancelledChargesInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutCancelledChargesInput, Prisma.AccountUncheckedUpdateWithoutCancelledChargesInput>
+}
+
+export type AccountUpdateWithoutCancelledChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutCancelledChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
+}
+
+export type AccountCreateWithoutPaymentConfirmationsInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+}
+
+export type AccountUncheckedCreateWithoutPaymentConfirmationsInput = {
+  id?: string
+  name: string
+  login: string
+  loginNormalized: string
+  role: $Enums.Role
+  passwordHash: string
+  status?: $Enums.AccountStatus
+  mustChangePassword?: boolean
+  version?: number
+  disabledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutAccountInput
+  professor?: Prisma.ProfessorUncheckedCreateNestedOneWithoutAccountInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedCreateNestedOneWithoutAccountInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutAccountInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+}
+
+export type AccountCreateOrConnectWithoutPaymentConfirmationsInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutPaymentConfirmationsInput, Prisma.AccountUncheckedCreateWithoutPaymentConfirmationsInput>
+}
+
+export type AccountUpsertWithoutPaymentConfirmationsInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutPaymentConfirmationsInput, Prisma.AccountUncheckedUpdateWithoutPaymentConfirmationsInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutPaymentConfirmationsInput, Prisma.AccountUncheckedCreateWithoutPaymentConfirmationsInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutPaymentConfirmationsInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutPaymentConfirmationsInput, Prisma.AccountUncheckedUpdateWithoutPaymentConfirmationsInput>
+}
+
+export type AccountUpdateWithoutPaymentConfirmationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutPaymentConfirmationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  login?: Prisma.StringFieldUpdateOperationsInput | string
+  loginNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUncheckedUpdateOneWithoutAccountNestedInput
+  professor?: Prisma.ProfessorUncheckedUpdateOneWithoutAccountNestedInput
+  coordinator?: Prisma.CourseCoordinatorUncheckedUpdateOneWithoutAccountNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutAccountNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
+  createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
 }
 
 export type AccountCreateWithoutSessionsInput = {
@@ -1049,6 +1838,11 @@ export type AccountCreateWithoutSessionsInput = {
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutSessionsInput = {
@@ -1071,6 +1865,11 @@ export type AccountUncheckedCreateWithoutSessionsInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutSessionsInput = {
@@ -1109,6 +1908,11 @@ export type AccountUpdateWithoutSessionsInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutSessionsInput = {
@@ -1131,6 +1935,11 @@ export type AccountUncheckedUpdateWithoutSessionsInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountCreateWithoutPasswordResetTokensInput = {
@@ -1153,6 +1962,11 @@ export type AccountCreateWithoutPasswordResetTokensInput = {
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1175,6 +1989,11 @@ export type AccountUncheckedCreateWithoutPasswordResetTokensInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1202,6 +2021,11 @@ export type AccountCreateWithoutCreatedResetTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutCreatedResetTokensInput = {
@@ -1224,6 +2048,11 @@ export type AccountUncheckedCreateWithoutCreatedResetTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutCreatedResetTokensInput = {
@@ -1262,6 +2091,11 @@ export type AccountUpdateWithoutPasswordResetTokensInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1284,6 +2118,11 @@ export type AccountUncheckedUpdateWithoutPasswordResetTokensInput = {
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUpsertWithoutCreatedResetTokensInput = {
@@ -1317,6 +2156,11 @@ export type AccountUpdateWithoutCreatedResetTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutCreatedResetTokensInput = {
@@ -1339,6 +2183,11 @@ export type AccountUncheckedUpdateWithoutCreatedResetTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountCreateWithoutIdempotencyRecordsInput = {
@@ -1361,6 +2210,11 @@ export type AccountCreateWithoutIdempotencyRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutIdempotencyRecordsInput = {
@@ -1383,6 +2237,11 @@ export type AccountUncheckedCreateWithoutIdempotencyRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutIdempotencyRecordsInput = {
@@ -1421,6 +2280,11 @@ export type AccountUpdateWithoutIdempotencyRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutIdempotencyRecordsInput = {
@@ -1443,6 +2307,11 @@ export type AccountUncheckedUpdateWithoutIdempotencyRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountCreateWithoutAuditEventsInput = {
@@ -1465,6 +2334,11 @@ export type AccountCreateWithoutAuditEventsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountUncheckedCreateWithoutAuditEventsInput = {
@@ -1487,6 +2361,11 @@ export type AccountUncheckedCreateWithoutAuditEventsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutAccountInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutCreatedByAccountInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutActorAccountInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutGrantedByAccountInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedCreateNestedManyWithoutRevokedByAccountInput
+  createdCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCreatedByAccountInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutCancelledByAccountInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedCreateNestedManyWithoutConfirmedByAccountInput
 }
 
 export type AccountCreateOrConnectWithoutAuditEventsInput = {
@@ -1525,6 +2404,11 @@ export type AccountUpdateWithoutAuditEventsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutAuditEventsInput = {
@@ -1547,6 +2431,11 @@ export type AccountUncheckedUpdateWithoutAuditEventsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutAccountNestedInput
   createdResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutCreatedByAccountNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutActorAccountNestedInput
+  grantedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutGrantedByAccountNestedInput
+  revokedScholarships?: Prisma.ScholarshipBenefitUncheckedUpdateManyWithoutRevokedByAccountNestedInput
+  createdCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCreatedByAccountNestedInput
+  cancelledCharges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutCancelledByAccountNestedInput
+  paymentConfirmations?: Prisma.PaymentConfirmationUncheckedUpdateManyWithoutConfirmedByAccountNestedInput
 }
 
 
@@ -1560,6 +2449,11 @@ export type AccountCountOutputType = {
   createdResetTokens: number
   idempotencyRecords: number
   auditEvents: number
+  grantedScholarships: number
+  revokedScholarships: number
+  createdCharges: number
+  cancelledCharges: number
+  paymentConfirmations: number
 }
 
 export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1568,6 +2462,11 @@ export type AccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   createdResetTokens?: boolean | AccountCountOutputTypeCountCreatedResetTokensArgs
   idempotencyRecords?: boolean | AccountCountOutputTypeCountIdempotencyRecordsArgs
   auditEvents?: boolean | AccountCountOutputTypeCountAuditEventsArgs
+  grantedScholarships?: boolean | AccountCountOutputTypeCountGrantedScholarshipsArgs
+  revokedScholarships?: boolean | AccountCountOutputTypeCountRevokedScholarshipsArgs
+  createdCharges?: boolean | AccountCountOutputTypeCountCreatedChargesArgs
+  cancelledCharges?: boolean | AccountCountOutputTypeCountCancelledChargesArgs
+  paymentConfirmations?: boolean | AccountCountOutputTypeCountPaymentConfirmationsArgs
 }
 
 /**
@@ -1615,6 +2514,41 @@ export type AccountCountOutputTypeCountAuditEventsArgs<ExtArgs extends runtime.T
   where?: Prisma.AuditEventWhereInput
 }
 
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountGrantedScholarshipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScholarshipBenefitWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountRevokedScholarshipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScholarshipBenefitWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountCreatedChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionChargeWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountCancelledChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionChargeWhereInput
+}
+
+/**
+ * AccountCountOutputType without action
+ */
+export type AccountCountOutputTypeCountPaymentConfirmationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentConfirmationWhereInput
+}
+
 
 export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1637,6 +2571,11 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdResetTokens?: boolean | Prisma.Account$createdResetTokensArgs<ExtArgs>
   idempotencyRecords?: boolean | Prisma.Account$idempotencyRecordsArgs<ExtArgs>
   auditEvents?: boolean | Prisma.Account$auditEventsArgs<ExtArgs>
+  grantedScholarships?: boolean | Prisma.Account$grantedScholarshipsArgs<ExtArgs>
+  revokedScholarships?: boolean | Prisma.Account$revokedScholarshipsArgs<ExtArgs>
+  createdCharges?: boolean | Prisma.Account$createdChargesArgs<ExtArgs>
+  cancelledCharges?: boolean | Prisma.Account$cancelledChargesArgs<ExtArgs>
+  paymentConfirmations?: boolean | Prisma.Account$paymentConfirmationsArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -1695,6 +2634,11 @@ export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdResetTokens?: boolean | Prisma.Account$createdResetTokensArgs<ExtArgs>
   idempotencyRecords?: boolean | Prisma.Account$idempotencyRecordsArgs<ExtArgs>
   auditEvents?: boolean | Prisma.Account$auditEventsArgs<ExtArgs>
+  grantedScholarships?: boolean | Prisma.Account$grantedScholarshipsArgs<ExtArgs>
+  revokedScholarships?: boolean | Prisma.Account$revokedScholarshipsArgs<ExtArgs>
+  createdCharges?: boolean | Prisma.Account$createdChargesArgs<ExtArgs>
+  cancelledCharges?: boolean | Prisma.Account$cancelledChargesArgs<ExtArgs>
+  paymentConfirmations?: boolean | Prisma.Account$paymentConfirmationsArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1711,6 +2655,11 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     createdResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
     idempotencyRecords: Prisma.$IdempotencyRecordPayload<ExtArgs>[]
     auditEvents: Prisma.$AuditEventPayload<ExtArgs>[]
+    grantedScholarships: Prisma.$ScholarshipBenefitPayload<ExtArgs>[]
+    revokedScholarships: Prisma.$ScholarshipBenefitPayload<ExtArgs>[]
+    createdCharges: Prisma.$TuitionChargePayload<ExtArgs>[]
+    cancelledCharges: Prisma.$TuitionChargePayload<ExtArgs>[]
+    paymentConfirmations: Prisma.$PaymentConfirmationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2127,6 +3076,11 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   createdResetTokens<T extends Prisma.Account$createdResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$createdResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   idempotencyRecords<T extends Prisma.Account$idempotencyRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$idempotencyRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IdempotencyRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditEvents<T extends Prisma.Account$auditEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$auditEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  grantedScholarships<T extends Prisma.Account$grantedScholarshipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$grantedScholarshipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScholarshipBenefitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  revokedScholarships<T extends Prisma.Account$revokedScholarshipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$revokedScholarshipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScholarshipBenefitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdCharges<T extends Prisma.Account$createdChargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$createdChargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cancelledCharges<T extends Prisma.Account$cancelledChargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$cancelledChargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentConfirmations<T extends Prisma.Account$paymentConfirmationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$paymentConfirmationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentConfirmationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2735,6 +3689,126 @@ export type Account$auditEventsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AuditEventScalarFieldEnum | Prisma.AuditEventScalarFieldEnum[]
+}
+
+/**
+ * Account.grantedScholarships
+ */
+export type Account$grantedScholarshipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScholarshipBenefit
+   */
+  select?: Prisma.ScholarshipBenefitSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScholarshipBenefit
+   */
+  omit?: Prisma.ScholarshipBenefitOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScholarshipBenefitInclude<ExtArgs> | null
+  where?: Prisma.ScholarshipBenefitWhereInput
+  orderBy?: Prisma.ScholarshipBenefitOrderByWithRelationInput | Prisma.ScholarshipBenefitOrderByWithRelationInput[]
+  cursor?: Prisma.ScholarshipBenefitWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScholarshipBenefitScalarFieldEnum | Prisma.ScholarshipBenefitScalarFieldEnum[]
+}
+
+/**
+ * Account.revokedScholarships
+ */
+export type Account$revokedScholarshipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScholarshipBenefit
+   */
+  select?: Prisma.ScholarshipBenefitSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScholarshipBenefit
+   */
+  omit?: Prisma.ScholarshipBenefitOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScholarshipBenefitInclude<ExtArgs> | null
+  where?: Prisma.ScholarshipBenefitWhereInput
+  orderBy?: Prisma.ScholarshipBenefitOrderByWithRelationInput | Prisma.ScholarshipBenefitOrderByWithRelationInput[]
+  cursor?: Prisma.ScholarshipBenefitWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScholarshipBenefitScalarFieldEnum | Prisma.ScholarshipBenefitScalarFieldEnum[]
+}
+
+/**
+ * Account.createdCharges
+ */
+export type Account$createdChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionCharge
+   */
+  select?: Prisma.TuitionChargeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionCharge
+   */
+  omit?: Prisma.TuitionChargeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionChargeInclude<ExtArgs> | null
+  where?: Prisma.TuitionChargeWhereInput
+  orderBy?: Prisma.TuitionChargeOrderByWithRelationInput | Prisma.TuitionChargeOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionChargeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionChargeScalarFieldEnum | Prisma.TuitionChargeScalarFieldEnum[]
+}
+
+/**
+ * Account.cancelledCharges
+ */
+export type Account$cancelledChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionCharge
+   */
+  select?: Prisma.TuitionChargeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionCharge
+   */
+  omit?: Prisma.TuitionChargeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionChargeInclude<ExtArgs> | null
+  where?: Prisma.TuitionChargeWhereInput
+  orderBy?: Prisma.TuitionChargeOrderByWithRelationInput | Prisma.TuitionChargeOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionChargeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionChargeScalarFieldEnum | Prisma.TuitionChargeScalarFieldEnum[]
+}
+
+/**
+ * Account.paymentConfirmations
+ */
+export type Account$paymentConfirmationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentConfirmation
+   */
+  select?: Prisma.PaymentConfirmationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentConfirmation
+   */
+  omit?: Prisma.PaymentConfirmationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentConfirmationInclude<ExtArgs> | null
+  where?: Prisma.PaymentConfirmationWhereInput
+  orderBy?: Prisma.PaymentConfirmationOrderByWithRelationInput | Prisma.PaymentConfirmationOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentConfirmationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentConfirmationScalarFieldEnum | Prisma.PaymentConfirmationScalarFieldEnum[]
 }
 
 /**

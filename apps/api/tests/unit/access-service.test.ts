@@ -74,6 +74,243 @@ describe('PrismaAccessService — consulta discente', () => {
   });
 });
 
+describe('PrismaAccessService — estrutura acadêmica administrativa', () => {
+  it('revalida o administrador e projeta somente os campos aprovados', async () => {
+    const database = {
+      account: {
+        findFirst: () => Promise.resolve({ id: '11111111-1111-4111-8111-111111111111' }),
+      },
+      classGroup: {
+        count: () => Promise.resolve(1),
+        findMany: () =>
+          Promise.resolve([
+            {
+              id: '22222222-2222-4222-8222-222222222222',
+              code: 'ES-4-N',
+              name: 'Turma do 4º período',
+              shift: 'NOTURNO',
+              active: true,
+              version: 1,
+              course: {
+                id: '33333333-3333-4333-8333-333333333333',
+                code: 'ES',
+                name: 'Engenharia de Software',
+                institution: null,
+              },
+              period: {
+                id: '44444444-4444-4444-8444-444444444444',
+                code: '4',
+                name: '4º período',
+              },
+              term: {
+                id: '55555555-5555-4555-8555-555555555555',
+                code: '2/2026',
+                year: 2026,
+                semester: 2,
+              },
+              _count: { enrollments: 7, offerings: 6 },
+            },
+          ]),
+      },
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+
+    const result = await service.listAdminClassGroups(
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'Admin Fictício',
+        role: 'ADMIN',
+        mustChangePassword: false,
+      },
+      { query: 'ES-4', page: 1, pageSize: 20 },
+    );
+
+    expect(result).toEqual({
+      status: 'ok',
+      value: {
+        items: [
+          expect.objectContaining({
+            code: 'ES-4-N',
+            institution: null,
+            enrollmentCount: 7,
+            offeringCount: 6,
+          }),
+        ],
+        page: 1,
+        pageSize: 20,
+        total: 1,
+      },
+    });
+  });
+
+  it('detalha ofertas, horários e vínculos docentes sem expor matrículas nominais', async () => {
+    const database = {
+      account: {
+        findFirst: () => Promise.resolve({ id: '11111111-1111-4111-8111-111111111111' }),
+      },
+      classGroup: {
+        findUnique: () =>
+          Promise.resolve({
+            id: '22222222-2222-4222-8222-222222222222',
+            code: 'ES-4-N',
+            name: 'Turma do 4º período',
+            shift: 'NOTURNO',
+            active: true,
+            version: 1,
+            course: {
+              id: '33333333-3333-4333-8333-333333333333',
+              code: 'ES',
+              name: 'Engenharia de Software',
+              institution: null,
+            },
+            period: { id: '44444444-4444-4444-8444-444444444444', code: '4', name: '4º período' },
+            term: {
+              id: '55555555-5555-4555-8555-555555555555',
+              code: '2/2026',
+              year: 2026,
+              semester: 2,
+            },
+            offerings: [
+              {
+                id: '66666666-6666-4666-8666-666666666666',
+                active: true,
+                version: 2,
+                subject: {
+                  id: '77777777-7777-4777-8777-777777777777',
+                  code: 'MAT',
+                  name: 'Matemática',
+                  active: true,
+                  version: 1,
+                },
+                schedules: [
+                  {
+                    weekday: 2,
+                    startsAt: new Date('1970-01-01T19:00:00.000Z'),
+                    endsAt: new Date('1970-01-01T20:40:00.000Z'),
+                  },
+                ],
+                assignments: [
+                  {
+                    id: '88888888-8888-4888-8888-888888888888',
+                    active: true,
+                    version: 3,
+                    professor: {
+                      id: '99999999-9999-4999-8999-999999999999',
+                      account: { name: 'Professor Fictício' },
+                    },
+                  },
+                ],
+              },
+            ],
+            _count: { enrollments: 7, offerings: 1 },
+          }),
+      },
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+    const result = await service.getAdminClassGroup(
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'Admin Fictício',
+        role: 'ADMIN',
+        mustChangePassword: false,
+      },
+      '22222222-2222-4222-8222-222222222222',
+    );
+
+    expect(result).toMatchObject({
+      status: 'ok',
+      value: {
+        enrollmentCount: 7,
+        offerings: [
+          {
+            subject: { code: 'MAT' },
+            schedules: [{ startsAt: '19:00', endsAt: '20:40', minutes: 100 }],
+            professorAssignments: [{ professor: { name: 'Professor Fictício' } }],
+          },
+        ],
+      },
+    });
+    expect(result).not.toHaveProperty('value.enrollments');
+  });
+
+  it('renomeia com concorrência otimista e auditoria na mesma transação', async () => {
+    const row = {
+      id: '22222222-2222-4222-8222-222222222222',
+      name: 'Turma original',
+      version: 2,
+    };
+    const audits: unknown[] = [];
+    const transaction = {
+      account: {
+        findFirst: () => Promise.resolve({ id: '11111111-1111-4111-8111-111111111111' }),
+      },
+      classGroup: {
+        findUnique: () => Promise.resolve({ ...row }),
+        updateMany: ({ where, data }: { where: { version: number }; data: { name: string } }) => {
+          if (where.version !== row.version) return Promise.resolve({ count: 0 });
+          row.name = data.name;
+          row.version += 1;
+          return Promise.resolve({ count: 1 });
+        },
+      },
+      auditEvent: {
+        create: ({ data }: { data: unknown }) => {
+          audits.push(data);
+          return Promise.resolve({});
+        },
+      },
+    };
+    const database = {
+      $transaction: <T>(callback: (client: typeof transaction) => Promise<T>) =>
+        callback(transaction),
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+    const admin = {
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Admin Fictício',
+      role: 'ADMIN' as const,
+      mustChangePassword: false,
+    };
+
+    const changed = await service.renameAdminClassGroup(
+      admin,
+      row.id,
+      { name: '  Turma renomeada  ', expectedVersion: 2 },
+      '33333333-3333-4333-8333-333333333333',
+    );
+    expect(changed).toEqual({
+      status: 'ok',
+      value: { id: row.id, name: 'Turma renomeada', version: 3 },
+    });
+    expect(audits).toEqual([
+      expect.objectContaining({
+        action: 'class-group.renamed',
+        resourceId: row.id,
+        metadata: { previousName: 'Turma original', nextName: 'Turma renomeada' },
+      }),
+    ]);
+
+    const stale = await service.renameAdminClassGroup(
+      admin,
+      row.id,
+      { name: 'Outra turma', expectedVersion: 2 },
+      '44444444-4444-4444-8444-444444444444',
+    );
+    expect(stale).toEqual({ status: 'conflict' });
+    expect(row).toMatchObject({ name: 'Turma renomeada', version: 3 });
+    expect(audits).toHaveLength(1);
+
+    const noOp = await service.renameAdminClassGroup(
+      admin,
+      row.id,
+      { name: 'Turma renomeada', expectedVersion: 3 },
+      '55555555-5555-4555-8555-555555555555',
+    );
+    expect(noOp).toEqual({ status: 'ok', value: row });
+    expect(audits).toHaveLength(1);
+  });
+});
+
 interface ThrottleRow {
   keyHash: string;
   windowStartedAt: Date;
@@ -422,6 +659,87 @@ describe('PrismaAccessService — catálogo administrativo', () => {
   });
 });
 
+describe('PrismaAccessService — contas administrativas', () => {
+  it('revalida o administrador e aplica busca, filtros, ordenação e paginação', async () => {
+    const findFirst = vi.fn(() => Promise.resolve({ id: admin.id }));
+    const count = vi.fn(() => Promise.resolve(21));
+    const findMany = vi.fn(() =>
+      Promise.resolve([
+        {
+          id: '55555555-5555-4555-8555-555555555555',
+          name: 'Aluna Fictícia',
+          login: 'aluna@piloto.invalid',
+          role: 'STUDENT',
+          status: 'ACTIVE',
+          version: 2,
+        },
+      ]),
+    );
+    const database = { account: { findFirst, count, findMany } } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+
+    await expect(
+      service.listAdminAccounts(admin, {
+        query: 'ALUNA',
+        role: 'STUDENT',
+        status: 'ACTIVE',
+        page: 2,
+        pageSize: 20,
+      }),
+    ).resolves.toEqual({
+      status: 'ok',
+      value: {
+        items: [
+          {
+            id: '55555555-5555-4555-8555-555555555555',
+            name: 'Aluna Fictícia',
+            login: 'aluna@piloto.invalid',
+            role: 'STUDENT',
+            status: 'ACTIVE',
+            version: 2,
+          },
+        ],
+        page: 2,
+        pageSize: 20,
+        total: 21,
+      },
+    });
+    const where = {
+      role: 'STUDENT',
+      status: 'ACTIVE',
+      OR: [
+        { name: { contains: 'ALUNA', mode: 'insensitive' } },
+        { loginNormalized: { contains: 'aluna' } },
+      ],
+    };
+    expect(findFirst).toHaveBeenCalledWith({
+      where: { id: admin.id, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true },
+    });
+    expect(count).toHaveBeenCalledWith({ where });
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: 20,
+        take: 20,
+      }),
+    );
+  });
+
+  it('não consulta contas quando o ator administrativo não está mais ativo', async () => {
+    const count = vi.fn();
+    const database = {
+      account: { findFirst: () => Promise.resolve(null), count, findMany: vi.fn() },
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+    await expect(service.listAdminAccounts(admin, { page: 1, pageSize: 20 })).resolves.toEqual({
+      status: 'forbidden',
+    });
+    expect(count).not.toHaveBeenCalled();
+  });
+});
+
 const studentInput = {
   name: 'Aluna Fictícia',
   login: 'aluna@piloto.invalid',
@@ -437,6 +755,7 @@ function studentAccountDatabase(
   const records = new Map<string, { requestHash: string; responseBody: unknown }>();
   let accountCreates = 0;
   let auditCreates = 0;
+  const enrollmentCreates: unknown[] = [];
   let transactionTail = Promise.resolve();
   const database = {
     idempotencyRecord: {
@@ -452,6 +771,7 @@ function studentAccountDatabase(
       await previous;
       const accountSnapshot = accountCreates;
       const auditSnapshot = auditCreates;
+      const enrollmentSnapshot = enrollmentCreates.length;
       const recordsSnapshot = new Map(records);
       const transaction = {
         account: {
@@ -482,7 +802,10 @@ function studentAccountDatabase(
           create: () => Promise.resolve({ id: '77777777-7777-4777-8777-777777777777' }),
         },
         studentEnrollment: {
-          create: () => Promise.resolve({ id: '88888888-8888-4888-8888-888888888888' }),
+          create: (args: unknown) => {
+            enrollmentCreates.push(args);
+            return Promise.resolve({ id: '88888888-8888-4888-8888-888888888888' });
+          },
         },
         auditEvent: {
           create: () => {
@@ -511,6 +834,7 @@ function studentAccountDatabase(
       } catch (error) {
         accountCreates = accountSnapshot;
         auditCreates = auditSnapshot;
+        enrollmentCreates.length = enrollmentSnapshot;
         records.clear();
         for (const [key, value] of recordsSnapshot) records.set(key, value);
         throw error;
@@ -523,6 +847,7 @@ function studentAccountDatabase(
     database: database as unknown as DatabaseClient,
     accountCreates: () => accountCreates,
     auditCreates: () => auditCreates,
+    enrollmentCreates,
     records,
   };
 }
@@ -556,6 +881,16 @@ describe('PrismaAccessService — idempotência e auditoria', () => {
     expect(conflicting.status).toBe('conflict');
     expect(state.accountCreates()).toBe(1);
     expect(state.auditCreates()).toBe(1);
+    expect(state.enrollmentCreates).toEqual([
+      {
+        data: {
+          studentId: '77777777-7777-4777-8777-777777777777',
+          courseId: studentInput.courseId,
+          periodId: studentInput.periodId,
+          termId: '99999999-9999-4999-8999-999999999999',
+        },
+      },
+    ]);
   });
 
   it('resolve repetição concorrente sem duplicar conta ou auditoria', async () => {
@@ -630,5 +965,105 @@ describe('PrismaAccessService — idempotência e auditoria', () => {
     ).resolves.toEqual({ status: 'not-found' });
     expect(inactiveActor.accountCreates()).toBe(0);
     expect(inactiveReference.accountCreates()).toBe(0);
+  });
+});
+
+describe('PrismaAccessService — lote acadêmico e revalidação transacional', () => {
+  const professor = {
+    id: '12121212-1212-4212-8212-121212121212',
+    name: 'Professor Fictício',
+    role: 'PROFESSOR' as const,
+    mustChangePassword: false,
+  };
+  const offeringId = '13131313-1313-4313-8313-131313131313';
+  const classGroupId = '14141414-1414-4414-8414-141414141414';
+  const enrollmentIds = [
+    '15151515-1515-4515-8515-151515151515',
+    '16161616-1616-4616-8616-161616161616',
+  ];
+  const input = {
+    occurredOn: '2026-11-30',
+    slot: 1,
+    units: 2 as const,
+    expectedMeetingVersion: null,
+    entries: enrollmentIds.map((enrollmentId, index) => ({
+      enrollmentId,
+      absenceUnits: index,
+      expectedVersion: null,
+    })),
+  };
+
+  function authorizedOffering() {
+    return {
+      subject: { code: 'MAT-DIS' },
+      classGroup: { id: classGroupId, enrollments: enrollmentIds.map((id) => ({ id })) },
+    };
+  }
+
+  it('persiste duas linhas e uma auditoria no mesmo lote', async () => {
+    const attendanceCreates: unknown[] = [];
+    const auditCreates: unknown[] = [];
+    const transaction = {
+      subjectOffering: { findFirst: () => Promise.resolve({ classGroupId }) },
+      studentEnrollment: { count: () => Promise.resolve(2) },
+      classMeeting: {
+        findUnique: () => Promise.resolve(null),
+        create: () => Promise.resolve({ id: '17171717-1717-4717-8717-171717171717', version: 1 }),
+      },
+      attendanceEntry: {
+        findMany: () => Promise.resolve([]),
+        create: (args: unknown) => {
+          attendanceCreates.push(args);
+          return Promise.resolve({});
+        },
+      },
+      auditEvent: {
+        create: (args: unknown) => {
+          auditCreates.push(args);
+          return Promise.resolve({});
+        },
+      },
+    };
+    const database = {
+      subjectOffering: { findFirst: () => Promise.resolve(authorizedOffering()) },
+      $transaction: (callback: (client: typeof transaction) => Promise<unknown>) =>
+        callback(transaction),
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+
+    await expect(
+      service.saveAttendanceBatch(
+        professor,
+        offeringId,
+        input,
+        '18181818-1818-4818-8818-181818181818',
+      ),
+    ).resolves.toEqual({ status: 'ok', value: undefined });
+    expect(attendanceCreates).toHaveLength(2);
+    expect(auditCreates).toHaveLength(1);
+  });
+
+  it('nega o lote quando o vínculo deixa de ser válido dentro da transação', async () => {
+    const enrollmentCount = vi.fn();
+    const transaction = {
+      subjectOffering: { findFirst: () => Promise.resolve(null) },
+      studentEnrollment: { count: enrollmentCount },
+    };
+    const database = {
+      subjectOffering: { findFirst: () => Promise.resolve(authorizedOffering()) },
+      $transaction: (callback: (client: typeof transaction) => Promise<unknown>) =>
+        callback(transaction),
+    } as unknown as DatabaseClient;
+    const service = new PrismaAccessService(database, 'hmac-key-with-at-least-32-characters');
+
+    await expect(
+      service.saveAttendanceBatch(
+        professor,
+        offeringId,
+        input,
+        '19191919-1919-4919-8919-191919191919',
+      ),
+    ).resolves.toEqual({ status: 'not-found' });
+    expect(enrollmentCount).not.toHaveBeenCalled();
   });
 });

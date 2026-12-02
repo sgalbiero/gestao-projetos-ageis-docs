@@ -10,7 +10,7 @@ export function userMessage(error: unknown) {
     return 'Confira os campos informados e os requisitos de senha.';
   }
   if (error.code === 'VERSION_CONFLICT') {
-    return 'Os dados mudaram desde a última consulta. Atualize a página antes de tentar novamente.';
+    return 'Os dados foram alterados por outra operação. Recarregue os dados, revise os valores e confirme novamente.';
   }
   if (error.code === 'RESOURCE_NOT_FOUND') {
     return 'O recurso não está mais disponível para esta operação.';

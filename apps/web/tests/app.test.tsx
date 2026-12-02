@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,6 +24,126 @@ const catalogOptions = {
 
 function catalogResponse() {
   return new Response(JSON.stringify(catalogOptions), { status: 200 });
+}
+
+const listedAccount = {
+  id: '66666666-6666-4666-8666-666666666666',
+  name: 'Aluna Fictícia',
+  login: 'aluna@piloto.invalid',
+  role: 'STUDENT',
+  status: 'ACTIVE',
+  version: 1,
+} as const;
+
+function accountsResponse(items: (typeof listedAccount)[] = [], page = 1, total = items.length) {
+  return new Response(JSON.stringify({ items, page, pageSize: 20, total }), { status: 200 });
+}
+
+function classGroupsResponse() {
+  return new Response(
+    JSON.stringify({
+      items: [
+        {
+          id: '77777777-7777-4777-8777-777777777777',
+          code: 'ES-4-N',
+          name: 'Engenharia de Software — 4º período',
+          shift: 'NOTURNO',
+          active: true,
+          version: 1,
+          institution: {
+            id: '88888888-8888-4888-8888-888888888888',
+            code: 'FANS',
+            name: 'Faculdade Fictícia',
+          },
+          course: {
+            id: '99999999-9999-4999-8999-999999999999',
+            code: 'ES',
+            name: 'Engenharia de Software',
+          },
+          period: {
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            code: '4',
+            name: '4º período',
+          },
+          term: {
+            id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+            code: '2/2026',
+            year: 2026,
+            semester: 2,
+          },
+          enrollmentCount: 7,
+          offeringCount: 6,
+        },
+      ],
+      page: 1,
+      pageSize: 20,
+      total: 1,
+    }),
+    { status: 200 },
+  );
+}
+
+function classGroupDetailResponse() {
+  return new Response(
+    JSON.stringify({
+      id: '77777777-7777-4777-8777-777777777777',
+      code: 'ES-4-N',
+      name: 'Engenharia de Software — 4º período',
+      shift: 'NOTURNO',
+      active: true,
+      version: 1,
+      institution: {
+        id: '88888888-8888-4888-8888-888888888888',
+        code: 'FANS',
+        name: 'Faculdade Fictícia',
+      },
+      course: {
+        id: '99999999-9999-4999-8999-999999999999',
+        code: 'ES',
+        name: 'Engenharia de Software',
+      },
+      period: {
+        id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        code: '4',
+        name: '4º período',
+      },
+      term: {
+        id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        code: '2/2026',
+        year: 2026,
+        semester: 2,
+      },
+      enrollmentCount: 7,
+      offeringCount: 1,
+      offerings: [
+        {
+          id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+          active: true,
+          version: 1,
+          subject: {
+            id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+            code: 'MAT',
+            name: 'Matemática',
+            active: true,
+            version: 1,
+          },
+          schedules: [{ weekday: 2, startsAt: '19:00', endsAt: '20:40', minutes: 100 }],
+          professorAssignments: [
+            {
+              id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+              active: true,
+              version: 1,
+              professor: {
+                id: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+                name: 'Professor Fictício',
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    { status: 200 },
+  );
 }
 
 describe('navegação inicial', () => {
@@ -72,7 +192,8 @@ describe('navegação inicial', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
       )
-      .mockResolvedValueOnce(catalogResponse());
+      .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse());
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -84,7 +205,118 @@ describe('navegação inicial', () => {
     expect(await screen.findByRole('heading', { name: 'Olá, Administrador' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Criar conta de aluno' })).toBeVisible();
     expect(await screen.findByRole('combobox', { name: 'Curso' })).toBeEnabled();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it('busca, filtra e pagina a listagem persistente de contas', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            identity: {
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Administrador Fictício',
+              role: 'ADMIN',
+              mustChangePassword: false,
+            },
+            csrfToken: 'd'.repeat(43),
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse([listedAccount], 1, 21))
+      .mockResolvedValueOnce(accountsResponse([listedAccount], 1, 21))
+      .mockResolvedValueOnce(accountsResponse([listedAccount], 2, 21));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
+    await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('table', { name: 'Contas administrativas' })).toBeVisible();
+
+    await user.type(screen.getByRole('textbox', { name: 'Buscar nome ou login' }), 'aluna');
+    await user.click(screen.getByRole('combobox', { name: 'Papel' }));
+    await user.click(screen.getByRole('option', { name: 'Aluno' }));
+    await user.click(screen.getByRole('combobox', { name: 'Situação' }));
+    await user.click(screen.getByRole('option', { name: 'Ativa' }));
+    await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(5);
+    });
+    expect(fetchMock.mock.calls[4]?.[0]).toBe(
+      '/api/v1/admin/accounts?query=aluna&role=STUDENT&status=ACTIVE&page=1&pageSize=20',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Próxima' }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(6);
+    });
+    expect(fetchMock.mock.calls[5]?.[0]).toBe(
+      '/api/v1/admin/accounts?query=aluna&role=STUDENT&status=ACTIVE&page=2&pageSize=20',
+    );
+    expect(await screen.findByText('Página 2 de 2 · 21 conta(s)')).toBeVisible();
+  });
+
+  it('substitui a demonstração administrativa por turmas persistentes', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            identity: {
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Administrador Fictício',
+              role: 'ADMIN',
+              mustChangePassword: false,
+            },
+            csrfToken: 'd'.repeat(43),
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse())
+      .mockResolvedValueOnce(classGroupsResponse())
+      .mockResolvedValueOnce(classGroupDetailResponse())
+      .mockResolvedValueOnce(classGroupsResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
+    await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(await screen.findByRole('button', { name: 'Estrutura acadêmica' }));
+
+    expect(
+      await screen.findByRole('table', { name: 'Turmas da estrutura acadêmica' }),
+    ).toBeVisible();
+    expect(screen.getByText('ES-4-N')).toBeVisible();
+    expect(screen.getByText('FANS · Faculdade Fictícia')).toBeVisible();
+    expect(screen.queryByText(/os dados desta tela são sintéticos/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Ver detalhes de ES-4-N' }));
+    expect(
+      await screen.findByRole('table', { name: 'Ofertas e vínculos de ES-4-N' }),
+    ).toBeVisible();
+    expect(screen.getByText('MAT')).toBeVisible();
+    expect(screen.getByText(/Professor Fictício · ativo/)).toBeVisible();
+    expect(fetchMock.mock.calls[5]?.[0]).toBe(
+      '/api/v1/admin/class-groups/77777777-7777-4777-8777-777777777777',
+    );
+
+    await user.type(screen.getByRole('textbox', { name: 'Buscar código ou nome' }), 'ES-4');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(7);
+    });
+    expect(fetchMock.mock.calls[6]?.[0]).toBe(
+      '/api/v1/admin/class-groups?query=ES-4&page=1&pageSize=20',
+    );
   });
 
   it('reutiliza a chave de idempotência ao repetir o mesmo cadastro após falha', async () => {
@@ -112,6 +344,7 @@ describe('navegação inicial', () => {
         ),
       )
       .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse())
       .mockResolvedValueOnce(new Response(JSON.stringify(errorBody), { status: 500 }))
       .mockResolvedValueOnce(
         new Response(
@@ -127,7 +360,8 @@ describe('navegação inicial', () => {
           }),
           { status: 201 },
         ),
-      );
+      )
+      .mockResolvedValueOnce(accountsResponse([listedAccount]));
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(crypto, 'randomUUID').mockReturnValue('33333333-3333-4333-8333-333333333333');
     const user = userEvent.setup();
@@ -166,8 +400,8 @@ describe('navegação inicial', () => {
     await user.click(screen.getByRole('button', { name: 'Criar aluno' }));
     await screen.findByText('Conta de aluno criada.');
 
-    const firstHeaders = fetchMock.mock.calls[3]?.[1]?.headers as Record<string, string>;
-    const secondHeaders = fetchMock.mock.calls[4]?.[1]?.headers as Record<string, string>;
+    const firstHeaders = fetchMock.mock.calls[4]?.[1]?.headers as Record<string, string>;
+    const secondHeaders = fetchMock.mock.calls[5]?.[1]?.headers as Record<string, string>;
     expect(firstHeaders['Idempotency-Key']).toBe('33333333-3333-4333-8333-333333333333');
     expect(secondHeaders['Idempotency-Key']).toBe(firstHeaders['Idempotency-Key']);
   });
@@ -200,7 +434,9 @@ describe('navegação inicial', () => {
         ),
       )
       .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse())
       .mockResolvedValueOnce(new Response(JSON.stringify(createdAccount), { status: 201 }))
+      .mockResolvedValueOnce(accountsResponse([listedAccount]))
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({ token: 'r'.repeat(43), expiresAt: '2026-11-29T23:00:00.000Z' }),
@@ -215,7 +451,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await screen.findByText('Nenhuma conta criada nesta sessão')).toBeVisible();
+    expect(await screen.findByText('Nenhuma conta encontrada')).toBeVisible();
     expect(screen.queryByText('Aluno QA 01')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('table', { name: 'Contas de alunos de demonstração' }),
@@ -233,11 +469,11 @@ describe('navegação inicial', () => {
     await user.click(screen.getByRole('option', { name: '2026.1 — Primeiro período de 2026' }));
     await user.click(screen.getByRole('button', { name: 'Criar aluno' }));
 
-    expect(await screen.findByRole('table', { name: 'Conta de aluno recém-criada' })).toBeVisible();
+    expect(await screen.findByRole('table', { name: 'Contas administrativas' })).toBeVisible();
     expect(screen.getByText('aluna@piloto.invalid')).toBeVisible();
     expect(screen.getByText('Ativa')).toBeVisible();
 
-    const resetButton = screen.getByRole('button', { name: 'Gerar reset' });
+    const resetButton = screen.getByRole('button', { name: 'Gerar reset de Aluna Fictícia' });
     await user.click(resetButton);
     expect(screen.getByRole('heading', { name: 'Gerar reset de senha?' })).toBeVisible();
     await user.keyboard('{Escape}');
@@ -247,22 +483,30 @@ describe('navegação inicial', () => {
       ).not.toBeInTheDocument();
     });
     expect(resetButton).toHaveFocus();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
 
-    await user.click(screen.getByRole('button', { name: 'Gerar reset' }));
+    await user.click(screen.getByRole('button', { name: 'Gerar reset de Aluna Fictícia' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar reset' }));
     expect(await screen.findByDisplayValue('r'.repeat(43))).toBeVisible();
     expect(screen.getByText(/Reset criado/)).toBeVisible();
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('dialog', { name: 'Gerar reset de senha?' }),
+      ).not.toBeInTheDocument();
+    });
 
-    await user.click(screen.getByRole('button', { name: 'Desabilitar conta' }));
+    await user.click(screen.getByRole('button', { name: 'Desabilitar Aluna Fictícia' }));
     expect(screen.getByRole('heading', { name: 'Desabilitar esta conta?' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Confirmar desabilitação' }));
     expect(await screen.findByText('Conta desabilitada e sessões ativas revogadas.')).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
     expect(screen.getByText('Desabilitada')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Gerar reset' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Desabilitar conta' })).toBeDisabled();
-    expect(fetchMock).toHaveBeenCalledTimes(6);
-    expect(fetchMock.mock.calls[5]?.[1]?.body).toBe(JSON.stringify({ expectedVersion: 1 }));
+    expect(screen.getByRole('button', { name: 'Gerar reset de Aluna Fictícia' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Desabilitar Aluna Fictícia' })).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledTimes(8);
+    expect(fetchMock.mock.calls[7]?.[1]?.body).toBe(JSON.stringify({ expectedVersion: 1 }));
   });
 
   it('mantém a conta ativa e informa conflito na desabilitação', async () => {
@@ -283,6 +527,7 @@ describe('navegação inicial', () => {
         ),
       )
       .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse())
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
@@ -298,6 +543,7 @@ describe('navegação inicial', () => {
           { status: 201 },
         ),
       )
+      .mockResolvedValueOnce(accountsResponse([listedAccount]))
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
@@ -328,21 +574,21 @@ describe('navegação inicial', () => {
     await user.click(screen.getByRole('combobox', { name: 'Período' }));
     await user.click(screen.getByRole('option', { name: '2026.1 — Primeiro período de 2026' }));
     await user.click(screen.getByRole('button', { name: 'Criar aluno' }));
-    await screen.findByRole('table', { name: 'Conta de aluno recém-criada' });
+    await screen.findByRole('table', { name: 'Contas administrativas' });
 
-    await user.click(screen.getByRole('button', { name: 'Desabilitar conta' }));
+    await user.click(screen.getByRole('button', { name: 'Desabilitar Aluna Fictícia' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar desabilitação' }));
 
     expect(
       await screen.findByText(
-        'Os dados mudaram desde a última consulta. Atualize a página antes de tentar novamente.',
+        'Os dados foram alterados por outra operação. Recarregue os dados, revise os valores e confirme novamente.',
       ),
     ).toBeVisible();
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(screen.getByText('Ativa')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Desabilitar conta' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Desabilitar Aluna Fictícia' })).toBeEnabled();
   });
 
   it('apresenta o conflito de login duplicado em linguagem compreensível', async () => {
@@ -363,6 +609,7 @@ describe('navegação inicial', () => {
         ),
       )
       .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse())
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
@@ -419,7 +666,8 @@ describe('navegação inicial', () => {
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ courses: [], periods: [] }), { status: 200 }),
-      );
+      )
+      .mockResolvedValueOnce(accountsResponse());
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -452,6 +700,7 @@ describe('navegação inicial', () => {
         ),
       )
       .mockResolvedValueOnce(new Response(undefined, { status: 500 }))
+      .mockResolvedValueOnce(accountsResponse())
       .mockResolvedValueOnce(catalogResponse());
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
@@ -496,7 +745,8 @@ describe('navegação inicial', () => {
           }),
         ),
       )
-      .mockResolvedValueOnce(catalogResponse());
+      .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse());
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -567,6 +817,62 @@ describe('navegação inicial', () => {
   });
 
   it('destaca as matérias em cards e abre os detalhes disponíveis', async () => {
+    const academicRecord = {
+      offeringId: '77777777-7777-4777-8777-777777777777',
+      grades: [
+        {
+          component: 'STAGE_1',
+          maximum: 25,
+          status: 'PUBLISHED',
+          score: 20,
+          publishedAt: '2026-11-29T12:00:00.000Z',
+        },
+        {
+          component: 'STAGE_2',
+          maximum: 30,
+          status: 'PUBLISHED',
+          score: 0,
+          publishedAt: '2026-11-29T12:00:00.000Z',
+        },
+        {
+          component: 'INTERDISCIPLINARY',
+          maximum: 10,
+          status: 'PENDING',
+          score: null,
+          publishedAt: null,
+        },
+        {
+          component: 'STAGE_3',
+          maximum: 35,
+          status: 'PENDING',
+          score: null,
+          publishedAt: null,
+        },
+      ],
+      total: { status: 'PARTIAL', score: 20, maximum: 100, minimum: 60 },
+      attendance: { totalAbsences: 2, entries: [] },
+    };
+    let academicRecordRequest = 0;
+    const academicRecordWithSeveralAbsences = {
+      ...academicRecord,
+      attendance: {
+        totalAbsences: 2,
+        entries: [
+          {
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            occurredOn: '2026-11-20',
+            absenceUnits: 1,
+            meetingUnits: 2,
+          },
+          {
+            id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+            occurredOn: '2026-11-27',
+            absenceUnits: 1,
+            meetingUnits: 2,
+          },
+        ],
+      },
+    };
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
@@ -612,45 +918,16 @@ describe('navegação inicial', () => {
           ]),
         ),
       )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            offeringId: '77777777-7777-4777-8777-777777777777',
-            grades: [
-              {
-                component: 'STAGE_1',
-                maximum: 25,
-                status: 'PUBLISHED',
-                score: 20,
-                publishedAt: '2026-11-29T12:00:00.000Z',
-              },
-              {
-                component: 'STAGE_2',
-                maximum: 30,
-                status: 'PENDING',
-                score: null,
-                publishedAt: null,
-              },
-              {
-                component: 'INTERDISCIPLINARY',
-                maximum: 10,
-                status: 'PENDING',
-                score: null,
-                publishedAt: null,
-              },
-              {
-                component: 'STAGE_3',
-                maximum: 35,
-                status: 'PENDING',
-                score: null,
-                publishedAt: null,
-              },
-            ],
-            total: { status: 'PARTIAL', score: 20, maximum: 100, minimum: 60 },
-            attendance: { totalAbsences: 2, entries: [] },
-          }),
-        ),
-      );
+      .mockImplementation(() => {
+        academicRecordRequest += 1;
+        return Promise.resolve(
+          new Response(
+            JSON.stringify(
+              academicRecordRequest === 4 ? academicRecordWithSeveralAbsences : academicRecord,
+            ),
+          ),
+        );
+      });
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -676,8 +953,65 @@ describe('navegação inicial', () => {
     expect(
       await screen.findByText('Resultado parcial: 20/100. Mínimo de referência: 60.'),
     ).toBeVisible();
-    expect(screen.getByText('Total: 2 faltas.')).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(screen.getByRole('heading', { name: 'Atividades avaliativas e provas' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Interdisciplinar', level: 2 })).toBeVisible();
+    const publishedZeroCard = screen
+      .getByRole('heading', { name: 'Etapa 2' })
+      .closest('.MuiPaper-root');
+    expect(publishedZeroCard).not.toBeNull();
+    expect(within(publishedZeroCard as HTMLElement).getByText('Publicada')).toBeVisible();
+    expect(within(publishedZeroCard as HTMLElement).getByText('0')).toBeVisible();
+    const pendingCard = screen.getByRole('heading', { name: 'Etapa 3' }).closest('.MuiPaper-root');
+    expect(pendingCard).not.toBeNull();
+    expect(within(pendingCard as HTMLElement).getByText('Pendente')).toBeVisible();
+    expect(within(pendingCard as HTMLElement).getByText('—')).toBeVisible();
+    expect(screen.getByRole('button', { name: /Total de faltas: 2/ })).toBeVisible();
+    const gradesSummary = screen.getByRole('button', { name: /Nota acumulada: 20\/100/ });
+    await user.click(gradesSummary);
+    expect(
+      await screen.findByRole('heading', { name: 'Notas de Gestão de Projetos', level: 1 }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Notas e resultados' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('main'));
+    });
+    await user.click(screen.getByRole('button', { name: '← Voltar para a matéria' }));
+    expect(screen.getByRole('button', { name: 'Matérias' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const attendanceSummary = await screen.findByRole('button', { name: /Total de faltas: 2/ });
+    await user.click(attendanceSummary);
+    expect(
+      await screen.findByRole('heading', { name: 'Faltas em Gestão de Projetos', level: 1 }),
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Histórico de faltas' })).toBeVisible();
+    expect(screen.getByText('20/11/2026')).toBeVisible();
+    expect(screen.getByText('27/11/2026')).toBeVisible();
+    expect(screen.getAllByText('1 de 2 horário ausente')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Faltas e frequência' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Notas e resultados' }));
+    expect(await screen.findByRole('heading', { name: 'Suas matérias', level: 1 })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir Gestão de Projetos' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Notas de Gestão de Projetos', level: 1 }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Faltas e frequência' }));
+    expect(await screen.findByRole('heading', { name: 'Suas matérias', level: 1 })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir Gestão de Projetos' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Faltas em Gestão de Projetos', level: 1 }),
+    ).toBeVisible();
+    expect(screen.getByText('Nenhuma falta registrada.')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(9);
   });
 
   it('mostra ao professor suas disciplinas, horários e alunos vinculados', async () => {
@@ -715,6 +1049,7 @@ describe('navegação inicial', () => {
                 code: '4',
                 name: '4º período',
               },
+              interdisciplinaryGrades: [],
               subjects: [
                 {
                   id: '55555555-5555-4555-8555-555555555555',
@@ -722,6 +1057,8 @@ describe('navegação inicial', () => {
                   code: 'GP',
                   name: 'Gestão de Projetos',
                   schedules: [{ weekday: 4, startsAt: '18:50', endsAt: '20:15', minutes: 85 }],
+                  grades: [],
+                  attendanceMeetings: [],
                 },
               ],
               students: [
@@ -735,7 +1072,48 @@ describe('navegação inicial', () => {
           ]),
         ),
       )
-      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: '22222222-2222-4222-8222-222222222222',
+              code: 'ES-4-NOTURNO',
+              name: 'Engenharia de Software — 4º período',
+              shift: 'NOTURNO',
+              course: {
+                id: '33333333-3333-4333-8333-333333333333',
+                code: 'ES',
+                name: 'Engenharia de Software',
+              },
+              period: {
+                id: '44444444-4444-4444-8444-444444444444',
+                code: '4',
+                name: '4º período',
+              },
+              interdisciplinaryGrades: [],
+              subjects: [
+                {
+                  id: '55555555-5555-4555-8555-555555555555',
+                  offeringId: '77777777-7777-4777-8777-777777777777',
+                  code: 'GP',
+                  name: 'Gestão de Projetos',
+                  schedules: [{ weekday: 4, startsAt: '18:50', endsAt: '20:15', minutes: 85 }],
+                  grades: [],
+                  attendanceMeetings: [],
+                },
+              ],
+              students: [
+                {
+                  id: '66666666-6666-4666-8666-666666666666',
+                  enrollmentId: '88888888-8888-4888-8888-888888888888',
+                  name: 'João Augusto',
+                },
+              ],
+            },
+          ]),
+        ),
+      );
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -757,7 +1135,7 @@ describe('navegação inicial', () => {
     ).toBeVisible();
     const attendanceButton = screen.getByRole('button', { name: 'Registrar faltas' });
     expect(attendanceButton).toBeDisabled();
-    await user.type(screen.getByLabelText('Data'), '2026-11-29');
+    await user.type(screen.getByLabelText('Data do encontro'), '2026-11-29');
     await user.type(
       screen.getByRole('spinbutton', { name: 'Faltas de João Augusto (0 a 4)' }),
       '2',
@@ -780,7 +1158,8 @@ describe('navegação inicial', () => {
         screen.queryByRole('dialog', { name: 'Confirmar substituição' }),
       ).not.toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenLastCalledWith(
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      4,
       '/api/v1/academic/subject-offerings/77777777-7777-4777-8777-777777777777/attendance-batches',
       expect.objectContaining({
         method: 'POST',
@@ -788,10 +1167,12 @@ describe('navegação inicial', () => {
           occurredOn: '2026-11-29',
           slot: 1,
           units: 4,
+          expectedMeetingVersion: null,
           entries: [
             {
               enrollmentId: '88888888-8888-4888-8888-888888888888',
               absenceUnits: 2,
+              expectedVersion: null,
             },
           ],
         }),
@@ -856,7 +1237,9 @@ describe('navegação inicial', () => {
           }),
         ),
       )
-      .mockResolvedValueOnce(catalogResponse());
+      .mockResolvedValueOnce(catalogResponse())
+      .mockResolvedValueOnce(accountsResponse())
+      .mockResolvedValueOnce(classGroupsResponse());
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -871,14 +1254,11 @@ describe('navegação inicial', () => {
 
     expect(await screen.findByRole('combobox', { name: 'Curso' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Explorar módulo: Estrutura acadêmica' }));
-    await user.click(screen.getByRole('combobox', { name: 'Tipo' }));
-    await user.click(screen.getByRole('option', { name: 'Curso' }));
-    expect(screen.getByText('Engenharia de Software')).toBeVisible();
-    expect(screen.queryByText('Turma do 4º período')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('combobox', { name: 'Tipo' }));
-    await user.click(screen.getByRole('option', { name: 'Disciplina' }));
-    expect(screen.getByText('Arquitetura de Software')).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(
+      await screen.findByRole('table', { name: 'Turmas da estrutura acadêmica' }),
+    ).toBeVisible();
+    expect(screen.getByText('ES-4-N')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
   it('direciona notas e faltas do aluno para a consulta acadêmica real', async () => {
@@ -914,7 +1294,22 @@ describe('navegação inicial', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it('oferece ao financeiro uma navegação demonstrável sem executar operações', async () => {
+  it('permite ao financeiro consultar e confirmar uma cobrança persistida', async () => {
+    const pendingCharge = {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      studentName: 'Aluno QA',
+      courseCode: 'ES',
+      referenceMonth: '2026-11',
+      dueOn: '2026-11-30',
+      originalAmount: '1000.00',
+      scholarshipPercentage: 50,
+      scholarshipAmount: '500.00',
+      finalAmount: '500.00',
+      status: 'PENDING',
+      version: 1,
+      paidAt: null,
+    };
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
@@ -930,6 +1325,64 @@ describe('navegação inicial', () => {
             csrfToken: 'd'.repeat(43),
           }),
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ items: [pendingCharge], page: 1, pageSize: 50, total: 1 })),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            enrollments: [
+              {
+                id: pendingCharge.enrollmentId,
+                studentName: 'Aluno QA',
+                courseCode: 'ES',
+                courseName: 'Engenharia de Software',
+              },
+            ],
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ...pendingCharge,
+            status: 'PAID',
+            version: 2,
+            paidAt: '2026-11-30T12:00:00.000Z',
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                ...pendingCharge,
+                status: 'PAID',
+                version: 2,
+                paidAt: '2026-11-30T12:00:00.000Z',
+              },
+            ],
+            page: 1,
+            pageSize: 50,
+            total: 1,
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            enrollments: [
+              {
+                id: pendingCharge.enrollmentId,
+                studentName: 'Aluno QA',
+                courseCode: 'ES',
+                courseName: 'Engenharia de Software',
+              },
+            ],
+          }),
+        ),
       );
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
@@ -941,30 +1394,136 @@ describe('navegação inicial', () => {
     await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Mensalidades' }));
 
     expect(await screen.findByRole('heading', { name: 'Mensalidades' })).toBeVisible();
-    expect(screen.getAllByText('Competência').length).toBeGreaterThan(0);
     expect(
-      screen.getByRole('table', { name: 'Dados de demonstração: Mensalidades' }),
+      await screen.findByRole('table', { name: 'Cobranças fictícias persistidas' }),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Simular confirmação' }));
-    expect(screen.getByRole('dialog', { name: 'Simular confirmação' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Confirmar demonstração' }));
-    expect(screen.getByText('Preencha este campo para continuar.')).toBeVisible();
-    await user.keyboard('{Escape}');
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: 'Simular confirmação' })).not.toBeInTheDocument();
-    });
-    await user.click(screen.getByRole('button', { name: 'Simular confirmação' }));
-    expect(screen.queryByText('Preencha este campo para continuar.')).not.toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: 'Simular confirmação' })).not.toBeInTheDocument();
-    });
+    expect(screen.getByText('R$ 500.00')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Confirmar pagamento' }));
+    expect(screen.getByRole('dialog', { name: 'Confirmar pagamento fictício?' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
+    expect(await screen.findByText('Pagamento fictício confirmado uma única vez.')).toBeVisible();
+    expect(await screen.findByText('Paga')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(7);
+  });
 
-    await user.click(screen.getByRole('button', { name: 'Bolsas e benefícios' }));
-    await user.click(screen.getByRole('button', { name: 'Simular benefício' }));
-    await user.type(screen.getByRole('spinbutton', { name: 'Percentual demonstrativo' }), '101');
-    await user.click(screen.getByRole('button', { name: 'Confirmar demonstração' }));
-    expect(screen.getByText('Informe um valor entre 1 e 100.')).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+  it('mostra ao aluno somente suas mensalidades persistidas', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            identity: {
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Aluno QA',
+              role: 'STUDENT',
+              mustChangePassword: false,
+            },
+            csrfToken: 'd'.repeat(43),
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+              enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              studentName: 'Aluno QA',
+              courseCode: 'ES',
+              referenceMonth: '2026-11',
+              dueOn: '2026-11-30',
+              originalAmount: '1000.00',
+              scholarshipPercentage: 100,
+              scholarshipAmount: '1000.00',
+              finalAmount: '0.00',
+              status: 'SCHOLARSHIP_EXEMPT',
+              version: 1,
+              paidAt: null,
+            },
+          ]),
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: 'Login' }), 'aluno.qa@example.test');
+    await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Mensalidades' }));
+    expect(await screen.findByText('Isenta por bolsa')).toBeVisible();
+    expect(screen.getByRole('table', { name: 'Cobranças fictícias persistidas' })).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('reserva ao administrador a concessão real de bolsa por curso', async () => {
+    const targets = {
+      enrollments: [
+        {
+          id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+          studentName: 'Aluno QA',
+          courseCode: 'ES',
+          courseName: 'Engenharia de Software',
+        },
+      ],
+      charges: [],
+    };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            identity: {
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Admin QA',
+              role: 'ADMIN',
+              mustChangePassword: false,
+            },
+            csrfToken: 'd'.repeat(43),
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(catalogOptions)))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ items: [], page: 1, pageSize: 20, total: 0 })),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(targets)))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            scope: 'COURSE',
+            enrollmentId: targets.enrollments[0]?.id,
+            chargeId: null,
+            percentage: 50,
+            startsOn: '2026-12',
+            endsOn: null,
+            status: 'ACTIVE',
+            version: 1,
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(targets)));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin.qa@example.test');
+    await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Bolsas' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Aluno e curso' }));
+    await user.click(screen.getByRole('option', { name: 'Aluno QA · ES' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Percentual' }), '50');
+    fireEvent.change(screen.getByLabelText(/Competência inicial/), {
+      target: { value: '2026-12' },
+    });
+    const grantButton = screen.getByRole('button', { name: 'Conceder bolsa' });
+    expect(grantButton).toBeEnabled();
+    await user.click(grantButton);
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(7);
+    });
+    expect(await screen.findByText(/Bolsa por curso concedida/)).toBeVisible();
   });
 });

@@ -409,6 +409,9 @@ export const ModelName = {
   Subject: 'Subject',
   SubjectOffering: 'SubjectOffering',
   StudentEnrollment: 'StudentEnrollment',
+  ScholarshipBenefit: 'ScholarshipBenefit',
+  TuitionCharge: 'TuitionCharge',
+  PaymentConfirmation: 'PaymentConfirmation',
   CourseCoordinatorAssignment: 'CourseCoordinatorAssignment',
   ClassMeeting: 'ClassMeeting',
   AttendanceEntry: 'AttendanceEntry',
@@ -435,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "account" | "student" | "professor" | "courseCoordinator" | "academicTerm" | "institution" | "course" | "academicPeriod" | "classGroup" | "subject" | "subjectOffering" | "studentEnrollment" | "courseCoordinatorAssignment" | "classMeeting" | "attendanceEntry" | "grade" | "classSchedule" | "professorAssignment" | "session" | "passwordResetToken" | "loginThrottle" | "idempotencyRecord" | "auditEvent"
+    modelProps: "account" | "student" | "professor" | "courseCoordinator" | "academicTerm" | "institution" | "course" | "academicPeriod" | "classGroup" | "subject" | "subjectOffering" | "studentEnrollment" | "scholarshipBenefit" | "tuitionCharge" | "paymentConfirmation" | "courseCoordinatorAssignment" | "classMeeting" | "attendanceEntry" | "grade" | "classSchedule" | "professorAssignment" | "session" | "passwordResetToken" | "loginThrottle" | "idempotencyRecord" | "auditEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1324,6 +1327,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.StudentEnrollmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.StudentEnrollmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScholarshipBenefit: {
+      payload: Prisma.$ScholarshipBenefitPayload<ExtArgs>
+      fields: Prisma.ScholarshipBenefitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScholarshipBenefitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScholarshipBenefitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>
+        }
+        findFirst: {
+          args: Prisma.ScholarshipBenefitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScholarshipBenefitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>
+        }
+        findMany: {
+          args: Prisma.ScholarshipBenefitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>[]
+        }
+        create: {
+          args: Prisma.ScholarshipBenefitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>
+        }
+        createMany: {
+          args: Prisma.ScholarshipBenefitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScholarshipBenefitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>[]
+        }
+        delete: {
+          args: Prisma.ScholarshipBenefitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>
+        }
+        update: {
+          args: Prisma.ScholarshipBenefitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScholarshipBenefitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScholarshipBenefitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScholarshipBenefitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScholarshipBenefitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScholarshipBenefitPayload>
+        }
+        aggregate: {
+          args: Prisma.ScholarshipBenefitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScholarshipBenefit>
+        }
+        groupBy: {
+          args: Prisma.ScholarshipBenefitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScholarshipBenefitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScholarshipBenefitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScholarshipBenefitCountAggregateOutputType> | number
+        }
+      }
+    }
+    TuitionCharge: {
+      payload: Prisma.$TuitionChargePayload<ExtArgs>
+      fields: Prisma.TuitionChargeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TuitionChargeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TuitionChargeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>
+        }
+        findFirst: {
+          args: Prisma.TuitionChargeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TuitionChargeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>
+        }
+        findMany: {
+          args: Prisma.TuitionChargeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>[]
+        }
+        create: {
+          args: Prisma.TuitionChargeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>
+        }
+        createMany: {
+          args: Prisma.TuitionChargeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TuitionChargeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>[]
+        }
+        delete: {
+          args: Prisma.TuitionChargeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>
+        }
+        update: {
+          args: Prisma.TuitionChargeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>
+        }
+        deleteMany: {
+          args: Prisma.TuitionChargeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TuitionChargeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TuitionChargeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>[]
+        }
+        upsert: {
+          args: Prisma.TuitionChargeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionChargePayload>
+        }
+        aggregate: {
+          args: Prisma.TuitionChargeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTuitionCharge>
+        }
+        groupBy: {
+          args: Prisma.TuitionChargeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TuitionChargeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TuitionChargeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TuitionChargeCountAggregateOutputType> | number
+        }
+      }
+    }
+    PaymentConfirmation: {
+      payload: Prisma.$PaymentConfirmationPayload<ExtArgs>
+      fields: Prisma.PaymentConfirmationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaymentConfirmationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaymentConfirmationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>
+        }
+        findFirst: {
+          args: Prisma.PaymentConfirmationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaymentConfirmationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>
+        }
+        findMany: {
+          args: Prisma.PaymentConfirmationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>[]
+        }
+        create: {
+          args: Prisma.PaymentConfirmationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>
+        }
+        createMany: {
+          args: Prisma.PaymentConfirmationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaymentConfirmationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>[]
+        }
+        delete: {
+          args: Prisma.PaymentConfirmationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>
+        }
+        update: {
+          args: Prisma.PaymentConfirmationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaymentConfirmationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaymentConfirmationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentConfirmationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaymentConfirmationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentConfirmationPayload>
+        }
+        aggregate: {
+          args: Prisma.PaymentConfirmationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaymentConfirmation>
+        }
+        groupBy: {
+          args: Prisma.PaymentConfirmationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentConfirmationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaymentConfirmationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaymentConfirmationCountAggregateOutputType> | number
         }
       }
     }
@@ -2342,6 +2567,62 @@ export const StudentEnrollmentScalarFieldEnum = {
 export type StudentEnrollmentScalarFieldEnum = (typeof StudentEnrollmentScalarFieldEnum)[keyof typeof StudentEnrollmentScalarFieldEnum]
 
 
+export const ScholarshipBenefitScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  chargeId: 'chargeId',
+  scope: 'scope',
+  percentage: 'percentage',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  status: 'status',
+  grantedByAccountId: 'grantedByAccountId',
+  revokedByAccountId: 'revokedByAccountId',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScholarshipBenefitScalarFieldEnum = (typeof ScholarshipBenefitScalarFieldEnum)[keyof typeof ScholarshipBenefitScalarFieldEnum]
+
+
+export const TuitionChargeScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  enrollmentId: 'enrollmentId',
+  referenceMonth: 'referenceMonth',
+  dueOn: 'dueOn',
+  originalAmount: 'originalAmount',
+  appliedScholarshipPercentage: 'appliedScholarshipPercentage',
+  scholarshipAmount: 'scholarshipAmount',
+  finalAmount: 'finalAmount',
+  status: 'status',
+  appliedScholarshipId: 'appliedScholarshipId',
+  createdByAccountId: 'createdByAccountId',
+  cancelledByAccountId: 'cancelledByAccountId',
+  cancelledAt: 'cancelledAt',
+  cancellationReason: 'cancellationReason',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TuitionChargeScalarFieldEnum = (typeof TuitionChargeScalarFieldEnum)[keyof typeof TuitionChargeScalarFieldEnum]
+
+
+export const PaymentConfirmationScalarFieldEnum = {
+  id: 'id',
+  chargeId: 'chargeId',
+  confirmedByAccountId: 'confirmedByAccountId',
+  confirmedAt: 'confirmedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentConfirmationScalarFieldEnum = (typeof PaymentConfirmationScalarFieldEnum)[keyof typeof PaymentConfirmationScalarFieldEnum]
+
+
 export const CourseCoordinatorAssignmentScalarFieldEnum = {
   id: 'id',
   coordinatorId: 'coordinatorId',
@@ -2627,16 +2908,30 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'GradeComponent'
+ * Reference to a field of type 'ScholarshipScope'
  */
-export type EnumGradeComponentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradeComponent'>
+export type EnumScholarshipScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScholarshipScope'>
     
 
 
 /**
- * Reference to a field of type 'GradeComponent[]'
+ * Reference to a field of type 'ScholarshipScope[]'
  */
-export type ListEnumGradeComponentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradeComponent[]'>
+export type ListEnumScholarshipScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScholarshipScope[]'>
+
+
+
+/**
+ * Reference to a field of type 'ScholarshipStatus'
+ */
+export type EnumScholarshipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScholarshipStatus'>
+
+
+
+/**
+ * Reference to a field of type 'ScholarshipStatus[]'
+ */
+export type ListEnumScholarshipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScholarshipStatus[]'>
     
 
 
@@ -2652,6 +2947,34 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  */
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
+
+
+/**
+ * Reference to a field of type 'TuitionChargeStatus'
+ */
+export type EnumTuitionChargeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TuitionChargeStatus'>
+
+
+
+/**
+ * Reference to a field of type 'TuitionChargeStatus[]'
+ */
+export type ListEnumTuitionChargeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TuitionChargeStatus[]'>
+
+
+
+/**
+ * Reference to a field of type 'GradeComponent'
+ */
+export type EnumGradeComponentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradeComponent'>
+
+
+
+/**
+ * Reference to a field of type 'GradeComponent[]'
+ */
+export type ListEnumGradeComponentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradeComponent[]'>
+
 
 
 /**
@@ -2858,6 +3181,9 @@ export type GlobalOmitConfig = {
   subject?: Prisma.SubjectOmit
   subjectOffering?: Prisma.SubjectOfferingOmit
   studentEnrollment?: Prisma.StudentEnrollmentOmit
+  scholarshipBenefit?: Prisma.ScholarshipBenefitOmit
+  tuitionCharge?: Prisma.TuitionChargeOmit
+  paymentConfirmation?: Prisma.PaymentConfirmationOmit
   courseCoordinatorAssignment?: Prisma.CourseCoordinatorAssignmentOmit
   classMeeting?: Prisma.ClassMeetingOmit
   attendanceEntry?: Prisma.AttendanceEntryOmit

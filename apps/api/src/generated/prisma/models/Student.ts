@@ -176,6 +176,7 @@ export type StudentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
   enrollments?: Prisma.StudentEnrollmentListRelationFilter
+  charges?: Prisma.TuitionChargeListRelationFilter
 }
 
 export type StudentOrderByWithRelationInput = {
@@ -185,6 +186,7 @@ export type StudentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   account?: Prisma.AccountOrderByWithRelationInput
   enrollments?: Prisma.StudentEnrollmentOrderByRelationAggregateInput
+  charges?: Prisma.TuitionChargeOrderByRelationAggregateInput
 }
 
 export type StudentWhereUniqueInput = Prisma.AtLeast<{
@@ -197,6 +199,7 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
   enrollments?: Prisma.StudentEnrollmentListRelationFilter
+  charges?: Prisma.TuitionChargeListRelationFilter
 }, "id" | "accountId">
 
 export type StudentOrderByWithAggregationInput = {
@@ -225,6 +228,7 @@ export type StudentCreateInput = {
   updatedAt?: Date | string
   account: Prisma.AccountCreateNestedOneWithoutStudentInput
   enrollments?: Prisma.StudentEnrollmentCreateNestedManyWithoutStudentInput
+  charges?: Prisma.TuitionChargeCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateInput = {
@@ -233,6 +237,7 @@ export type StudentUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.StudentEnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  charges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUpdateInput = {
@@ -241,6 +246,7 @@ export type StudentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.AccountUpdateOneRequiredWithoutStudentNestedInput
   enrollments?: Prisma.StudentEnrollmentUpdateManyWithoutStudentNestedInput
+  charges?: Prisma.TuitionChargeUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateInput = {
@@ -249,6 +255,7 @@ export type StudentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.StudentEnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  charges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateManyInput = {
@@ -348,11 +355,26 @@ export type StudentUpdateOneRequiredWithoutEnrollmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.StudentUpdateWithoutEnrollmentsInput>, Prisma.StudentUncheckedUpdateWithoutEnrollmentsInput>
 }
 
+export type StudentCreateNestedOneWithoutChargesInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutChargesInput, Prisma.StudentUncheckedCreateWithoutChargesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutChargesInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutChargesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutChargesInput, Prisma.StudentUncheckedCreateWithoutChargesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutChargesInput
+  upsert?: Prisma.StudentUpsertWithoutChargesInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutChargesInput, Prisma.StudentUpdateWithoutChargesInput>, Prisma.StudentUncheckedUpdateWithoutChargesInput>
+}
+
 export type StudentCreateWithoutAccountInput = {
   id?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.StudentEnrollmentCreateNestedManyWithoutStudentInput
+  charges?: Prisma.TuitionChargeCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutAccountInput = {
@@ -360,6 +382,7 @@ export type StudentUncheckedCreateWithoutAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.StudentEnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  charges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutAccountInput = {
@@ -383,6 +406,7 @@ export type StudentUpdateWithoutAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.StudentEnrollmentUpdateManyWithoutStudentNestedInput
+  charges?: Prisma.TuitionChargeUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutAccountInput = {
@@ -390,6 +414,7 @@ export type StudentUncheckedUpdateWithoutAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.StudentEnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  charges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutEnrollmentsInput = {
@@ -397,6 +422,7 @@ export type StudentCreateWithoutEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.AccountCreateNestedOneWithoutStudentInput
+  charges?: Prisma.TuitionChargeCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutEnrollmentsInput = {
@@ -404,6 +430,7 @@ export type StudentUncheckedCreateWithoutEnrollmentsInput = {
   accountId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  charges?: Prisma.TuitionChargeUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutEnrollmentsInput = {
@@ -427,6 +454,7 @@ export type StudentUpdateWithoutEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.AccountUpdateOneRequiredWithoutStudentNestedInput
+  charges?: Prisma.TuitionChargeUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
@@ -434,6 +462,55 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  charges?: Prisma.TuitionChargeUncheckedUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutChargesInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account: Prisma.AccountCreateNestedOneWithoutStudentInput
+  enrollments?: Prisma.StudentEnrollmentCreateNestedManyWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutChargesInput = {
+  id?: string
+  accountId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.StudentEnrollmentUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutChargesInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutChargesInput, Prisma.StudentUncheckedCreateWithoutChargesInput>
+}
+
+export type StudentUpsertWithoutChargesInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutChargesInput, Prisma.StudentUncheckedUpdateWithoutChargesInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutChargesInput, Prisma.StudentUncheckedCreateWithoutChargesInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutChargesInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutChargesInput, Prisma.StudentUncheckedUpdateWithoutChargesInput>
+}
+
+export type StudentUpdateWithoutChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.AccountUpdateOneRequiredWithoutStudentNestedInput
+  enrollments?: Prisma.StudentEnrollmentUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutChargesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.StudentEnrollmentUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 
@@ -443,10 +520,12 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
 
 export type StudentCountOutputType = {
   enrollments: number
+  charges: number
 }
 
 export type StudentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | StudentCountOutputTypeCountEnrollmentsArgs
+  charges?: boolean | StudentCountOutputTypeCountChargesArgs
 }
 
 /**
@@ -466,6 +545,13 @@ export type StudentCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.T
   where?: Prisma.StudentEnrollmentWhereInput
 }
 
+/**
+ * StudentCountOutputType without action
+ */
+export type StudentCountOutputTypeCountChargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionChargeWhereInput
+}
+
 
 export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -474,6 +560,7 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
   enrollments?: boolean | Prisma.Student$enrollmentsArgs<ExtArgs>
+  charges?: boolean | Prisma.Student$chargesArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
 
@@ -504,6 +591,7 @@ export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
   enrollments?: boolean | Prisma.Student$enrollmentsArgs<ExtArgs>
+  charges?: boolean | Prisma.Student$chargesArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StudentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -518,6 +606,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     account: Prisma.$AccountPayload<ExtArgs>
     enrollments: Prisma.$StudentEnrollmentPayload<ExtArgs>[]
+    charges: Prisma.$TuitionChargePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -920,6 +1009,7 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   account<T extends Prisma.AccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountDefaultArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   enrollments<T extends Prisma.Student$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  charges<T extends Prisma.Student$chargesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$chargesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionChargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1375,6 +1465,30 @@ export type Student$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.StudentEnrollmentScalarFieldEnum | Prisma.StudentEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * Student.charges
+ */
+export type Student$chargesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionCharge
+   */
+  select?: Prisma.TuitionChargeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionCharge
+   */
+  omit?: Prisma.TuitionChargeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionChargeInclude<ExtArgs> | null
+  where?: Prisma.TuitionChargeWhereInput
+  orderBy?: Prisma.TuitionChargeOrderByWithRelationInput | Prisma.TuitionChargeOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionChargeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionChargeScalarFieldEnum | Prisma.TuitionChargeScalarFieldEnum[]
 }
 
 /**

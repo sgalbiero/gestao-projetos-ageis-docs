@@ -1,32 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { type AdminCatalogOptionsResponse, type CreateStudentAccountRequest } from '@gestao/shared';
+import {
+  type AdminAccount,
+  type AdminAccountListQuery,
+  type AdminAccountListResponse,
+  type AdminCatalogOptionsResponse,
+  type CreateStudentAccountRequest,
+} from '@gestao/shared';
 
 import * as adminStudentsApi from '../../services/admin-students-api.js';
 import { userMessage } from '../../shared/errors/user-message.js';
 import { type Feedback } from '../../shared/feedback.js';
 
-const INITIAL_ACCOUNT_VERSION = 1;
+const INITIAL_ACCOUNT_QUERY: AdminAccountListQuery = { page: 1, pageSize: 20 };
 
 export function useAdminStudentController() {
   const [catalog, setCatalog] = useState<AdminCatalogOptionsResponse>();
   const [catalogError, setCatalogError] = useState<string>();
   const [catalogLoading, setCatalogLoading] = useState(true);
+  const [accounts, setAccounts] = useState<AdminAccountListResponse>();
+  const [accountsQuery, setAccountsQuery] = useState(INITIAL_ACCOUNT_QUERY);
+  const [accountsError, setAccountsError] = useState<string>();
+  const [accountsLoading, setAccountsLoading] = useState(true);
   const [createBusy, setCreateBusy] = useState(false);
   const [createFeedback, setCreateFeedback] = useState<Feedback>();
-  const [operationBusy, setOperationBusy] = useState<'disable' | 'reset'>();
-  const [operationFeedback, setOperationFeedback] = useState<Feedback>();
-  const [passwordReset, setPasswordReset] = useState<adminStudentsApi.PasswordResetGrant>();
-  const [recentAccount, setRecentAccount] = useState<{
-    id: string;
-    login: string;
-    name: string;
-    status: 'ACTIVE' | 'DISABLED';
-    version: number;
+  const [operationBusy, setOperationBusy] = useState<{
+    accountId: string;
+    action: 'disable' | 'reset';
   }>();
+  const [operationFeedback, setOperationFeedback] = useState<Feedback>();
+  const [passwordReset, setPasswordReset] = useState<
+    (adminStudentsApi.PasswordResetGrant & { accountId: string }) | undefined
+  >();
   const submission = useRef<{ fingerprint: string; key: string } | undefined>(undefined);
   const mounted = useRef(false);
   const catalogRequest = useRef(0);
+  const accountsRequest = useRef(0);
+  const accountsQueryRef = useRef(INITIAL_ACCOUNT_QUERY);
   const createInFlight = useRef(false);
 
   const refreshCatalog = useCallback(async () => {
@@ -37,35 +47,43 @@ export function useAdminStudentController() {
       const value = await adminStudentsApi.loadAdminCatalogOptions();
       if (mounted.current && request === catalogRequest.current) setCatalog(value);
     } catch (error) {
-      if (mounted.current && request === catalogRequest.current) {
+      if (mounted.current && request === catalogRequest.current)
         setCatalogError(userMessage(error));
-      }
     } finally {
       if (mounted.current && request === catalogRequest.current) setCatalogLoading(false);
     }
   }, []);
 
+  const refreshAccounts = useCallback(async (next?: AdminAccountListQuery) => {
+    const query = next ?? accountsQueryRef.current;
+    accountsQueryRef.current = query;
+    setAccountsQuery(query);
+    const request = ++accountsRequest.current;
+    setAccountsLoading(true);
+    setAccountsError(undefined);
+    try {
+      const value = await adminStudentsApi.loadAdminAccounts(query);
+      if (mounted.current && request === accountsRequest.current) setAccounts(value);
+    } catch (error) {
+      if (mounted.current && request === accountsRequest.current)
+        setAccountsError(userMessage(error));
+    } finally {
+      if (mounted.current && request === accountsRequest.current) setAccountsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     mounted.current = true;
-    const request = ++catalogRequest.current;
-    void adminStudentsApi
-      .loadAdminCatalogOptions()
-      .then((value) => {
-        if (mounted.current && request === catalogRequest.current) setCatalog(value);
-      })
-      .catch((error: unknown) => {
-        if (mounted.current && request === catalogRequest.current) {
-          setCatalogError(userMessage(error));
-        }
-      })
-      .finally(() => {
-        if (mounted.current && request === catalogRequest.current) setCatalogLoading(false);
-      });
+    queueMicrotask(() => {
+      void refreshCatalog();
+      void refreshAccounts();
+    });
     return () => {
       mounted.current = false;
       catalogRequest.current += 1;
+      accountsRequest.current += 1;
     };
-  }, []);
+  }, [refreshAccounts, refreshCatalog]);
 
   async function createStudent(input: CreateStudentAccountRequest) {
     if (createInFlight.current) return false;
@@ -77,26 +95,18 @@ export function useAdminStudentController() {
       submission.current = { fingerprint, key: crypto.randomUUID() };
     }
     try {
-      const created = await adminStudentsApi.createStudentAccount(input, submission.current.key);
+      await adminStudentsApi.createStudentAccount(input, submission.current.key);
       submission.current = undefined;
       if (mounted.current) {
-        setRecentAccount({
-          id: created.account.id,
-          login: input.login,
-          name: created.account.name,
-          status: 'ACTIVE',
-          version: INITIAL_ACCOUNT_VERSION,
-        });
+        setCreateFeedback({ severity: 'success', message: 'Conta de aluno criada.' });
         setPasswordReset(undefined);
         setOperationFeedback(undefined);
-        setCreateFeedback({ severity: 'success', message: 'Conta de aluno criada.' });
+        void refreshAccounts({ ...accountsQueryRef.current, page: 1 });
         return true;
       }
       return false;
     } catch (error) {
-      if (mounted.current) {
-        setCreateFeedback({ severity: 'error', message: userMessage(error) });
-      }
+      if (mounted.current) setCreateFeedback({ severity: 'error', message: userMessage(error) });
       return false;
     } finally {
       createInFlight.current = false;
@@ -104,41 +114,46 @@ export function useAdminStudentController() {
     }
   }
 
-  async function createPasswordReset() {
-    if (!recentAccount || operationBusy || recentAccount.status !== 'ACTIVE') return;
-    setOperationBusy('reset');
+  async function createPasswordReset(account: AdminAccount) {
+    if (operationBusy || account.status !== 'ACTIVE') return;
+    setOperationBusy({ accountId: account.id, action: 'reset' });
     setOperationFeedback(undefined);
     setPasswordReset(undefined);
     try {
-      const grant = await adminStudentsApi.createPasswordReset(recentAccount.id);
+      const grant = await adminStudentsApi.createPasswordReset(account.id);
       if (mounted.current) {
-        setPasswordReset(grant);
+        setPasswordReset({ ...grant, accountId: account.id });
         setOperationFeedback({
           severity: 'success',
           message: 'Reset criado. Entregue o token pelo canal externo autorizado.',
         });
       }
     } catch (error) {
-      if (mounted.current) {
-        setOperationFeedback({ severity: 'error', message: userMessage(error) });
-      }
+      if (mounted.current) setOperationFeedback({ severity: 'error', message: userMessage(error) });
     } finally {
       if (mounted.current) setOperationBusy(undefined);
     }
   }
 
-  async function disableRecentAccount() {
-    if (!recentAccount || operationBusy || recentAccount.status !== 'ACTIVE') return;
-    setOperationBusy('disable');
+  async function disableAccount(account: AdminAccount) {
+    if (operationBusy || account.status !== 'ACTIVE') return;
+    setOperationBusy({ accountId: account.id, action: 'disable' });
     setOperationFeedback(undefined);
     try {
-      await adminStudentsApi.disableAccount(recentAccount.id, recentAccount.version);
+      await adminStudentsApi.disableAccount(account.id, account.version);
       if (mounted.current) {
-        setRecentAccount({
-          ...recentAccount,
-          status: 'DISABLED',
-          version: recentAccount.version + 1,
-        });
+        setAccounts((current) =>
+          current
+            ? {
+                ...current,
+                items: current.items.map((item) =>
+                  item.id === account.id
+                    ? { ...item, status: 'DISABLED', version: item.version + 1 }
+                    : item,
+                ),
+              }
+            : current,
+        );
         setPasswordReset(undefined);
         setOperationFeedback({
           severity: 'success',
@@ -146,15 +161,17 @@ export function useAdminStudentController() {
         });
       }
     } catch (error) {
-      if (mounted.current) {
-        setOperationFeedback({ severity: 'error', message: userMessage(error) });
-      }
+      if (mounted.current) setOperationFeedback({ severity: 'error', message: userMessage(error) });
     } finally {
       if (mounted.current) setOperationBusy(undefined);
     }
   }
 
   return {
+    accounts,
+    accountsError,
+    accountsLoading,
+    accountsQuery,
     catalog,
     catalogError,
     catalogLoading,
@@ -162,11 +179,11 @@ export function useAdminStudentController() {
     createFeedback,
     createStudent,
     createPasswordReset,
-    disableRecentAccount,
+    disableAccount,
     operationBusy,
     operationFeedback,
     passwordReset,
-    recentAccount,
+    refreshAccounts,
     refreshCatalog,
   };
 }

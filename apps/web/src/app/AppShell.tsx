@@ -28,6 +28,7 @@ export type Page =
   | 'student-results'
   | 'student-attendance'
   | 'student-notices'
+  | 'student-billing'
   | 'classes'
   | 'professor-grades'
   | 'professor-attendance'
@@ -37,6 +38,7 @@ export type Page =
   | 'admin-accounts'
   | 'admin-academic'
   | 'admin-reports'
+  | 'admin-scholarships'
   | 'finance-billing'
   | 'finance-scholarships'
   | 'finance-reports'
@@ -70,6 +72,7 @@ const navigationItems: NavigationItem[] = [
   { page: 'student-results', label: 'Notas e resultados', icon: 'N', roles: ['STUDENT'] },
   { page: 'student-attendance', label: 'Faltas e frequência', icon: 'F', roles: ['STUDENT'] },
   { page: 'student-notices', label: 'Avisos', icon: 'A', roles: ['STUDENT'] },
+  { page: 'student-billing', label: 'Mensalidades', icon: 'M', roles: ['STUDENT'] },
   { page: 'classes', label: 'Turmas', icon: 'T', roles: ['PROFESSOR'] },
   { page: 'professor-grades', label: 'Lançamento de notas', icon: 'N', roles: ['PROFESSOR'] },
   { page: 'professor-attendance', label: 'Controle de faltas', icon: 'F', roles: ['PROFESSOR'] },
@@ -89,8 +92,8 @@ const navigationItems: NavigationItem[] = [
   { page: 'admin-accounts', label: 'Contas de alunos', icon: 'C', roles: ['ADMIN'] },
   { page: 'admin-academic', label: 'Estrutura acadêmica', icon: 'E', roles: ['ADMIN'] },
   { page: 'admin-reports', label: 'Acompanhamento', icon: 'R', roles: ['ADMIN'] },
+  { page: 'admin-scholarships', label: 'Bolsas', icon: 'B', roles: ['ADMIN'] },
   { page: 'finance-billing', label: 'Mensalidades', icon: 'M', roles: ['FINANCE'] },
-  { page: 'finance-scholarships', label: 'Bolsas e benefícios', icon: 'B', roles: ['FINANCE'] },
   { page: 'finance-reports', label: 'Acompanhamento', icon: 'R', roles: ['FINANCE'] },
   { page: 'about', label: 'Sobre', icon: 'i' },
 ];
@@ -99,7 +102,10 @@ export function AppShell({ children, identity, page, onNavigate }: AppShellProps
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const firstRender = useRef(true);
+  const focusDelayRef = useRef(0);
+  const restoreMobileMenuFocusRef = useRef(false);
   const drawerWidth = collapsed ? layoutTokens.drawerCollapsedWidth : layoutTokens.drawerWidth;
   const accessLabel = identity
     ? identity.role === 'ADMIN'
@@ -128,10 +134,18 @@ export function AppShell({ children, identity, page, onNavigate }: AppShellProps
       firstRender.current = false;
       return;
     }
-    mainRef.current?.focus();
+    const timeout = window.setTimeout(() => {
+      mainRef.current?.focus();
+    }, focusDelayRef.current);
+    focusDelayRef.current = 0;
+    return () => {
+      window.clearTimeout(timeout);
+    };
   }, [page]);
 
   function navigate(nextPage: Page) {
+    focusDelayRef.current = mobileOpen ? theme.transitions.duration.leavingScreen : 0;
+    restoreMobileMenuFocusRef.current = false;
     onNavigate(nextPage);
     setMobileOpen(false);
   }
@@ -316,9 +330,11 @@ export function AppShell({ children, identity, page, onNavigate }: AppShellProps
         >
           <Toolbar>
             <Button
+              ref={mobileMenuButtonRef}
               color="primary"
               aria-label="Abrir navegação"
-              onClick={() => {
+              onClick={(event) => {
+                event.currentTarget.blur();
                 setMobileOpen(true);
               }}
               sx={{ minWidth: 42, px: 1, mr: 1 }}
@@ -334,9 +350,17 @@ export function AppShell({ children, identity, page, onNavigate }: AppShellProps
           variant="temporary"
           open={mobileOpen}
           onClose={() => {
+            restoreMobileMenuFocusRef.current = true;
             setMobileOpen(false);
           }}
-          ModalProps={{ keepMounted: true }}
+          ModalProps={{
+            keepMounted: true,
+            onTransitionExited: () => {
+              if (!restoreMobileMenuFocusRef.current) return;
+              restoreMobileMenuFocusRef.current = false;
+              mobileMenuButtonRef.current?.focus();
+            },
+          }}
           sx={{
             display: { md: 'none' },
             '& .MuiDrawer-paper': { width: layoutTokens.drawerWidth, border: 0 },

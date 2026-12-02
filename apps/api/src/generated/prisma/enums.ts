@@ -44,3 +44,29 @@ export const AccountStatus = {
 } as const
 
 export type AccountStatus = (typeof AccountStatus)[keyof typeof AccountStatus]
+
+
+export const ScholarshipScope = {
+  COURSE: 'COURSE',
+  CHARGE: 'CHARGE'
+} as const
+
+export type ScholarshipScope = (typeof ScholarshipScope)[keyof typeof ScholarshipScope]
+
+
+export const ScholarshipStatus = {
+  ACTIVE: 'ACTIVE',
+  REVOKED: 'REVOKED'
+} as const
+
+export type ScholarshipStatus = (typeof ScholarshipStatus)[keyof typeof ScholarshipStatus]
+
+
+export const TuitionChargeStatus = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  CANCELLED: 'CANCELLED',
+  SCHOLARSHIP_EXEMPT: 'SCHOLARSHIP_EXEMPT'
+} as const
+
+export type TuitionChargeStatus = (typeof TuitionChargeStatus)[keyof typeof TuitionChargeStatus]
