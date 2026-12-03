@@ -1,6 +1,6 @@
 # Especificação da plataforma
 
-> Identificador: DOC-007 | Versão: 0.4 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-007 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-12-02
 
 ## Origem e limites
 
@@ -46,7 +46,7 @@ Aceite proposto AC02: avaliação sem nota aparece pendente; outra com zero apar
 | R02.9 | DEC-P05 SUPERSEDED; R1-DEC05: somar 25/30/35 + 10. Interdisciplinar ocorre entre etapas 2 e 3 e tem nota única compartilhada por todas as disciplinas do período; não duplicar a nota em cópias independentes |
 | R02.10 | R1-DEC06: professor revisa e publica explicitamente, em até sete dias corridos; atraso sinalizado, publicação tardia auditada permitida. Hora/fuso, publicação parcial e responsável por publicar a nota interdisciplinar compartilhada ainda exigem contrato |
 
-Exemplo fictício do piloto: 15/25 + 18/30 + 21/35 + 6/10 = 60/100 atinge o mínimo por nota. Rejeitar 26 na etapa de 25, 36 na etapa de 35 e 11 na interdisciplinar. A mesma nota interdisciplinar de 6 aparece no cálculo de todas as disciplinas do período, sem somá-la duas vezes na mesma disciplina. Aprovação final depende também da política de frequência/recuperação ainda ausente. Pendências e resultado parcial devem ser distinguíveis, sem reprovação final antecipada. AC-P03/04 do piloto detalham cenários planejados; nenhum foi executado.
+Exemplo fictício do piloto: 15/25 + 18/30 + 21/35 + 6/10 = 60/100 atinge o mínimo por nota. Rejeitar 26 na etapa de 25, 36 na etapa de 35 e 11 na interdisciplinar. A mesma nota interdisciplinar de 6 aparece no cálculo de todas as disciplinas do período, sem somá-la duas vezes na mesma disciplina. Aprovação final depende também da política de frequência/recuperação ainda ausente. Pendências e resultado parcial devem ser distinguíveis, sem reprovação final antecipada. AC-P03/04 preservam os critérios; o estado de execução fica na [matriz de validação](../07-QUALITY/VALIDATION.md).
 
 ### R03 / F03 — Mensalidades
 
@@ -80,6 +80,6 @@ Aceite proposto AC03: cobrança fictícia de R$ 100 com desconto monetário de R
 | RNF-05 | Restaurar cópia fictícia em ≤ 2 h; perda máxima proposta de 7 dias no piloto | Backup semanal e teste de restauração; T08; inadequação a produção exige revisar Q08, frequência e custos |
 | RNF-06 | Nenhum segredo/dado pessoal real em prompts, exemplos ou evidências versionadas | Revisão de pacote e logs; política de retenção/localização em Q05/Q07; T03/T07 |
 
-Sem meta de disponibilidade de produção assumida. Concorrência, duplicidade de confirmação e validação monetária precisam dos contratos propostos em [plan](../03-ARCHITECTURE/plan.md). A aprovação dos contratos e políticas antecede implementação. Parâmetros acadêmicos em aberto bloqueiam os cálculos dependentes; documentação e exemplos fictícios podem evoluir.
+Sem meta de disponibilidade de produção assumida. Concorrência acadêmica, confirmação financeira única e validação monetária foram aprovadas e implementadas no recorte do piloto; ampliações continuam sujeitas aos contratos e aprovações protegidas. Carga, restauração, operação externa e acessibilidade formal permanecem sem aceite. Frequência, recuperação e reprovação completa ficam fora do piloto e bloqueiam somente cálculos futuros que dependam dessas regras.
 
-Histórico: 2026-11-19 — v0.4 aprovações da R1 e regra interdisciplinar compartilhada; v0.1 consolidação inicial; v0.2 regras da fonte, exceções, aceites e RNFs mensuráveis propostos; v0.3 requisitos do piloto confirmados pelo usuário, divisão provisória pesquisada e pendências preservadas.
+Histórico: 2026-12-02 — v0.5 estado de execução e limites do recorte reconciliados com as decisões implementadas; 2026-11-19 — v0.4 aprovações da R1 e regra interdisciplinar compartilhada; v0.1 consolidação inicial; v0.2 regras da fonte, exceções, aceites e RNFs mensuráveis propostos; v0.3 requisitos do piloto confirmados pelo usuário, divisão provisória pesquisada e pendências preservadas.

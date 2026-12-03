@@ -1,6 +1,6 @@
 # Índice da documentação
 
-> Identificador: DOC-004 | Versão: 1.2 | Status: DRAFT | Atualização: 2026-11-29
+> Identificador: DOC-004 | Versão: 1.3 | Status: DRAFT | Atualização: 2026-12-02
 
 | Documento | Uso |
 | --- | --- |
@@ -8,6 +8,7 @@
 | [Quickstart](QUICKSTART.md), [bootstrap](AGENT_BOOTSTRAP.md), [estado](PROJECT_STATUS.md), [registro](PROJECT_REGISTRY.md) | Entrada, continuidade, capacidades e referências |
 | [Guia de instalação e continuidade](CONTINUATION_GUIDE.md) | Dependências, PostgreSQL, `.env`, migrations, validação e retomada por outro integrante |
 | [Prompts de setup e continuidade](PROMPTS_SETUP_AND_CONTINUATION.md) | Prompts reutilizáveis para configurar ambiente local e retomar implementação |
+| [Checklist de notas e professores](NOTES_AND_PROFESSORS_CHECKLIST.md) | Execução incremental, evidências e itens para revisão final do usuário |
 | [Prontidão para implementação](IMPLEMENTATION_READINESS.md) | Lacunas, análise DESIGN.md/UI, reuso, jornadas por perfil e perguntas para fornecer regras |
 | [Prontidão para começar hoje](START_TODAY.md) | Veredito, decisões mínimas, primeira fatia segura e bloqueios de produção |
 | [Prompt executável de implementação](IMPLEMENTATION_QUICKSTART_PROMPT.md) | Preflight, scaffold, primeira fatia, verificação e handoff controlados |
@@ -20,7 +21,7 @@
 | [Evolução do template](TEMPLATE_EVOLUTION.md) | Rules/skills, cópia e aceite |
 | [Decisões aprovadas da R1](../09-GOVERNANCE/R1_APPROVED_DECISIONS.md) | R1-DEC01–08, aprovação explícita, equipe conjunta e nota interdisciplinar compartilhada |
 | [Decisões aprovadas da fundação](../09-GOVERNANCE/FOUNDATION_APPROVED_DECISIONS.md) | FND-DEC01–07: monorepo, sessão, bootstrap, API, dados, campos mínimos e revisão |
-| [Decisões aprovadas de implementação](../09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md) | IMP-DEC01–20: direção técnica, segurança, frontend, acadêmico, administração, concorrência, financeiro, consultas e renomeação administrativa de turmas |
+| [Decisões aprovadas de implementação](../09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md) | IMP-DEC01–22: direção técnica, segurança, frontend, acadêmico, administração, concorrência, financeiro, consultas, Prova F e distribuição docente |
 | [R1](../10-DELIVERIES/R1.md) | Lacunas, revisão e incrementos acadêmicos |
 | [PDF da R1](../../output/pdf/R1_Plataforma_Estudantil.pdf) | Síntese de oito páginas para revisão, com decisões aprovadas e pendências explícitas |
 | [Opções para fechar a R1](../10-DELIVERIES/R1_DECISION_OPTIONS.md) | Caminhos A/B/C, pacote F1–F8, alternativas e informações humanas faltantes para a entrega |
@@ -35,7 +36,7 @@
 | [Tarefas e releases](../09-GOVERNANCE/tasks.md) | Dependências e horas por papel/semana |
 | [Planning JSON](../09-GOVERNANCE/planning.json) e [cálculo](../../scripts/planning_report.py) | Fonte editável e reprodução numérica |
 | [Custos](../08-OPERATIONS/COSTS.md) | Catálogo, hipóteses, construção/operação e sensibilidade |
-| [Validação](../07-QUALITY/VALIDATION.md) | Casos de produto/harness não executados |
+| [Validação](../07-QUALITY/VALIDATION.md) | Casos de produto/harness, estado `PASS`/`PARTIAL`/`NOT_RUN` e critérios de liberação |
 | [Gates de qualidade](../07-QUALITY/QUALITY_GATES.md) | Definition of Ready/Done, revisão, regressão e rastreabilidade |
 | [Baseline de segurança](../07-QUALITY/SECURITY_BASELINE.md) | Ameaças, matriz de autorização, decisões protegidas, controles e abusos |
 | [Política operacional](../08-OPERATIONS/OPERATIONS_POLICY.md) | Ambientes, segredos, dependências, migrations, deploy e incidentes |
@@ -54,4 +55,4 @@
 
 Em divergência, consulte a fonte e registre conflito; não modifique original para adequá-lo à proposta. Fontes externas e datas ficam junto às afirmações em seleção/custos/template.
 
-Histórico: 2026-11-29 — v1.2 prompts reutilizáveis para setup local e continuidade; 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.
+Histórico: 2026-12-02 — v1.3 checklist de notas e professores e IMP-DEC22; 2026-11-29 — v1.2 prompts reutilizáveis para setup local e continuidade; 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.

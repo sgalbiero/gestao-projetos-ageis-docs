@@ -14,7 +14,7 @@ export function ProfessorClassesShortcut({
       title={role === 'COORDINATOR' ? 'Coordenação acadêmica' : 'Turmas e lançamentos'}
       description={
         role === 'COORDINATOR'
-          ? 'Consulte as turmas do curso e publique a nota interdisciplinar.'
+          ? 'Consulte as turmas do curso e publique a Prova F interdisciplinar.'
           : 'Consulte seus vínculos e registre notas ou faltas dos alunos.'
       }
       accent

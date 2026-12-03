@@ -19,13 +19,13 @@ const database = new PrismaClient({
 });
 
 const expectedProfessors = [
-  'anderson@example.com',
-  'hilton@example.com',
-  'saulo@example.com',
-  'felipe@example.com',
-  'igor@example.com',
-  'jhones@example.com',
-];
+  { name: 'Anderson', login: 'anderson@example.com', subjectCode: 'MAT-DIS' },
+  { name: 'Hilton', login: 'hilton@example.com', subjectCode: 'ECO' },
+  { name: 'Saulo', login: 'saulo@example.com', subjectCode: 'IHC' },
+  { name: 'Felipe de Paula', login: 'felipe@example.com', subjectCode: 'POO-II' },
+  { name: 'Igor', login: 'igor@example.com', subjectCode: 'GP' },
+  { name: 'Jhones', login: 'jhones@example.com', subjectCode: 'REDES' },
+] as const;
 const expectedStudents = [
   'joao.augusto@example.com',
   'joao.victor@example.com',
@@ -99,14 +99,22 @@ async function validate() {
 
   const scheduleByWeekday = new Map<number, { startsAt: Date; endsAt: Date }[]>();
   const weeklyMinutes: Record<string, number> = {};
+  const professorBySubject = new Map<string, (typeof expectedProfessors)[number]>(
+    expectedProfessors.map((professor) => [professor.subjectCode, professor]),
+  );
   for (const offering of classGroup.offerings) {
     assert(
       offering.assignments.length === 1,
       `${offering.subject.name} deve possuir um professor.`,
     );
+    const assignment = offering.assignments[0];
+    assert(assignment, `${offering.subject.name} deve possuir um professor.`);
+    const expectedProfessor = professorBySubject.get(offering.subject.code);
+    assert(expectedProfessor, `Professor esperado ausente para ${offering.subject.name}.`);
     assert(
-      offering.assignments[0]?.professor.account.loginNormalized === coordinatorLogin,
-      `${offering.subject.name} deve estar centralizada na conta principal de Felipe.`,
+      assignment.professor.account.loginNormalized === expectedProfessor.login &&
+        assignment.professor.account.name === expectedProfessor.name,
+      `${offering.subject.name} deve estar associada a ${expectedProfessor.name}.`,
     );
     weeklyMinutes[offering.subject.code] = offering.schedules.reduce(
       (total, schedule) => total + minutes(schedule.startsAt, schedule.endsAt),
@@ -134,25 +142,32 @@ async function validate() {
   }
 
   const service = new PrismaAccessService(database, configuration.LOGIN_HMAC_KEY);
-  for (const login of expectedProfessors) {
+  for (const definition of expectedProfessors) {
     const account = await database.account.findUnique({
-      where: { loginNormalized: login },
-      select: { id: true, role: true, roles: true, status: true },
+      where: { loginNormalized: definition.login },
+      select: { id: true, name: true, role: true, roles: true, status: true },
     });
-    assert(account, `Conta docente ausente para ${login}.`);
-    assert(account.roles.includes(Role.PROFESSOR), `Papel docente ausente para ${login}.`);
-    assert(account.status === 'ACTIVE', `Conta docente inativa para ${login}.`);
+    assert(account, `Conta docente ausente para ${definition.login}.`);
+    assert(account.name === definition.name, `Nome docente inválido para ${definition.login}.`);
+    assert(
+      account.roles.includes(Role.PROFESSOR),
+      `Papel docente ausente para ${definition.login}.`,
+    );
+    assert(account.status === 'ACTIVE', `Conta docente inativa para ${definition.login}.`);
     const classes = await service.getProfessorClasses(account.id, 'PROFESSOR');
-    assert(classes.status === 'ok', `Consulta docente indisponível para ${login}.`);
-    if (login === coordinatorLogin) {
-      assert(classes.value.length === 1, `${login} deve visualizar uma turma.`);
-      const professorClass = classes.value[0];
-      assert(professorClass, `${login} deve visualizar uma turma.`);
-      assert(professorClass.subjects.length === 6, `${login} deve visualizar seis disciplinas.`);
-      assert(professorClass.students.length === 7, `${login} deve visualizar sete alunos.`);
-    } else {
-      assert(classes.value.length === 0, `${login} não deve manter oferta ativa da demonstração.`);
-    }
+    assert(classes.status === 'ok', `Consulta docente indisponível para ${definition.login}.`);
+    assert(classes.value.length === 1, `${definition.login} deve visualizar uma turma.`);
+    const professorClass = classes.value[0];
+    assert(professorClass, `${definition.login} deve visualizar uma turma.`);
+    assert(
+      professorClass.subjects.length === 1 &&
+        professorClass.subjects[0]?.code === definition.subjectCode,
+      `${definition.login} deve visualizar somente ${definition.subjectCode}.`,
+    );
+    assert(
+      professorClass.students.length === 7,
+      `${definition.login} deve visualizar sete alunos.`,
+    );
   }
 
   for (const login of expectedStudents) {
@@ -295,7 +310,7 @@ async function validate() {
         period: classGroup.period.code,
         classGroup: classGroup.code,
         subjects: classGroup.offerings.length,
-        activeDemoProfessors: 1,
+        activeDemoProfessors: expectedProfessors.length,
         students: classGroup.enrollments.length,
         academicTerms: terms.map((term) => term.code),
         coordinator: {

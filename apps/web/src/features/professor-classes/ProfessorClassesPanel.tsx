@@ -46,10 +46,10 @@ export function ProfessorClassesPanel({
     <Stack spacing={3}>
       <PageHeader
         eyebrow={role === 'COORDINATOR' ? 'Área da coordenação' : 'Área do professor'}
-        title={role === 'COORDINATOR' ? 'Nota interdisciplinar' : 'Turmas'}
+        title={role === 'COORDINATOR' ? 'Prova F interdisciplinar' : 'Turmas'}
         description={
           role === 'COORDINATOR'
-            ? 'Consulte as turmas do curso e publique a avaliação interdisciplinar.'
+            ? 'Consulte as turmas do curso e publique a Prova F interdisciplinar.'
             : 'Consulte suas disciplinas e registre notas ou faltas dos alunos vinculados.'
         }
       />

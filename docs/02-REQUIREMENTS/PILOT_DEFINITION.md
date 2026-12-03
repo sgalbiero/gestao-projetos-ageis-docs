@@ -1,6 +1,6 @@
 # Piloto acadêmico funcional — decisões e propostas
 
-> Identificador: DOC-020 | Versão: 0.2 | Status: DRAFT | Atualização: 2026-11-19
+> Identificador: DOC-020 | Versão: 0.3 | Status: DRAFT | Atualização: 2026-12-02
 
 ## Atualização aprovada para a R1
 
@@ -39,13 +39,17 @@ Esta amostra documental não permite calcular uma média representativa das facu
 
 ### Modelo vigente de notas
 
-| Etapa | Máximo | Exemplo fictício |
-| --- | ---: | ---: |
-| 1 | 25 | 15 |
-| 2 | 30 | 18 |
-| Interdisciplinar, entre 2 e 3 | 10 | 6 |
-| 3 | 35 | 21 |
-| Total | 100 | 60 |
+| Etapa | Composição máxima | Máximo | Exemplo fictício |
+| --- | --- | ---: | ---: |
+| 1 | Atividade em sala 5 + prova 15 + interdisciplinar 5 | 25 | 15 |
+| 2 | Atividade em sala 5 + prova 15 + interdisciplinar 10 | 30 | 18 |
+| Prova F interdisciplinar, entre 2 e 3 | Nota única aplicada a todas as matérias | 10 | 6 |
+| 3 | Atividade em sala 10 + prova 25 | 35 | 21 |
+| Total | Soma das quatro linhas | 100 | 60 |
+
+O contrato vigente persiste uma nota consolidada para cada linha da tabela. A composição interna
+define os limites e pode ser apresentada na interface, mas não autoriza inventar notas obtidas por
+atividade ou prova sem modelagem e contrato adicionais.
 
 O resultado por nota é a soma das três etapas e da nota interdisciplinar compartilhada; não se divide o total por três e não se calcula uma média entre disciplinas para aprovar cada matéria. O exemplo atinge o mínimo acadêmico informado pelo usuário. A aprovação final completa depende também da regra de frequência e de eventuais recuperações, ainda não definidas. Enquanto existirem avaliações pendentes, o sistema deve distinguir resultado parcial de resultado final; não converter pendência em zero nem declarar reprovação definitiva antecipadamente.
 
@@ -113,17 +117,13 @@ Registrar em lote não muda o princípio de persistir lançamentos por aluno/dat
 
 ### Bolsas e mensalidades fictícias
 
-Capacidades confirmadas: admin concede percentual até 100% para o curso todo ou para mensalidade específica; financeiro faz confirmação manual; aluno consulta. Proposta de modelo: benefício associado ao vínculo do aluno com o curso e vigência, ou associado a uma competência; mensalidade guarda valor original, benefícios aplicados, valor final e histórico, mesmo quando zero.
+IMP-DEC17 resolveu o recorte financeiro do piloto: administrador concede bolsa por curso com vigência ou por mensalidade aberta; prevalece o maior percentual elegível, 100% produz `Isento por bolsa` e snapshots existentes não são recalculados. Revogação por curso afeta somente cobranças futuras. O financeiro cria cobrança manual, cancela com justificativa e confirma pagamento fictício uma única vez; pagamento e cancelamento são terminais e não há estorno nesta fatia. Vencimento usa a data civil de São Paulo. Aluno consulta somente as próprias cobranças.
 
-Exemplos fictícios com um único benefício, sem presumir acumulação: mensalidade de R$ 1.000 e bolsa de 50% resulta em R$ 500; bolsa de 100% resulta em R$ 0. A bolsa integral deve poder ser demonstrada, sem criar recebimento de dinheiro inexistente. **Proposta pendente:** situação “Isento por bolsa”, distinta de “Pago”; não acrescentar o estado em código antes de aprovar as transições. O status antigo de quatro situações não resolve sozinho esse caso.
+Essas operações usam versão observada, idempotência, autorização por papel/vínculo, auditoria e transação. Ampliações como estorno, recálculo retroativo, combinação adicional de benefícios ou integração de pagamento continuam fora do piloto e exigem nova decisão protegida.
 
-Para benefício por curso, a cobertura de parcelas futuras ao longo da vigência é a interpretação proposta; não se exige gerar todas as mensalidades do curso de uma só vez. Definir se altera parcelas já emitidas, vencidas ou pagas; não recalcular histórico financeiro silenciosamente. Para cada benefício, registrar concedente, percentual, alcance, vigência e motivo conforme campos a confirmar.
+## Critérios de demonstração e estado
 
-Ainda precisam de escolha: bolsa e desconto acumulam, substituem-se ou vale o mais vantajoso? Percentual por mensalidade pode reduzir uma bolsa já atribuída? Financeiro pode conceder qual desconto? O que ocorre com bolsa integral e parcela já paga? Como cancelar/reverter e qual arredondamento usar? Nenhuma combinação foi implementada. Confirmação fictícia deve persistir e ser auditada; texto “demonstração” não substitui operação real no banco.
-
-## Critérios de demonstração a detalhar
-
-Os cenários abaixo são planejados e não executados. Condições dependentes de proposta precisam ser confirmadas antes do teste correspondente. IDs AC-P não alteram a contagem dos casos TEST existentes.
+Os cenários abaixo preservam os critérios de demonstração aprovados. A execução atual é parcial ou integral conforme a matriz em [validação](../07-QUALITY/VALIDATION.md); inspeção final, revisão independente e gates de release continuam separados. IDs AC-P não alteram a contagem dos casos TEST existentes.
 
 | ID / rastreabilidade | Demonstração esperada |
 | --- | --- |
@@ -135,12 +135,12 @@ Os cenários abaixo são planejados e não executados. Condições dependentes d
 | AC-P06 / DEC-P07, R03, T06-F | Admin concede 50% ao vínculo do curso e 100% em uma competência de exemplo separada; valores finais corretos, demais competências preservadas e histórico auditado; aplicação depende da política de acumulação/vigência aprovada |
 | AC-P07 / DEC-P01, RNF-01/02 | Percurso com quatro contas fictícias demonstra isolamento, persistência, validações e negativas de acesso; somente os dados financeiros são fictícios, não a execução das permissões |
 
-“100% funcional” deve ser verificado contra escopo e critérios acordados, sem atalhos como menu de troca de papel em lugar de login, estados fixos em tela ou dados que desaparecem ao recarregar. Proposta de primeira demonstração: admin cadastra contas/vínculos → professor lança faltas/notas → aluno consulta → admin concede bolsa → financeiro confirma parcela devida → aluno consulta novamente. Não é evidência de que esses passos já foram executados.
+“100% funcional” deve ser verificado contra escopo e critérios acordados, sem atalhos como menu de troca de papel em lugar de login, estados fixos em tela ou dados que desaparecem ao recarregar. O percurso integrado de referência continua sendo: admin cadastra contas/vínculos → professor lança faltas/notas → aluno consulta → admin concede bolsa → financeiro confirma parcela devida → aluno consulta novamente. A execução técnica distribuída desses passos não substitui o percurso final, a revisão independente e o aceite nominal sobre a mesma versão.
 
 ## Pendências para a próxima rodada
 
-Priorizar primeiro a escolha técnica/visual; depois detalhar acesso/cadastros, notas e financeiro em rodadas pequenas. Questões críticas remanescentes: unidade e limite de faltas; semântica do lote; período letivo e avaliações por etapa; publicação/atraso; acumulação/vigência de benefícios; cobrança zero; matriz final de acesso e bootstrap. Quantidade de instituições/unidades, recuperação, política de histórico e operação ainda não foram confirmadas.
+O recorte técnico/visual, acesso, cadastros mínimos, lote, notas/publicação e financeiro fictício foram decididos e implementados nos limites das decisões aprovadas. Permanecem: inspeção autenticada da composição final de notas/professores, revisão técnica/segurança independente, matriz nominal de SEC/ABUSE, carga e acessibilidade formais, backup/restore, harness/modelos, CI/deploy, operação externa e aprovador de release. Quantidade de instituições/unidades, tamanho do piloto externo, recuperação, frequência/reprovação e política pós-piloto continuam fora do recorte ou sem confirmação institucional.
 
 Impacto em [tarefas](../09-GOVERNANCE/tasks.md) e [custos](../08-OPERATIONS/COSTS.md): a baseline de 148 h continua disponível como cenário anterior; não prova cobertura de telas administrativas, lote, publicação e bolsas agora esclarecidos. Não houve reestimativa nem aprovação de novo orçamento. O [diagnóstico anterior](../00-QUICKSTART/IMPLEMENTATION_READINESS.md) permanece histórico; este documento resolve parte de suas perguntas sem encerrar todas as lacunas.
 
-Histórico: 2026-11-19 — v0.2 registro atualizado de aprovações; requisitos confirmados pelo usuário, referência provisória 30/30/40 pesquisada, proposta visual e comparação técnica, jornadas e aceites para lapidação do piloto.
+Histórico: 2026-12-02 — v0.3 critérios e pendências reconciliados com IMP-DEC17/22 e com a matriz de validação; 2026-11-19 — v0.2 registro atualizado de aprovações; requisitos confirmados pelo usuário, referência provisória 30/30/40 pesquisada, proposta visual e comparação técnica, jornadas e aceites para lapidação do piloto.

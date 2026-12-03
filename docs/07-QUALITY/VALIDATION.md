@@ -1,8 +1,8 @@
 # Plano de validação e critérios de liberação
 
-> Identificador: DOC-010 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-11-25
+> Identificador: DOC-010 | Versão: 0.6 | Status: DRAFT | Atualização: 2026-12-02
 
-**Casos de produto e harness não executados.** As verificações documentais reais são registradas separadamente em [evidências documentais](DOCUMENTATION_CHECKS.md). Simulação não demonstra aplicação, integração, sandbox nem qualidade dos modelos.
+Parte dos casos de produto já possui evidência automatizada, PostgreSQL e inspeção autenticada; harness de modelos, carga, restauração e gate formal de release continuam sem execução. As verificações documentais ficam em [evidências documentais](DOCUMENTATION_CHECKS.md). Simulação ou teste isolado não substitui a evidência específica de cada caso.
 
 | ID / vínculo | Entrada e resultado esperado | Método / responsável proposto |
 | --- | --- | --- |
@@ -24,11 +24,23 @@
 | TEST-016 / RNF-03/04, T07 | Carga fictícia e percurso por teclado descritos na spec: medir p95, erro, foco, rótulos e mensagens | Carga 5 min + revisão manual / Platform e Produto |
 | TEST-017 / RNF-05, T08 | Restaurar backup fictício, conferir registros e versão, medir tempo e perda potencial | Ensaio separado ≤ 2 h, RPO proposto 7 dias / Platform |
 
+## Estado observado da baseline em 02/12/2026
+
+| Casos | Estado | Evidência e limite |
+| --- | --- | --- |
+| TEST-002/003/005/009/011/012/013 | `PASS` técnico | Suíte API 49/49 e web 29/29, contratos/OpenAPI, harnesses PostgreSQL acadêmico/financeiro e negativas transacionais registrados no estado do projeto. Ainda requerem revisão humana independente para gate de release |
+| TEST-001/004/008/010 | `PARTIAL` | Totais, isolamento, limites, rastreabilidade documental e rollback foram exercitados, mas os exemplos literais ou todos os módulos previstos pelo caso não possuem um único registro formal que feche o ID inteiro |
+| TEST-006/007/014/015 | `NOT_RUN` | Harness, orçamento, retomada, permissões e ensaios dos modelos não foram executados/homologados |
+| TEST-016 | `PARTIAL` | Teclado, foco e responsividade receberam testes e inspeções; carga de 5 minutos, p95 e aceite formal de acessibilidade não foram medidos |
+| TEST-017 | `NOT_RUN` | Backup e restauração fictícia ainda não foram ensaiados |
+
+`PASS` técnico não significa G3/G4. A liberação continua dependente de revisão independente, ambiente autorizado, recuperação demonstrada, aprovador nominal e observabilidade.
+
 Os oito primeiros casos preservam a cobertura mínima da Parte 2 p. 7: três de produto, dois de autorização, dois de falha/limite e um de rastreabilidade. Os demais refinam riscos; não representam horas somadas além das alocações de T03/T05/T06/T07/T08.
 
-Refinamentos confirmados pelo usuário exigem os cenários adicionais AC-P01–07 em [definição do piloto](../02-REQUIREMENTS/PILOT_DEFINITION.md): administração em tela, lote, etapas, publicação, confirmação fictícia, bolsas e percurso dos quatro perfis. Todos NOT_RUN; detalhes pendentes não contam como aceite. Os 17 IDs TEST são a baseline do plano, não cobertura suficiente demonstrada do piloto ampliado; integrar os novos cenários e reestimar antes da execução. “100% funcional” será avaliado pelo escopo/aceites acordados e persistência real, não por telas fixas ou pagamento real.
+Refinamentos confirmados pelo usuário exigem os cenários adicionais AC-P01–07 em [definição do piloto](../02-REQUIREMENTS/PILOT_DEFINITION.md): administração em tela, lote, etapas, publicação, confirmação fictícia, bolsas e percurso dos quatro perfis. AC-P01–06 possuem cobertura técnica parcial ou integral distribuída entre API, PostgreSQL e UI; AC-P07 permanece parcial porque o percurso integrado final, a revisão independente e o aceite nominal não foram registrados sobre a mesma versão. Os 17 IDs TEST continuam sendo a baseline histórica, não cobertura suficiente isolada do piloto ampliado. “100% funcional” será avaliado pelo escopo/aceites acordados e persistência real, não por telas fixas ou pagamento real.
 
-A cobertura funcional foi consolidada em [UC-01–12 e EX-01–10](../02-REQUIREMENTS/USE_CASES_AND_EXCEPTIONS.md). A revisão de segurança acrescentou [SEC-01–12 e ABUSE-01–12](SECURITY_BASELINE.md). Esses identificadores complementam, mas não aumentam artificialmente a baseline histórica de 17 casos `TEST`; devem ser convertidos em testes executáveis e associados ao ambiente/versão quando a fundação existir. Todos permanecem `NOT_RUN`.
+A cobertura funcional foi consolidada em [UC-01–12 e EX-01–10](../02-REQUIREMENTS/USE_CASES_AND_EXCEPTIONS.md). A revisão de segurança acrescentou [SEC-01–12 e ABUSE-01–12](SECURITY_BASELINE.md). Há regressões de autorização, validação, CSRF/origem, idempotência, concorrência e isolamento, mas ainda falta uma matriz nominal que relacione cada `SEC`/`ABUSE` ao teste, ambiente e resultado. Portanto, não declarar todos como `PASS` nem manter a afirmação global de que todos estão `NOT_RUN`.
 
 ## Gates propostos
 
@@ -45,4 +57,4 @@ Para cada caso: ID, requisito/tarefa/release, ambiente e versão/hash da spec/ba
 
 Definition of Done proposta: aceite verificável, testes e revisão pertinentes, nenhum bloqueio crítico, contratos/spec/tarefas/custos sincronizados e recuperação preparada. Falta de requisito/aprovação mantém o item bloqueado.
 
-Histórico: 2026-11-25 — v0.5 ligação aos casos de uso, exceções, controles e abusos da auditoria; 2026-11-19 — v0.4 exemplo substituído pela regra aprovada e nota compartilhada; v0.1 oito casos; v0.2 casos ampliados, gates, formato de evidência e limites; v0.3 exemplo acadêmico provisório e ligação aos cenários do piloto, ainda não executados.
+Histórico: 2026-12-02 — v0.6 estado observado da baseline reconciliado com as evidências técnicas e pendências de release; 2026-11-25 — v0.5 ligação aos casos de uso, exceções, controles e abusos da auditoria; 2026-11-19 — v0.4 exemplo substituído pela regra aprovada e nota compartilhada; v0.1 oito casos; v0.2 casos ampliados, gates, formato de evidência e limites; v0.3 exemplo acadêmico provisório e ligação aos cenários do piloto, ainda não executados.

@@ -27,21 +27,15 @@ export type Page =
   | 'subject-detail'
   | 'student-results'
   | 'student-attendance'
-  | 'student-notices'
   | 'student-billing'
   | 'classes'
   | 'professor-grades'
   | 'professor-attendance'
-  | 'coordinator-courses'
-  | 'coordinator-results'
   | 'coordinator-interdisciplinary'
   | 'admin-accounts'
   | 'admin-academic'
-  | 'admin-reports'
   | 'admin-scholarships'
   | 'finance-billing'
-  | 'finance-scholarships'
-  | 'finance-reports'
   | 'about';
 
 interface AppShellProps {
@@ -71,30 +65,20 @@ const navigationItems: NavigationItem[] = [
   { page: 'subjects', label: 'Matérias', icon: 'M', roles: ['STUDENT'] },
   { page: 'student-results', label: 'Notas e resultados', icon: 'N', roles: ['STUDENT'] },
   { page: 'student-attendance', label: 'Faltas e frequência', icon: 'F', roles: ['STUDENT'] },
-  { page: 'student-notices', label: 'Avisos', icon: 'A', roles: ['STUDENT'] },
   { page: 'student-billing', label: 'Mensalidades', icon: 'M', roles: ['STUDENT'] },
   { page: 'classes', label: 'Turmas', icon: 'T', roles: ['PROFESSOR'] },
   { page: 'professor-grades', label: 'Lançamento de notas', icon: 'N', roles: ['PROFESSOR'] },
   { page: 'professor-attendance', label: 'Controle de faltas', icon: 'F', roles: ['PROFESSOR'] },
-  { page: 'coordinator-courses', label: 'Curso e turmas', icon: 'C', roles: ['COORDINATOR'] },
-  {
-    page: 'coordinator-results',
-    label: 'Acompanhamento de notas',
-    icon: 'N',
-    roles: ['COORDINATOR'],
-  },
   {
     page: 'coordinator-interdisciplinary',
-    label: 'Nota interdisciplinar',
+    label: 'Prova F interdisciplinar',
     icon: 'I',
     roles: ['COORDINATOR'],
   },
   { page: 'admin-accounts', label: 'Contas de alunos', icon: 'C', roles: ['ADMIN'] },
   { page: 'admin-academic', label: 'Estrutura acadêmica', icon: 'E', roles: ['ADMIN'] },
-  { page: 'admin-reports', label: 'Acompanhamento', icon: 'R', roles: ['ADMIN'] },
   { page: 'admin-scholarships', label: 'Bolsas', icon: 'B', roles: ['ADMIN'] },
   { page: 'finance-billing', label: 'Mensalidades', icon: 'M', roles: ['FINANCE'] },
-  { page: 'finance-reports', label: 'Acompanhamento', icon: 'R', roles: ['FINANCE'] },
   { page: 'about', label: 'Sobre', icon: 'i' },
 ];
 

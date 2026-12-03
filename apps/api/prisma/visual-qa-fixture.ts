@@ -13,7 +13,11 @@ import { hashPassword } from '../src/security/password.js';
 const configuration = z
   .object({
     DATABASE_URL: z.string().min(1),
-    VISUAL_QA_PASSWORD: z.string().min(12).max(256),
+    DEMO_DEFAULT_PASSWORD: z.string().min(12).max(256),
+    QA_VISUAL_PURGE_FINANCIAL: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
   })
   .parse(process.env);
 
@@ -54,7 +58,22 @@ async function createOrReuseAccount(
     if (existing.role !== definition.role || existing.name !== definition.name) {
       throw new Error(`O login reservado de QA ${definition.login} já possui outra identidade.`);
     }
-    return { account: existing, created: false };
+    const account = await transaction.account.update({
+      where: { id: existing.id },
+      data: {
+        passwordHash,
+        roles: [definition.role],
+        status: AccountStatus.ACTIVE,
+        disabledAt: null,
+        mustChangePassword: false,
+        version: { increment: 1 },
+      },
+    });
+    await transaction.session.updateMany({
+      where: { accountId: existing.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return { account, created: false };
   }
   const account = await transaction.account.create({
     data: {
@@ -72,7 +91,7 @@ async function createOrReuseAccount(
 }
 
 async function applyFixture() {
-  const passwordHash = await hashPassword(configuration.VISUAL_QA_PASSWORD);
+  const passwordHash = await hashPassword(configuration.DEMO_DEFAULT_PASSWORD);
   const result = await database.$transaction(
     async (transaction) => {
       const course = await transaction.course.findUnique({ where: { code: 'ES' } });
@@ -89,65 +108,114 @@ async function applyFixture() {
         );
       }
 
-      const qaCourse = await transaction.course.upsert({
+      const obsoleteCourse = await transaction.course.findUnique({
         where: { code: 'QA-VISUAL' },
-        create: {
-          institutionId: institution.id,
-          code: 'QA-VISUAL',
-          name: 'Cenários sintéticos — QA visual',
-        },
-        update: { institutionId: institution.id, active: true },
+        include: { classes: true, enrollments: true, offerings: true },
       });
-      const qaClassGroup = await transaction.classGroup.upsert({
-        where: { code: 'QA-VISUAL-2-2026' },
-        create: {
-          courseId: qaCourse.id,
-          periodId: period.id,
-          termId: term.id,
-          code: 'QA-VISUAL-2-2026',
-          name: 'Turma sintética — resultado final',
-          shift: 'NOTURNO',
-        },
-        update: {
-          courseId: qaCourse.id,
-          periodId: period.id,
-          termId: term.id,
-          active: true,
-        },
-      });
-      const qaSubject = await transaction.subject.upsert({
+      const obsoleteSubject = await transaction.subject.findUnique({
         where: { code: 'QA-FINAL' },
-        create: { code: 'QA-FINAL', name: 'Cenário sintético — Resultado final' },
-        update: { name: 'Cenário sintético — Resultado final', active: true },
+        include: { offerings: true },
       });
-      const qaOffering = await transaction.subjectOffering.upsert({
+      const obsoleteClassGroupIds = obsoleteCourse?.classes.map(({ id }) => id) ?? [];
+      const obsoleteEnrollmentIds = obsoleteCourse?.enrollments.map(({ id }) => id) ?? [];
+      const obsoleteOfferingIds = [
+        ...(obsoleteCourse?.offerings.map(({ id }) => id) ?? []),
+        ...(obsoleteSubject?.offerings.map(({ id }) => id) ?? []),
+      ].filter((id, index, ids) => ids.indexOf(id) === index);
+      const obsoleteMeetingIds = (
+        await transaction.classMeeting.findMany({
+          where: { offeringId: { in: obsoleteOfferingIds } },
+          select: { id: true },
+        })
+      ).map(({ id }) => id);
+      const obsoleteCharges = await transaction.tuitionCharge.findMany({
+        where: { enrollmentId: { in: obsoleteEnrollmentIds } },
+        select: { id: true },
+      });
+      const obsoleteChargeIds = obsoleteCharges.map(({ id }) => id);
+      const obsoleteBenefits = await transaction.scholarshipBenefit.findMany({
+        where: { enrollmentId: { in: obsoleteEnrollmentIds } },
+        select: { id: true },
+      });
+      const obsoleteBenefitIds = obsoleteBenefits.map(({ id }) => id);
+      const externallyAppliedBenefits = await transaction.tuitionCharge.count({
         where: {
-          classGroupId_subjectId: { classGroupId: qaClassGroup.id, subjectId: qaSubject.id },
+          appliedScholarshipId: { in: obsoleteBenefitIds },
+          id: { notIn: obsoleteChargeIds },
         },
-        create: {
-          courseId: qaCourse.id,
-          periodId: period.id,
-          subjectId: qaSubject.id,
-          classGroupId: qaClassGroup.id,
-        },
-        update: { courseId: qaCourse.id, periodId: period.id, active: true },
       });
-      await transaction.classSchedule.upsert({
+      if (externallyAppliedBenefits > 0) {
+        throw new Error(
+          'O cenário obsoleto QA-VISUAL possui bolsa aplicada fora da matrícula sintética e não pode ser removido automaticamente.',
+        );
+      }
+      if (
+        (obsoleteChargeIds.length > 0 || obsoleteBenefitIds.length > 0) &&
+        !configuration.QA_VISUAL_PURGE_FINANCIAL
+      ) {
+        throw new Error(
+          `A remoção de QA-VISUAL exige autorização explícita para excluir ${String(obsoleteChargeIds.length)} cobrança(s) e ${String(obsoleteBenefitIds.length)} bolsa(s) sintéticas vinculadas.`,
+        );
+      }
+      await transaction.paymentConfirmation.deleteMany({
+        where: { chargeId: { in: obsoleteChargeIds } },
+      });
+      await transaction.tuitionCharge.updateMany({
+        where: { id: { in: obsoleteChargeIds } },
+        data: { appliedScholarshipId: null },
+      });
+      await transaction.scholarshipBenefit.deleteMany({
+        where: { id: { in: obsoleteBenefitIds } },
+      });
+      await transaction.tuitionCharge.deleteMany({
+        where: { id: { in: obsoleteChargeIds } },
+      });
+      await transaction.attendanceEntry.deleteMany({
         where: {
-          offeringId_weekday_startsAt: {
-            offeringId: qaOffering.id,
-            weekday: 6,
-            startsAt: new Date('1970-01-01T09:00:00.000Z'),
-          },
+          OR: [
+            { enrollmentId: { in: obsoleteEnrollmentIds } },
+            { meetingId: { in: obsoleteMeetingIds } },
+          ],
         },
-        create: {
-          offeringId: qaOffering.id,
-          weekday: 6,
-          startsAt: new Date('1970-01-01T09:00:00.000Z'),
-          endsAt: new Date('1970-01-01T10:00:00.000Z'),
-        },
-        update: { endsAt: new Date('1970-01-01T10:00:00.000Z') },
       });
+      await transaction.grade.deleteMany({
+        where: {
+          OR: [
+            { enrollmentId: { in: obsoleteEnrollmentIds } },
+            { offeringId: { in: obsoleteOfferingIds } },
+            { classGroupId: { in: obsoleteClassGroupIds } },
+          ],
+        },
+      });
+      await transaction.classMeeting.deleteMany({
+        where: { offeringId: { in: obsoleteOfferingIds } },
+      });
+      await transaction.classSchedule.deleteMany({
+        where: { offeringId: { in: obsoleteOfferingIds } },
+      });
+      await transaction.professorAssignment.deleteMany({
+        where: { offeringId: { in: obsoleteOfferingIds } },
+      });
+      if (obsoleteCourse) {
+        await transaction.courseCoordinatorAssignment.deleteMany({
+          where: { courseId: obsoleteCourse.id },
+        });
+      }
+      await transaction.studentEnrollment.deleteMany({
+        where: { id: { in: obsoleteEnrollmentIds } },
+      });
+      await transaction.subjectOffering.deleteMany({
+        where: { id: { in: obsoleteOfferingIds } },
+      });
+      await transaction.classGroup.deleteMany({
+        where: { id: { in: obsoleteClassGroupIds } },
+      });
+      if (obsoleteCourse) {
+        await transaction.course.delete({ where: { id: obsoleteCourse.id } });
+      }
+      if (obsoleteSubject) {
+        await transaction.subject.delete({ where: { id: obsoleteSubject.id } });
+      }
 
       const scenarioCourse = await transaction.course.upsert({
         where: { code: 'QA-CENARIOS' },
@@ -269,25 +337,6 @@ async function applyFixture() {
         },
         update: { active: true, classGroupId: scenarioClassGroup.id },
       });
-      const qaEnrollment = await transaction.studentEnrollment.upsert({
-        where: {
-          studentId_courseId_periodId_termId: {
-            studentId: student.id,
-            courseId: qaCourse.id,
-            periodId: period.id,
-            termId: term.id,
-          },
-        },
-        create: {
-          studentId: student.id,
-          courseId: qaCourse.id,
-          periodId: period.id,
-          termId: term.id,
-          classGroupId: qaClassGroup.id,
-        },
-        update: { active: true, classGroupId: qaClassGroup.id },
-      });
-
       const professor = await transaction.professor.upsert({
         where: { accountId: professorAccount.id },
         create: { accountId: professorAccount.id },
@@ -321,13 +370,6 @@ async function applyFixture() {
       });
       await transaction.courseCoordinatorAssignment.upsert({
         where: {
-          coordinatorId_courseId: { coordinatorId: coordinator.id, courseId: qaCourse.id },
-        },
-        create: { coordinatorId: coordinator.id, courseId: qaCourse.id },
-        update: { active: true },
-      });
-      await transaction.courseCoordinatorAssignment.upsert({
-        where: {
           coordinatorId_courseId: {
             coordinatorId: coordinator.id,
             courseId: scenarioCourse.id,
@@ -337,9 +379,7 @@ async function applyFixture() {
         update: { active: true },
       });
 
-      await transaction.grade.deleteMany({
-        where: { enrollmentId: { in: [enrollment.id, qaEnrollment.id] } },
-      });
+      await transaction.grade.deleteMany({ where: { enrollmentId: enrollment.id } });
       const meetings = await transaction.classMeeting.findMany({
         where: { offeringId: { in: [...offeringByCode.values()].map((offering) => offering.id) } },
         select: { id: true },
@@ -382,27 +422,10 @@ async function applyFixture() {
       await grade('GP', GradeComponent.STAGE_1, 20, PublicationStatus.PUBLISHED);
       await grade('GP', GradeComponent.STAGE_2, 24, PublicationStatus.PUBLISHED);
       await grade('GP', GradeComponent.STAGE_3, 30, PublicationStatus.PUBLISHED);
-      for (const [component, score] of [
-        [GradeComponent.STAGE_1, 20],
-        [GradeComponent.STAGE_2, 24],
-        [GradeComponent.STAGE_3, 30],
-      ] as const) {
-        await transaction.grade.create({
-          data: {
-            offeringId: qaOffering.id,
-            enrollmentId: qaEnrollment.id,
-            component,
-            score,
-            status: PublicationStatus.PUBLISHED,
-            examDate: today,
-            publishedAt: today,
-          },
-        });
-      }
       await transaction.grade.create({
         data: {
-          classGroupId: qaClassGroup.id,
-          enrollmentId: qaEnrollment.id,
+          classGroupId: scenarioClassGroup.id,
+          enrollmentId: enrollment.id,
           component: GradeComponent.INTERDISCIPLINARY,
           score: 8,
           status: PublicationStatus.PUBLISHED,
@@ -432,6 +455,37 @@ async function applyFixture() {
       await attendance('MAT-DIS', 2, 901);
       await attendance('IHC', 4, 902);
 
+      const finalOffering = offeringByCode.get('GP');
+      if (!finalOffering) throw new Error('Oferta GP ausente no ambiente fictício.');
+      const finalStageCount = await transaction.grade.count({
+        where: {
+          offeringId: finalOffering.id,
+          enrollmentId: enrollment.id,
+          component: {
+            in: [GradeComponent.STAGE_1, GradeComponent.STAGE_2, GradeComponent.STAGE_3],
+          },
+          status: PublicationStatus.PUBLISHED,
+        },
+      });
+      const finalInterdisciplinaryGrade = await transaction.grade.count({
+        where: {
+          classGroupId: scenarioClassGroup.id,
+          enrollmentId: enrollment.id,
+          component: GradeComponent.INTERDISCIPLINARY,
+          status: PublicationStatus.PUBLISHED,
+        },
+      });
+      const remainingObsoleteSubjects = await transaction.subject.count({
+        where: { code: 'QA-FINAL' },
+      });
+      if (
+        finalStageCount !== 3 ||
+        finalInterdisciplinaryGrade !== 1 ||
+        remainingObsoleteSubjects !== 0
+      ) {
+        throw new Error('O cenário final em Gestão de Projetos não ficou isolado como esperado.');
+      }
+
       const qaProfessorAssignments = await transaction.professorAssignment.count({
         where: { professorId: professor.id, active: true },
       });
@@ -453,13 +507,17 @@ async function applyFixture() {
       return {
         created,
         reused,
+        removed: [
+          ...(obsoleteSubject ? ['QA-FINAL'] : []),
+          ...(obsoleteCourse ? ['QA-VISUAL'] : []),
+        ],
         accounts: Object.values(accounts).map(({ name, login, role }) => ({ name, login, role })),
         scenarios: [
           'quatro notas pendentes e zero faltas',
           'rascunho oculto',
           'nota zero publicada',
           'resultado parcial',
-          'resultado final',
+          'resultado final em Gestão de Projetos',
           'faltas de 0, 2 e 4 horários',
           'professor sem vínculo em oferta não atribuída',
         ],

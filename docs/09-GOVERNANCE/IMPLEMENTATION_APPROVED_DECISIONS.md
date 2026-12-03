@@ -1,6 +1,6 @@
 # Decisões aprovadas para implementação da primeira fatia
 
-> Identificador: DOC-036 | Versão: 2.2 | Status: APPROVED | Atualização: 2026-12-02
+> Identificador: DOC-036 | Versão: 2.3 | Status: APPROVED | Atualização: 2026-12-02
 
 ## Evidência e alcance
 
@@ -34,6 +34,8 @@ Em 30/11/2026, horário de São Paulo, o usuário aprovador, não identificado n
 
 Em 02/12/2026, horário de São Paulo, o usuário aprovador, não identificado nominalmente, respondeu `confirmo` à proposta explícita de conta multipapel com perfil ativo por sessão, consolidação de Felipe de Paula como professor e coordenador na mesma identidade e população acadêmica completa da conta principal de aluno. A mesma aprovação interpreta “Prova F” como Etapa 3/fechamento do resultado, sem criar novo componente acadêmico.
 
+Ainda em 02/12/2026, o usuário esclareceu e mandou implementar a composição das notas e os vínculos docentes. Essa decisão aprova IMP-DEC22 e substitui apenas dois pontos de IMP-DEC21: a Prova F passa a ser o componente interdisciplinar único de 10 pontos entre as etapas 2 e 3, e Felipe deixa de concentrar todas as ofertas como professor. A conta multipapel, o vínculo de coordenação, a carga acadêmica do aluno e os demais limites de IMP-DEC21 permanecem vigentes.
+
 | ID | Decisão aprovada | Limites e consequências |
 | --- | --- | --- |
 | IMP-DEC01 | TypeScript em modo estrito no frontend e backend | Substitui JavaScript puro da direção R1-DEC01, preservando React/Node. Configuração não pode relaxar tipos para contornar erros |
@@ -57,6 +59,7 @@ Em 02/12/2026, horário de São Paulo, o usuário aprovador, não identificado n
 | IMP-DEC19 | `GET /api/v1/admin/class-groups/{classGroupId}` detalha uma turma persistida com a projeção de IMP-DEC18, todas as ofertas vinculadas, disciplina, horários e vínculos docentes ativos/inativos, com identificadores, situações e versões já existentes | Somente administrador ativo, autenticado e sem troca pendente. UUID inválido recebe `422`, recurso inexistente `404` e outros papéis `403`. Mantém apenas contagem de matrículas, sem alunos nominais, notas, faltas, financeiro ou auditoria. É somente leitura, sem idempotência, transação de escrita, migration, dependência ou autorização de manutenção |
 | IMP-DEC20 | `PATCH /api/v1/admin/class-groups/{classGroupId}` altera somente o nome aparente da turma, limitado a 1–160 caracteres após normalização, e exige `expectedVersion`. Mudança real incrementa a versão e registra nome anterior/novo em auditoria na mesma transação; conteúdo idêntico é no-op sem incremento ou auditoria | Somente administrador ativo, autenticado e sem troca pendente; origem e CSRF obrigatórios. UUID/corpo inválidos retornam `422`, recurso inexistente `404`, outros papéis `403` e versão obsoleta `409 VERSION_CONFLICT`, sem repetição automática. A recuperação ocorre por recarga, nova revisão e renomeação auditada. O nome atualizado passa a aparecer também nas consultas históricas que referenciam a turma; sem migration, dependência, alteração de código/turno/vínculos, desativação ou exclusão |
 | IMP-DEC21 | Uma conta pode possuir vários papéis autorizados, mantendo um papel primário e um perfil ativo por sessão. `POST /api/v1/session/role` alterna somente para um papel vinculado. Felipe de Paula usa a conta principal `felipe@example.com` como professor e coordenador; suas seis ofertas e o vínculo de coordenação são consolidados nessa identidade. O seed preenche, para a conta principal de aluno, Etapas 1–3 publicadas, Interdisciplinar compartilhada e faltas determinísticas nas seis matérias | Migration estritamente aditiva; nenhum papel é concedido implicitamente. Origem, CSRF, sessão ativa e senha já trocada são obrigatórios para alternar perfil. A identidade antiga separada de coordenação é desativada e suas sessões revogadas, sem exclusão. “Prova F” significa Etapa 3/resultado final no contrato vigente; não cria recuperação, exame adicional ou nova regra acadêmica. Dados permanecem fictícios, idempotentes e restritos ao ambiente local |
+| IMP-DEC22 | Etapa 1: sala 5 + prova 15 + interdisciplinar 5; Etapa 2: sala 5 + prova 15 + interdisciplinar 10; Prova F: interdisciplinar única de 10 entre etapas 2 e 3; Etapa 3: sala 10 + prova 25. O seed associa Matemática Discreta a Anderson, Economia a Hilton, IHC a Saulo, POO II a Felipe de Paula, Gestão de Projetos a Igor e Redes a Jhones; Felipe permanece coordenador | Substitui somente a centralização docente e a interpretação de Prova F de IMP-DEC21. A interface apresenta composição máxima e totais consolidados, pois o contrato atual não persiste subnotas. Sem migration, endpoint, dependência, novo papel ou ampliação de permissão; vínculos incompatíveis são inativados sem exclusão |
 
 ## Resolução de versões
 
@@ -66,6 +69,6 @@ No preflight, consultar somente documentação/registro oficial dos projetos par
 
 Antes de modificar código, confirmar estado Git, Node/npm, acesso a PostgreSQL fictício e responsáveis por implementação, revisão e aceite. A primeira fatia segue [IMPLEMENTATION_QUICKSTART_PROMPT](../00-QUICKSTART/IMPLEMENTATION_QUICKSTART_PROMPT.md), UC-01/02, segurança e gates. Ausência de responsável nominal impede aceite/release, mas o diagnóstico e a proposta de arquivos podem avançar.
 
-Atualização v2.2 em 2026-12-02: conta multipapel, consolidação de Felipe e carga demonstrativa completa aprovadas como IMP-DEC21.
+Atualização v2.3 em 2026-12-02: composição detalhada, Prova F interdisciplinar e distribuição dos seis professores aprovadas como IMP-DEC22.
 
 Histórico: 2026-11-30 — v2.1 renomeação administrativa aprovada como IMP-DEC20; v2.0 detalhe administrativo somente leitura aprovado como IMP-DEC19; 2026-11-29 — v1.5 Q14 aprovada como IMP-DEC14; v1.4 ambiente acadêmico de demonstração aprovado como IMP-DEC12; v1.3 Campus Nítido aprovado e registrado como IMP-DEC11; 2026-11-26 — v1.2 arquitetura incremental do frontend aprovada como IMP-DEC10; v1.1 Opção A do catálogo aprovada e registrada como IMP-DEC09; 2026-11-25 — v1.0 pacote final aceito e registrado como IMP-DEC01–08.

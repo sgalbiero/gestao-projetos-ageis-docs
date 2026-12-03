@@ -20,10 +20,8 @@ import {
 import { StudentSubjectsFeature } from '../features/student-subjects/StudentSubjectsFeature.js';
 import { StudentSubjectsShortcut } from '../features/student-subjects/StudentSubjectsShortcut.js';
 import { SubjectDetailPage } from '../features/student-subjects/SubjectDetailPage.js';
-import { DemonstrationModulePage } from '../shared/layout/DemonstrationModulePage.js';
 import { AboutPage } from './AboutPage.js';
 import { AppShell, type Page } from './AppShell.js';
-import { modulePages } from './module-pages.js';
 
 export function App() {
   const [page, setPage] = useState<Page>('access');
@@ -33,10 +31,6 @@ export function App() {
     ? `${session.identity.id}:${session.identity.role}`
     : undefined;
   const previousIdentityContext = useRef(identityContext);
-  const modulePage = modulePages[page];
-  const realStudentAcademicPage = ['subjects', 'student-results', 'student-attendance'].includes(
-    page,
-  );
   const studentSubjectListVisible =
     page === 'subjects' ||
     ((page === 'student-results' || page === 'student-attendance') && !selectedSubject);
@@ -45,9 +39,6 @@ export function App() {
     'professor-grades',
     'professor-attendance',
   ].includes(page);
-  const realFinancialPage = ['finance-billing', 'admin-scholarships', 'student-billing'].includes(
-    page,
-  );
 
   useEffect(() => {
     if (previousIdentityContext.current === identityContext) return;
@@ -200,12 +191,6 @@ export function App() {
           {!session.identity.mustChangePassword && session.identity.role === 'FINANCE' && (
             <FinanceChargesFeature visible={page === 'finance-billing'} />
           )}
-          {!session.identity.mustChangePassword &&
-            modulePage &&
-            page !== 'admin-academic' &&
-            !realStudentAcademicPage &&
-            !realProfessorAcademicPage &&
-            !realFinancialPage && <DemonstrationModulePage key={page} {...modulePage} />}
         </Stack>
       )}
     </AppShell>

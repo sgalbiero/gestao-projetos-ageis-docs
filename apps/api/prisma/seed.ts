@@ -362,8 +362,12 @@ async function seed() {
           create: { accountId: account.id },
           update: {},
         });
-        if (isFelipe) {
-          for (const offering of offeringBySubjectCode.values()) {
+        const assignedOffering = offeringBySubjectCode.get(definition.subjectCode);
+        if (!assignedOffering) {
+          throw new Error(`Oferta ausente para o professor ${definition.name}.`);
+        }
+        for (const offering of offeringBySubjectCode.values()) {
+          if (offering.id === assignedOffering.id) {
             await transaction.professorAssignment.upsert({
               where: {
                 professorId_offeringId: { professorId: professor.id, offeringId: offering.id },
@@ -371,14 +375,10 @@ async function seed() {
               create: { professorId: professor.id, offeringId: offering.id },
               update: { active: true },
             });
+            continue;
           }
-        } else {
           await transaction.professorAssignment.updateMany({
-            where: {
-              professorId: professor.id,
-              offeringId: { in: [...offeringBySubjectCode.values()].map(({ id }) => id) },
-              active: true,
-            },
+            where: { professorId: professor.id, offeringId: offering.id, active: true },
             data: { active: false, version: { increment: 1 } },
           });
         }

@@ -240,7 +240,11 @@ describe('navegação inicial', () => {
     await user.click(await screen.findByRole('combobox', { name: 'Perfil ativo' }));
     await user.click(screen.getByRole('option', { name: 'Coordenador de curso' }));
 
-    expect(await screen.findByRole('button', { name: 'Curso e turmas' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Prova F interdisciplinar' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Curso e turmas' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Acompanhamento de notas' }),
+    ).not.toBeInTheDocument();
     expect(fetchMock.mock.calls[2]?.[0]).toBe('/api/v1/session/role');
   });
 
@@ -749,6 +753,7 @@ describe('navegação inicial', () => {
     expect(await screen.findByText('Não foi possível carregar cursos e períodos.')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(await screen.findByRole('combobox', { name: 'Curso' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Acompanhamento' })).not.toBeInTheDocument();
   });
 
   it('mantém visível a confirmação após concluir a troca obrigatória de senha', async () => {
@@ -989,8 +994,22 @@ describe('navegação inicial', () => {
     expect(
       await screen.findByText('Resultado parcial: 20/100. Mínimo de referência: 60.'),
     ).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Atividades avaliativas e provas' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Interdisciplinar', level: 2 })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Notas por etapa' })).toBeVisible();
+    const gradeList = screen.getByRole('list', { name: 'Notas por etapa' });
+    expect(within(gradeList).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(gradeList).getByRole('heading', { name: 'Etapa 1' })).toBeVisible();
+    expect(within(gradeList).getByRole('heading', { name: 'Etapa 2' })).toBeVisible();
+    expect(within(gradeList).getByRole('heading', { name: 'Prova F' })).toBeVisible();
+    expect(within(gradeList).getByRole('heading', { name: 'Etapa 3' })).toBeVisible();
+    const stageOneComposition = screen.getByLabelText('Composição máxima de Etapa 1');
+    expect(within(stageOneComposition).getByText('Atividade em sala')).toBeVisible();
+    expect(within(stageOneComposition).getByText('até 15 pts')).toBeVisible();
+    expect(within(stageOneComposition).getByText('Interdisciplinar')).toBeVisible();
+    const stageTwoComposition = screen.getByLabelText('Composição máxima de Etapa 2');
+    expect(within(stageTwoComposition).getByText('até 10 pts')).toBeVisible();
+    const finalExamComposition = screen.getByLabelText('Composição máxima de Prova F');
+    expect(within(finalExamComposition).getByText('Prova F interdisciplinar')).toBeVisible();
+    expect(screen.getByText('Nota única aplicada a todas as matérias do período.')).toBeVisible();
     const publishedZeroCard = screen
       .getByRole('heading', { name: 'Etapa 2' })
       .closest('.MuiPaper-root');
@@ -1002,7 +1021,7 @@ describe('navegação inicial', () => {
     expect(within(pendingCard as HTMLElement).getByText('Pendente')).toBeVisible();
     expect(within(pendingCard as HTMLElement).getByText('—')).toBeVisible();
     expect(screen.getByRole('button', { name: /Total de faltas: 2/ })).toBeVisible();
-    const gradesSummary = screen.getByRole('button', { name: /Nota acumulada: 20\/100/ });
+    const gradesSummary = screen.getByRole('button', { name: /Total geral: 20\/100/ });
     await user.click(gradesSummary);
     expect(
       await screen.findByRole('heading', { name: 'Notas de Gestão de Projetos', level: 1 }),
@@ -1326,6 +1345,9 @@ describe('navegação inicial', () => {
 
     expect(await screen.findByRole('heading', { name: 'Suas matérias' })).toBeVisible();
     expect(screen.getByText('Nenhuma disciplina vinculada.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Avisos' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Matemática Aplicada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Economia e Finanças')).not.toBeInTheDocument();
     expect(screen.queryByText(/os dados desta tela são sintéticos/)).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
@@ -1430,6 +1452,7 @@ describe('navegação inicial', () => {
     await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Mensalidades' }));
 
     expect(await screen.findByRole('heading', { name: 'Mensalidades' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Acompanhamento' })).not.toBeInTheDocument();
     expect(
       await screen.findByRole('table', { name: 'Cobranças fictícias persistidas' }),
     ).toBeVisible();

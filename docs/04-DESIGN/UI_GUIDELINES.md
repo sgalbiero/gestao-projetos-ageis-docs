@@ -1,6 +1,6 @@
 # Diretrizes de interface e experiência
 
-> Identificador: DOC-031 | Versão: 0.5 | Status: DRAFT | Atualização: 2026-11-29
+> Identificador: DOC-031 | Versão: 0.6 | Status: DRAFT | Atualização: 2026-12-02
 
 ## Base aprovada e pendências
 
@@ -15,7 +15,7 @@ R1-DEC02 aprovou visual institucional claro, azul/cinza suave/branco, fonte do s
 - Formulários e listas: seções nomeadas, campos em uma coluna no mobile e até duas no desktop, ajuda textual persistente, ação principal única e linhas com divisores discretos.
 - Área do aluno: a visão inicial combina saudação/contexto com um redirecionador para a página dedicada de matérias; a mesma página também é acessível pela sidebar. Nela, os vínculos carregam automaticamente, aparecem um abaixo do outro e só oferecem expansão quando há detalhe real. Notas, faltas e avisos não usam exemplos como se fossem dados reais e dependem de contrato próprio.
 - Professor e coordenador: a visão inicial redireciona para página dedicada; disciplinas usam acordeões para manter contexto em telas estreitas; nota e falta possuem campos e ações separados; coordenação não recebe ação de faltas nem componentes docentes.
-- Módulos ainda sem contrato podem aparecer como esqueletos navegáveis somente quando o aviso de não integração estiver visível, não houver valores simulados e todas as ações mutáveis permanecerem desabilitadas.
+- Módulos sem contrato ou persistência não aparecem na navegação autenticada. A página inicial apresenta somente áreas integradas e cobertas pelos testes; cenários técnicos `QA-*` permanecem restritos à preparação e validação do ambiente.
 - Foco e navegação: skip link, `aria-current`, foco movido ao conteúdo após navegação interna, controles nomeados e foco visível centralizado no tema.
 
 Esses valores são o contrato visual da primeira fatia aprovada, não um logo ou identidade institucional final. Mudança estrutural de direção ou nova dependência requer nova decisão; ajustes locais de contraste e acessibilidade podem ser corrigidos sem reabrir a direção.
@@ -75,4 +75,4 @@ Antes de criar componente, consultar Material UI e o registro de componentes. Ad
 
 O [PROJECT_REGISTRY](../00-QUICKSTART/PROJECT_REGISTRY.md) é o catálogo canônico dos componentes existentes. Shell, cabeçalho de página, seção de conteúdo e estado compartilhado já possuem reuso real. Filtros, tabela, diálogo de confirmação ou componentes de domínio só entram quando houver caso implementado e segundo uso compatível; não criar catálogo aspiracional.
 
-Histórico: 2026-11-29 — v0.5 padrão explícito para esqueletos navegáveis sem integração; v0.4 página dedicada de matérias, atalho na visão inicial e lista em coluna única; v0.3 padrão da visão inicial do aluno e limite para notas/faltas/avisos; v0.2 direção Campus Nítido, tokens, shell e catálogo real registrados após IMP-DEC11; 2026-11-25 — v0.1 padrões de página, estados, formulários, tabelas, acessibilidade e catálogo consolidados a partir da direção visual aprovada.
+Histórico: 2026-12-02 — v0.6 navegação limitada a módulos integrados e testáveis; 2026-11-29 — v0.5 padrão anterior para esqueletos; v0.4 página dedicada de matérias, atalho e lista em coluna única; v0.3 visão inicial do aluno; v0.2 Campus Nítido, tokens, shell e catálogo real; 2026-11-25 — v0.1 padrões de página, estados, formulários, tabelas e acessibilidade.

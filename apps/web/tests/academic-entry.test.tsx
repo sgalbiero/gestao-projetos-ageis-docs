@@ -154,7 +154,7 @@ describe('concorrência dos lançamentos acadêmicos', () => {
         role="COORDINATOR"
       />,
     );
-    expect(screen.getAllByText('Publicar nota interdisciplinar')).toHaveLength(1);
+    expect(screen.getAllByText('Publicar Prova F interdisciplinar')).toHaveLength(1);
     unmount();
 
     const fetchMock = vi

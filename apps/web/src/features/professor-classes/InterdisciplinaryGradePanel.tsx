@@ -88,7 +88,7 @@ export function InterdisciplinaryGradePanel({
 
   return (
     <Stack spacing={1.5} sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
-      <Typography variant="subtitle2">Publicar nota interdisciplinar</Typography>
+      <Typography variant="subtitle2">Publicar Prova F interdisciplinar</Typography>
       <Typography variant="body2" color="text.secondary">
         Lançamento único da turma, compartilhado entre as disciplinas do período.
       </Typography>
@@ -187,8 +187,8 @@ export function InterdisciplinaryGradePanel({
         <DialogTitle id="interdisciplinary-confirmation-title">Confirmar substituição</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Se já existir uma nota interdisciplinar para este aluno, os dados informados
-            substituirão o valor atual da turma.
+            Se já existir uma nota da Prova F para este aluno, os dados informados substituirão o
+            valor atual da turma.
           </DialogContentText>
         </DialogContent>
         <DialogActions>

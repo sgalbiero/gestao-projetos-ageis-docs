@@ -154,7 +154,7 @@ def main():
           "Decisões aprovadas da fundação ausentes ou duplicadas")
     implementation_text = (ROOT / "docs/09-GOVERNANCE/IMPLEMENTATION_APPROVED_DECISIONS.md").read_text(encoding="utf-8")
     implementation_decisions = re.findall(r"^\| (IMP-DEC\d+) \|", implementation_text, re.M)
-    check(len(implementation_decisions) == len(set(implementation_decisions)) == 21,
+    check(len(implementation_decisions) == len(set(implementation_decisions)) == 22,
           "Decisões aprovadas de implementação ausentes ou duplicadas")
     quickstart_prompt = (ROOT / "docs/00-QUICKSTART/IMPLEMENTATION_QUICKSTART_PROMPT.md").read_text(encoding="utf-8")
     for phase in ["FASE A", "FASE B", "FASE C", "FASE D", "FASE E", "FASE F"]:

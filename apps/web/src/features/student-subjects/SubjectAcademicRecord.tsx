@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Box, CardActionArea, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  CardActionArea,
+  Chip,
+  Divider,
+  LinearProgress,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
 import type { AcademicRecordResponse } from '@gestao/shared';
 import { loadAcademicRecord } from '../../services/student-subjects-api.js';
 import { userMessage } from '../../shared/errors/user-message.js';
@@ -8,8 +18,26 @@ import { StatusPanel } from '../../shared/states/StatusPanel.js';
 const labels = {
   STAGE_1: 'Etapa 1',
   STAGE_2: 'Etapa 2',
-  INTERDISCIPLINARY: 'Interdisciplinar',
+  INTERDISCIPLINARY: 'Prova F',
   STAGE_3: 'Etapa 3',
+} as const;
+
+const gradeComposition = {
+  STAGE_1: [
+    { label: 'Atividade em sala', maximum: 5 },
+    { label: 'Prova', maximum: 15 },
+    { label: 'Interdisciplinar', maximum: 5 },
+  ],
+  STAGE_2: [
+    { label: 'Atividade em sala', maximum: 5 },
+    { label: 'Prova', maximum: 15 },
+    { label: 'Interdisciplinar', maximum: 10 },
+  ],
+  INTERDISCIPLINARY: [{ label: 'Prova F interdisciplinar', maximum: 10 }],
+  STAGE_3: [
+    { label: 'Atividade em sala', maximum: 10 },
+    { label: 'Prova', maximum: 25 },
+  ],
 } as const;
 
 type RecordView = 'overview' | 'grades' | 'attendance';
@@ -95,20 +123,111 @@ function MetricCard({
   );
 }
 
-function GradeCard({ grade }: { grade: AcademicRecordResponse['grades'][number] }) {
+function GradeCard({
+  grade,
+  position,
+}: {
+  grade: AcademicRecordResponse['grades'][number];
+  position: number;
+}) {
   const published = grade.status === 'PUBLISHED';
+  const scorePercentage = published ? (Number(grade.score) / grade.maximum) * 100 : 0;
+  const composition = gradeComposition[grade.component];
   return (
-    <Paper variant="outlined" sx={{ p: 2, minWidth: 0 }}>
-      <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between' }}>
-          <Typography variant="subtitle1">{labels[grade.component]}</Typography>
-          <Chip
-            size="small"
-            color={published ? 'success' : 'default'}
-            label={published ? 'Publicada' : 'Pendente'}
+    <Paper
+      component="li"
+      variant="outlined"
+      sx={{
+        p: { xs: 1.75, sm: 2.25 },
+        minWidth: 0,
+        borderColor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.main' : 'divider',
+        bgcolor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.light' : 'background.paper',
+      }}
+    >
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={{ xs: 1.5, sm: 2 }}
+        sx={{ alignItems: { sm: 'flex-start' } }}
+      >
+        <Box
+          aria-hidden="true"
+          sx={{
+            display: 'grid',
+            placeItems: 'center',
+            width: 36,
+            height: 36,
+            flex: '0 0 auto',
+            borderRadius: 2,
+            bgcolor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.main' : 'primary.light',
+            color:
+              grade.component === 'INTERDISCIPLINARY' ? 'secondary.contrastText' : 'primary.dark',
+            fontWeight: 800,
+          }}
+        >
+          {position}
+        </Box>
+        <Stack spacing={1.25} sx={{ flex: 1, minWidth: 0 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
+          >
+            <Typography variant="subtitle1">{labels[grade.component]}</Typography>
+            <Chip
+              size="small"
+              color={published ? 'success' : 'default'}
+              label={published ? 'Publicada' : 'Pendente'}
+            />
+          </Stack>
+          <Typography variant="caption" color="text.secondary">
+            {grade.component === 'INTERDISCIPLINARY'
+              ? 'Nota única aplicada a todas as matérias do período.'
+              : published && grade.publishedAt
+                ? `Publicada em ${new Date(grade.publishedAt).toLocaleDateString('pt-BR')}`
+                : 'Ainda não entra no total geral.'}
+          </Typography>
+          <LinearProgress
+            variant="determinate"
+            value={scorePercentage}
+            aria-label={`${labels[grade.component]}: ${published ? `${String(grade.score)} de ${String(grade.maximum)}` : 'nota pendente'}`}
+            sx={{ height: 7, borderRadius: 999 }}
           />
+          <Box
+            aria-label={`Composição máxima de ${labels[grade.component]}`}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                md: `repeat(${String(composition.length)}, minmax(0, 1fr))`,
+              },
+              gap: 1,
+            }}
+          >
+            {composition.map((item) => (
+              <Box
+                key={item.label}
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 1,
+                  px: 1.25,
+                  py: 0.75,
+                  borderRadius: 1.5,
+                  bgcolor: 'action.hover',
+                }}
+              >
+                <Typography variant="caption" color="text.secondary">
+                  {item.label}
+                </Typography>
+                <Typography variant="caption" sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>
+                  até {String(item.maximum)} pts
+                </Typography>
+              </Box>
+            ))}
+          </Box>
         </Stack>
-        <Box>
+        <Box sx={{ minWidth: { sm: 150 }, textAlign: { sm: 'right' } }}>
           <Typography component="span" variant="h4" sx={{ fontWeight: 800 }}>
             {published ? String(grade.score) : '—'}
           </Typography>
@@ -117,11 +236,6 @@ function GradeCard({ grade }: { grade: AcademicRecordResponse['grades'][number] 
             / {String(grade.maximum)} pontos
           </Typography>
         </Box>
-        <Typography variant="caption" color="text.secondary">
-          {published && grade.publishedAt
-            ? `Publicada em ${new Date(grade.publishedAt).toLocaleDateString('pt-BR')}`
-            : 'Ainda não entra no total acumulado.'}
-        </Typography>
       </Stack>
     </Paper>
   );
@@ -174,9 +288,9 @@ export function SubjectAcademicRecord({
       />
     );
 
-  const regularGrades = record.grades.filter((grade) => grade.component !== 'INTERDISCIPLINARY');
-  const interdisciplinaryGrade = record.grades.find(
-    (grade) => grade.component === 'INTERDISCIPLINARY',
+  const gradeOrder = ['STAGE_1', 'STAGE_2', 'INTERDISCIPLINARY', 'STAGE_3'] as const;
+  const orderedGrades = gradeOrder.flatMap((component) =>
+    record.grades.filter((grade) => grade.component === component),
   );
   const resultLabel =
     record.total.status === 'FINAL'
@@ -203,7 +317,7 @@ export function SubjectAcademicRecord({
           onClick={view === 'attendance' ? undefined : onOpenAttendance}
         />
         <MetricCard
-          label="Nota acumulada"
+          label="Total geral"
           value={`${String(record.total.score)}/${String(record.total.maximum)}`}
           detail={`${resultLabel}.`}
           tone="primary"
@@ -216,32 +330,27 @@ export function SubjectAcademicRecord({
           <Divider />
           <Box>
             <Typography variant="h3" component="h2">
-              Atividades avaliativas e provas
+              Notas por etapa
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Notas publicadas nas etapas regulares da matéria.
+              Acompanhe os totalizadores e a composição máxima em ordem. A Prova F é
+              interdisciplinar e aparece entre as etapas 2 e 3.
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
-              gap: 2,
-            }}
+          <Stack
+            component="ol"
+            aria-label="Notas por etapa"
+            spacing={1.5}
+            sx={{ p: 0, m: 0, listStyle: 'none' }}
           >
-            {regularGrades.map((grade) => (
-              <GradeCard key={grade.component} grade={grade} />
+            {orderedGrades.map((grade, index) => (
+              <GradeCard key={grade.component} grade={grade} position={index + 1} />
             ))}
-          </Box>
-          <Box>
-            <Typography variant="h3" component="h2">
-              Interdisciplinar
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
-              Nota única interdisciplinar publicada para a turma.
-            </Typography>
-            {interdisciplinaryGrade && <GradeCard grade={interdisciplinaryGrade} />}
-          </Box>
+          </Stack>
+          <Typography variant="caption" color="text.secondary">
+            A composição mostra os limites de cada tipo de avaliação. A nota publicada continua
+            consolidada por etapa.
+          </Typography>
           <Alert severity={record.total.status === 'FINAL' ? 'success' : 'info'}>
             {record.total.status === 'PENDING'
               ? 'Nenhuma nota foi publicada. Itens pendentes não contam como zero.'

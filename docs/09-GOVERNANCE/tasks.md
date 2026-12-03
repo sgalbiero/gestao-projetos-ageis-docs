@@ -6,6 +6,8 @@
 
 Plano simulado, sem horas medidas; composição/atuação conjunta confirmadas pelo usuário, alocação ainda a revisar. Grupo confirmado: Vinicius Eduardo, Pedro Wincler, João Augusto e Júlio Martins, com atuação conjunta e sem cargos individuais fixos. A matriz abaixo conserva horas por frente de trabalho da baseline, não atribui essas frentes a pessoas. Acumular responsabilidades não cria capacidade. Taxas didáticas da [Parte 2](../01-SOURCES/SOURCE_CATALOG.md#src-02), p. 7, incluem encargos e indiretos.
 
+Esta matriz é uma baseline acadêmica histórica, não uma lista atual de trabalho restante nem registro de horas executadas. O estado funcional vigente fica no [estado do projeto](../00-QUICKSTART/PROJECT_STATUS.md), a situação por capacidade no [registro](../00-QUICKSTART/PROJECT_REGISTRY.md) e a execução dos casos em [validação](../07-QUALITY/VALIDATION.md).
+
 As tabelas numéricas abaixo preservam a baseline anterior aos refinamentos de [piloto funcional](../02-REQUIREMENTS/PILOT_DEFINITION.md). Não demonstram cobertura integral do escopo agora confirmado. Impactos para reestimar: T01/T02 — política de lote, publicação, benefícios e base UI; T04 — tela de contas/perfis e bootstrap; T05 — lançamento em lote; T06-N — etapas e publicação docente; T06-F — bolsa por curso/competência e saldo zero; T07/T08 — percurso dos quatro perfis. Nem o orçamento nem as dependências do harness foram alterados. Estimar a diferença após detalhar/selecionar soluções, sem supor que reuso já compensou o trabalho.
 
 | Código / papel | Responsabilidade humana | Taxa | Horas propostas / capacidade |
@@ -38,7 +40,7 @@ T01–T08 preservam os IDs iniciais; T06 é pai de T06-N/F e não recebe horas p
 
 ### Rastreabilidade da Task 2 — desempenho e demonstração
 
-A correção do card de desempenho por matéria é requisito funcional de T06-N/T07.2: deve apresentar Etapas 1–3, Interdisciplinar compartilhada, distinção entre pendência e zero e resultado parcial/final. Ela depende de T02 somente para o desenho aprovado de dados e contratos. A demonstração usa uma conta principal de aluno com as seis matérias completas e uma identidade única de Felipe de Paula, com perfis ativos de professor e coordenador conforme IMP-DEC21. “Prova F” é a Etapa 3 que fecha o resultado no contrato vigente; não representa exame ou recuperação adicional.
+A correção do card de desempenho por matéria é requisito funcional de T06-N/T07.2: deve apresentar Etapas 1–3, Prova F interdisciplinar compartilhada, distinção entre pendência e zero e resultado parcial/final. Ela depende de T02 somente para o desenho aprovado de dados e contratos. A demonstração usa uma conta principal de aluno com as seis matérias completas e os docentes distribuídos conforme IMP-DEC22; Felipe de Paula mantém os perfis ativos de professor de POO II e coordenador. A Prova F é o componente interdisciplinar único de 10 pontos entre as etapas 2 e 3, sem criar recuperação ou quinto componente acadêmico.
 
 Ponte com a Parte 1: R01 22 h + R02 22 h + R03 28 h + compartilhadas 38 h = 110 h. Compartilhadas: T01 6 + T02 8 + parcela de ambiente T03 4 + T04 8 + T07 8 + T08 4. Novas horas: restante de T03 22 + T09 8 + T10 8 = 38 h. Não somar 110 a 148. A redistribuição por papéis é nova estimativa, sem alegação de produtividade medida da IA.
 
