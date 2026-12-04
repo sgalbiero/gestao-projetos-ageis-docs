@@ -1,6 +1,6 @@
 # Plano de validação e critérios de liberação
 
-> Identificador: DOC-010 | Versão: 0.6 | Status: DRAFT | Atualização: 2026-12-02
+> Identificador: DOC-010 | Versão: 1.0 | Status: DRAFT | Atualização: 2026-12-03
 
 Parte dos casos de produto já possui evidência automatizada, PostgreSQL e inspeção autenticada; harness de modelos, carga, restauração e gate formal de release continuam sem execução. As verificações documentais ficam em [evidências documentais](DOCUMENTATION_CHECKS.md). Simulação ou teste isolado não substitui a evidência específica de cada caso.
 
@@ -15,7 +15,7 @@ Parte dos casos de produto já possui evidência automatizada, PostgreSQL e insp
 | TEST-007 / harness, T03 | Saldo insuficiente para reserva máxima da próxima chamada: zero chamada ao provedor e zero mutação; consumo anterior preservado | Contador/stub verificável, incluindo retry / AI Engineer |
 | TEST-008 / rastreabilidade, T07/T10 | Saída omite vínculo com requisito ou afirma teste sem evidência: barrar aceite e pedir correção | Validador de contrato e revisão humana / Produto |
 | TEST-009 / R01.6, RNF-02, T05 | Corrigir falta 2 para 1: total atualiza e auditoria registra antes/depois, autor e instante; falha de auditoria não deixa mudança parcial | API e transação fictícia / Software |
-| TEST-010 / R02.4/7/8/9, T06-N | Regra aprovada: 15/25 + 18/30 + 21/35 + 6/10 = 60/100; 26/25, 36/35 e 11/10 rejeitados; nota interdisciplinar única aplicada às disciplinas do período sem duplicar no mesmo total; pendências e correção auditada | Tabela de exemplos do piloto + teste / Software; arredondamento/recuperação/frequência e resultado final ainda dependem de Q02/Q03 |
+| TEST-010 / R02.4/7/8/9, T06-N | Regra aprovada: as partes de sala, prova e interdisciplinar somam exatamente a etapa e respeitam seus limites; 15/25 + 18/30 + 21/35 + 6/10 = 60/100; 26/25, 36/35 e 11/10 são rejeitados; nota interdisciplinar única é aplicada às disciplinas do período sem duplicar no mesmo total; pendências e correção auditada | Contrato, API, persistência PostgreSQL, UI e teste / Software; arredondamento/recuperação/frequência e resultado final ainda dependem de Q02/Q03 |
 | TEST-011 / R03.1/7, RNF-01, T06-F/T07 | Aluno ou financeiro desabilitado tenta alterar valor, desconto ou situação: zero alteração | API direta + estado/auditoria / Platform |
 | TEST-012 / R03.4/5/8, RNF-02, T06-F | R$ 100 menos R$ 10 = R$ 90; negativo rejeitado; repetir confirmação não duplica efeito; estado pago exige procedimento autorizado para ajuste | API/transação, política Q04 / Software |
 | TEST-013 / RNF-01, T04/T07 | Sessão ausente/expirada e versão concorrente: sem dado indevido nem sobrescrita silenciosa | API, respostas conforme contrato aprovado / Platform |
@@ -28,19 +28,31 @@ Parte dos casos de produto já possui evidência automatizada, PostgreSQL e insp
 
 | Casos | Estado | Evidência e limite |
 | --- | --- | --- |
-| TEST-002/003/005/009/011/012/013 | `PASS` técnico | Suíte API 49/49 e web 29/29, contratos/OpenAPI, harnesses PostgreSQL acadêmico/financeiro e negativas transacionais registrados no estado do projeto. Ainda requerem revisão humana independente para gate de release |
-| TEST-001/004/008/010 | `PARTIAL` | Totais, isolamento, limites, rastreabilidade documental e rollback foram exercitados, mas os exemplos literais ou todos os módulos previstos pelo caso não possuem um único registro formal que feche o ID inteiro |
+| TEST-002/003/005/009/011/012/013 | `PASS` técnico | Suíte API 49/49 e web 29/29, contratos/OpenAPI e harnesses PostgreSQL acadêmico/financeiro passaram no working tree baseado em `e77061e`. Ainda requerem revisão humana independente para gate de release |
+| TEST-001/004/008/010 | `PARTIAL` | Totais, isolamento, limites e rastreabilidade possuem cobertura, mas os exemplos literais ou todos os módulos previstos não possuem um único registro formal que feche cada ID inteiro |
 | TEST-006/007/014/015 | `NOT_RUN` | Harness, orçamento, retomada, permissões e ensaios dos modelos não foram executados/homologados |
 | TEST-016 | `PARTIAL` | Teclado, foco e responsividade receberam testes e inspeções; carga de 5 minutos, p95 e aceite formal de acessibilidade não foram medidos |
 | TEST-017 | `NOT_RUN` | Backup e restauração fictícia ainda não foram ensaiados |
 
 `PASS` técnico não significa G3/G4. A liberação continua dependente de revisão independente, ambiente autorizado, recuperação demonstrada, aprovador nominal e observabilidade.
 
+## Evidência adicional — fluxo do professor em 03/12/2026
+
+- `npm test` fora do sandbox: API 49/49 e web 32/32. A primeira execução no sandbox falhou somente por `EACCES` nas conexões HTTP locais.
+- Regressões web: duas disciplinas apresentadas dentro de uma turma; abertura da oferta escolhida; aluno não pré-selecionado; formulário de nota oculto quando Etapas 1–3 estão publicadas; rascunho e ausências continuam pendentes; falta individual e lote preservados.
+- `db:visual-qa:fixture`: quatro contas reutilizadas, zero criada e zero removida; Matemática com etapas publicadas e Economia com rascunho/pendências.
+- `db:demo:validate`: `PASS` com 6 disciplinas, 6 professores ativos, 7 alunos, 13 contas principais e zero conflito de horário.
+- `db:academic-flow:validate`: `PASS` com rascunho oculto do aluno, nota publicada e faltas observadas, isolamento, negativas, versões, idempotência, lote atômico e `rollbackVerified: true`.
+- `typecheck`, lint, Prettier, build e `docs:check`: `PASS`. O build web final gerou 706,98 kB (207,36 kB gzip) e manteve o aviso conhecido acima de 500 kB.
+- `git diff --check` global: `PASS` após normalização dos arquivos Prisma gerados.
+- A aplicação local respondeu `200` para web e healthcheck. A inspeção autenticada da nova composição ficou `NOT_RUN`: nenhuma senha configurada no ambiente foi inserida por automação gráfica.
+- Diagnóstico autenticado pela API da conta professor QA: papel inicial `PROFESSOR`, papéis autorizados `PROFESSOR`/`COORDINATOR`, troca para `COORDINATOR` aceita e uma turma retornada. A regressão web confirma abertura automática da página “Prova F interdisciplinar”, item ativo da sidebar e consulta de turmas após a troca.
+
 Os oito primeiros casos preservam a cobertura mínima da Parte 2 p. 7: três de produto, dois de autorização, dois de falha/limite e um de rastreabilidade. Os demais refinam riscos; não representam horas somadas além das alocações de T03/T05/T06/T07/T08.
 
 Refinamentos confirmados pelo usuário exigem os cenários adicionais AC-P01–07 em [definição do piloto](../02-REQUIREMENTS/PILOT_DEFINITION.md): administração em tela, lote, etapas, publicação, confirmação fictícia, bolsas e percurso dos quatro perfis. AC-P01–06 possuem cobertura técnica parcial ou integral distribuída entre API, PostgreSQL e UI; AC-P07 permanece parcial porque o percurso integrado final, a revisão independente e o aceite nominal não foram registrados sobre a mesma versão. Os 17 IDs TEST continuam sendo a baseline histórica, não cobertura suficiente isolada do piloto ampliado. “100% funcional” será avaliado pelo escopo/aceites acordados e persistência real, não por telas fixas ou pagamento real.
 
-A cobertura funcional foi consolidada em [UC-01–12 e EX-01–10](../02-REQUIREMENTS/USE_CASES_AND_EXCEPTIONS.md). A revisão de segurança acrescentou [SEC-01–12 e ABUSE-01–12](SECURITY_BASELINE.md). Há regressões de autorização, validação, CSRF/origem, idempotência, concorrência e isolamento, mas ainda falta uma matriz nominal que relacione cada `SEC`/`ABUSE` ao teste, ambiente e resultado. Portanto, não declarar todos como `PASS` nem manter a afirmação global de que todos estão `NOT_RUN`.
+A cobertura funcional foi consolidada em [UC-01–12 e EX-01–10](../02-REQUIREMENTS/USE_CASES_AND_EXCEPTIONS.md). A revisão de segurança acrescentou [SEC-01–12 e ABUSE-01–12](SECURITY_BASELINE.md). A [matriz nominal](EVIDENCE_MATRIX.md) relaciona TEST, AC-P, SEC e ABUSE a teste, ambiente/versão, resultado, evidência e revisor. Casos parciais, bloqueados e não executados não podem ser promovidos por inferência.
 
 ## Gates propostos
 
@@ -57,4 +69,4 @@ Para cada caso: ID, requisito/tarefa/release, ambiente e versão/hash da spec/ba
 
 Definition of Done proposta: aceite verificável, testes e revisão pertinentes, nenhum bloqueio crítico, contratos/spec/tarefas/custos sincronizados e recuperação preparada. Falta de requisito/aprovação mantém o item bloqueado.
 
-Histórico: 2026-12-02 — v0.6 estado observado da baseline reconciliado com as evidências técnicas e pendências de release; 2026-11-25 — v0.5 ligação aos casos de uso, exceções, controles e abusos da auditoria; 2026-11-19 — v0.4 exemplo substituído pela regra aprovada e nota compartilhada; v0.1 oito casos; v0.2 casos ampliados, gates, formato de evidência e limites; v0.3 exemplo acadêmico provisório e ligação aos cenários do piloto, ainda não executados.
+Histórico: 2026-12-03 — v1.0 diagnóstico e regressão da troca multipapel para Prova F; v0.9 evidência do novo fluxo docente, fixture sintético e reflexo professor/aluno; v0.8 correção local e reteste acadêmico com rollback; v0.7 matriz nominal ligada e falha original do harness registrada; 2026-12-02 — v0.6 estado observado da baseline reconciliado com as evidências técnicas e pendências de release; 2026-11-25 — v0.5 ligação aos casos de uso, exceções, controles e abusos da auditoria; 2026-11-19 — v0.4 exemplo substituído pela regra aprovada e nota compartilhada; v0.1 oito casos; v0.2 casos ampliados, gates, formato de evidência e limites; v0.3 exemplo acadêmico provisório e ligação aos cenários do piloto, ainda não executados.

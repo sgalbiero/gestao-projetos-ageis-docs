@@ -51,4 +51,4 @@ O seed é transacional e idempotente. Ele cria ou reutiliza a FANS, Engenharia d
 
 ### Fixture local de QA visual
 
-Defina `VISUAL_QA_PASSWORD` somente no `.env` local e execute `npm run db:visual-qa:fixture`. O comando é idempotente, preserva as credenciais das contas preexistentes e gerencia somente três identidades claramente fictícias (`qa.visual.aluno@example.test`, `qa.visual.professor@example.test` e `qa.visual.coordenador@example.test`). Os cenários sintéticos cobrem pendência, rascunho oculto, zero publicado, parcial, final, faltas de 0/2/4 horários e oferta sem vínculo docente. A senha nunca é impressa pelo comando.
+Defina `DEMO_DEFAULT_PASSWORD` somente no `.env` local e execute `npm run db:visual-qa:fixture`. O comando é idempotente e gerencia quatro identidades fictícias `qa.visual.*@example.test`; a conta de professor também pode ativar o perfil Coordenador para demonstrar a Prova F. Os cenários cobrem estados acadêmicos, faltas e mensalidades. A senha nunca é impressa.

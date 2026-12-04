@@ -16,6 +16,9 @@ coverage/
 .vite/
 *.tsbuildinfo
 
+# Prototipos visuais locais nao publicaveis
+/work/
+
 # Publicar somente o PDF de entrega da R1
 /output/*
 !/output/pdf/

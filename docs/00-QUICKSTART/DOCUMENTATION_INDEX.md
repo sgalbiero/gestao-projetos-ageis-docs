@@ -1,6 +1,6 @@
 # Índice da documentação
 
-> Identificador: DOC-004 | Versão: 1.3 | Status: DRAFT | Atualização: 2026-12-02
+> Identificador: DOC-004 | Versão: 1.4 | Status: DRAFT | Atualização: 2026-12-03
 
 | Documento | Uso |
 | --- | --- |
@@ -39,6 +39,8 @@
 | [Validação](../07-QUALITY/VALIDATION.md) | Casos de produto/harness, estado `PASS`/`PARTIAL`/`NOT_RUN` e critérios de liberação |
 | [Gates de qualidade](../07-QUALITY/QUALITY_GATES.md) | Definition of Ready/Done, revisão, regressão e rastreabilidade |
 | [Baseline de segurança](../07-QUALITY/SECURITY_BASELINE.md) | Ameaças, matriz de autorização, decisões protegidas, controles e abusos |
+| [Matriz nominal de evidências](../07-QUALITY/EVIDENCE_MATRIX.md) | TEST, AC-P, SEC e ABUSE por ambiente, versão, resultado, evidência e revisor |
+| [Revisão independente de e77061e](../07-QUALITY/INDEPENDENT_REVIEW_E77061E.md) | Achados técnicos/de segurança, impacto e condição de reteste do commit |
 | [Política operacional](../08-OPERATIONS/OPERATIONS_POLICY.md) | Ambientes, segredos, dependências, migrations, deploy e incidentes |
 | [Simulação e mudança](../10-DELIVERIES/SIMULATION_AND_CHANGE.md) | Percurso T05, falha e eventos |
 | [Checagens documentais](../07-QUALITY/DOCUMENTATION_CHECKS.md) e [validador](../../scripts/validate_docs.py) | Evidências locais e limitações |
@@ -55,4 +57,4 @@
 
 Em divergência, consulte a fonte e registre conflito; não modifique original para adequá-lo à proposta. Fontes externas e datas ficam junto às afirmações em seleção/custos/template.
 
-Histórico: 2026-12-02 — v1.3 checklist de notas e professores e IMP-DEC22; 2026-11-29 — v1.2 prompts reutilizáveis para setup local e continuidade; 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.
+Histórico: 2026-12-03 — v1.4 matriz nominal e revisão independente de `e77061e`; 2026-12-02 — v1.3 checklist de notas e professores e IMP-DEC22; 2026-11-29 — v1.2 prompts reutilizáveis para setup local e continuidade; 2026-11-26 — v1.1 IMP-DEC09 e catálogo administrativo; 2026-11-25 — v1.0 IMP-DEC01–08 e prompt executável; v0.9 FND-DEC01–07; v0.7–0.8 metodologia/segurança; 2026-11-19 — v0.1–0.6.

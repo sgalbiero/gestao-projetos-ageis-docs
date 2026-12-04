@@ -58,7 +58,6 @@ DATABASE_URL=postgresql://gestao_local:SENHA_URL_ENCODED@127.0.0.1:5432/gestao_p
 SESSION_SECRET=SEGREDO_ALEATORIO_COM_PELO_MENOS_32_CARACTERES
 LOGIN_HMAC_KEY=OUTRO_SEGREDO_ALEATORIO_COM_PELO_MENOS_32_CARACTERES
 DEMO_DEFAULT_PASSWORD=
-VISUAL_QA_PASSWORD=
 ```
 
 Regras:
@@ -66,7 +65,7 @@ Regras:
 - Codifique caracteres especiais do usuário ou senha na `DATABASE_URL`.
 - `SESSION_SECRET` e `LOGIN_HMAC_KEY` devem ser diferentes e ter no mínimo 32 caracteres.
 - `DEMO_DEFAULT_PASSWORD` deve ter de 12 a 256 caracteres e é necessário apenas para o seed acadêmico local.
-- `VISUAL_QA_PASSWORD` deve ter de 12 a 256 caracteres e é necessário apenas para as três contas `.test` de inspeção visual.
+- O fixture visual usa `DEMO_DEFAULT_PASSWORD` para as quatro contas `.test`; a conta de professor também possui o perfil Coordenador.
 - Nunca registre ou compartilhe `.env`, senhas, tokens ou URLs com credenciais.
 
 Uma opção local para gerar cada segredo é executar separadamente:
@@ -111,13 +110,13 @@ npm run db:demo:validate
 
 O seed é transacional e idempotente, preserva credenciais preexistentes e aborta correspondências ambíguas. Não o execute contra dados reais.
 
-Para inspeção visual autenticada, defina também `VISUAL_QA_PASSWORD` e execute, somente quando for necessário reconstruir os cenários fictícios:
+Para inspeção visual autenticada, use `DEMO_DEFAULT_PASSWORD` e execute, somente quando for necessário reconstruir os cenários fictícios:
 
 ```powershell
 npm run db:visual-qa:fixture
 ```
 
-O fixture gerencia apenas as três contas `qa.visual.*@example.test`. Não crie contas ou bypasses adicionais para contornar uma limitação de teste.
+O fixture gerencia apenas as quatro contas `qa.visual.*@example.test`. Não crie contas ou bypasses adicionais para contornar uma limitação de teste.
 
 Se o banco ainda não possuir administrador, execute uma única vez:
 
