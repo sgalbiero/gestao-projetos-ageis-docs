@@ -504,6 +504,26 @@ async function seed() {
         GradeComponent.STAGE_2,
         GradeComponent.STAGE_3,
       ] as const;
+      const breakdownFor = (component: (typeof regularComponents)[number], score: number) => {
+        const maxima = {
+          STAGE_1: { total: 25, classroom: 5, exam: 15, interdisciplinary: 5 },
+          STAGE_2: { total: 30, classroom: 5, exam: 15, interdisciplinary: 10 },
+          STAGE_3: { total: 35, classroom: 10, exam: 25, interdisciplinary: null },
+        } as const;
+        const maximum = maxima[component];
+        const classroomActivityScore = Number(
+          ((score * maximum.classroom) / maximum.total).toFixed(2),
+        );
+        const examScore = Number(((score * maximum.exam) / maximum.total).toFixed(2));
+        return {
+          classroomActivityScore,
+          examScore,
+          interdisciplinaryScore:
+            maximum.interdisciplinary === null
+              ? null
+              : Number((score - classroomActivityScore - examScore).toFixed(2)),
+        };
+      };
       const examDates = [
         new Date('2026-09-18T00:00:00.000Z'),
         new Date('2026-10-23T00:00:00.000Z'),
@@ -516,6 +536,8 @@ async function seed() {
         for (const [index, component] of regularComponents.entries()) {
           const examDate = examDates[index];
           if (!examDate) throw new Error(`Data de avaliação ausente para ${component}.`);
+          const score = scores[index] ?? 0;
+          const breakdown = breakdownFor(component, score);
           await transaction.grade.upsert({
             where: {
               offeringId_enrollmentId_component: {
@@ -528,13 +550,15 @@ async function seed() {
               offeringId: offering.id,
               enrollmentId: principalEnrollment.id,
               component,
-              score: scores[index] ?? 0,
+              score,
+              ...breakdown,
               status: PublicationStatus.PUBLISHED,
               examDate,
               publishedAt,
             },
             update: {
-              score: scores[index] ?? 0,
+              score,
+              ...breakdown,
               status: PublicationStatus.PUBLISHED,
               examDate,
               publishedAt,

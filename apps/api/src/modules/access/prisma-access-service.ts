@@ -1090,6 +1090,17 @@ export class PrismaAccessService implements AccessService {
             enrollmentId: grade.enrollmentId,
             component: grade.component,
             score: Number(grade.score),
+            breakdown:
+              grade.classroomActivityScore !== null && grade.examScore !== null
+                ? {
+                    classroomActivity: Number(grade.classroomActivityScore),
+                    exam: Number(grade.examScore),
+                    interdisciplinary:
+                      grade.interdisciplinaryScore === null
+                        ? null
+                        : Number(grade.interdisciplinaryScore),
+                  }
+                : null,
             examDate: grade.examDate?.toISOString().slice(0, 10) ?? null,
             status: grade.status,
             version: grade.version,
@@ -1182,6 +1193,19 @@ export class PrismaAccessService implements AccessService {
         maximum: maxima[component],
         status: grade ? ('PUBLISHED' as const) : ('PENDING' as const),
         score: grade ? Number(grade.score) : null,
+        breakdown:
+          grade?.classroomActivityScore !== null &&
+          grade?.classroomActivityScore !== undefined &&
+          grade.examScore !== null
+            ? {
+                classroomActivity: Number(grade.classroomActivityScore),
+                exam: Number(grade.examScore),
+                interdisciplinary:
+                  grade.interdisciplinaryScore === null
+                    ? null
+                    : Number(grade.interdisciplinaryScore),
+              }
+            : null,
         publishedAt: grade?.publishedAt?.toISOString() ?? null,
       };
     });
@@ -1256,6 +1280,28 @@ export class PrismaAccessService implements AccessService {
     if (!professorAllowed) return { status: 'not-found' };
     const maximum = { STAGE_1: 25, STAGE_2: 30, STAGE_3: 35 }[input.component];
     if (input.score > maximum) return { status: 'invalid' };
+    const breakdownMaximums = {
+      STAGE_1: { classroomActivity: 5, exam: 15, interdisciplinary: 5 },
+      STAGE_2: { classroomActivity: 5, exam: 15, interdisciplinary: 10 },
+      STAGE_3: { classroomActivity: 10, exam: 25, interdisciplinary: null },
+    } as const;
+    const breakdownMaximum = breakdownMaximums[input.component];
+    if (input.breakdown) {
+      const interdisciplinary = input.breakdown.interdisciplinary;
+      const invalidInterdisciplinary =
+        breakdownMaximum.interdisciplinary === null
+          ? interdisciplinary !== null
+          : interdisciplinary === null || interdisciplinary > breakdownMaximum.interdisciplinary;
+      const breakdownTotal =
+        input.breakdown.classroomActivity + input.breakdown.exam + (interdisciplinary ?? 0);
+      if (
+        input.breakdown.classroomActivity > breakdownMaximum.classroomActivity ||
+        input.breakdown.exam > breakdownMaximum.exam ||
+        invalidInterdisciplinary ||
+        Math.abs(breakdownTotal - input.score) > 0.001
+      )
+        return { status: 'invalid' };
+    }
     try {
       await this.database.$transaction(async (tx) => {
         const authorizedOffering = await tx.subjectOffering.findFirst({
@@ -1301,9 +1347,27 @@ export class PrismaAccessService implements AccessService {
         });
         const examDate = new Date(`${input.examDate}T00:00:00.000Z`);
         const status = input.publish ? PublicationStatus.PUBLISHED : PublicationStatus.DRAFT;
+        const breakdownData = {
+          classroomActivityScore: input.breakdown?.classroomActivity ?? null,
+          examScore: input.breakdown?.exam ?? null,
+          interdisciplinaryScore: input.breakdown?.interdisciplinary ?? null,
+        };
+        const existingBreakdownMatches = input.breakdown
+          ? existing?.classroomActivityScore !== null &&
+            existing?.classroomActivityScore !== undefined &&
+            Number(existing.classroomActivityScore) === input.breakdown.classroomActivity &&
+            existing.examScore !== null &&
+            Number(existing.examScore) === input.breakdown.exam &&
+            (existing.interdisciplinaryScore === null
+              ? input.breakdown.interdisciplinary === null
+              : Number(existing.interdisciplinaryScore) === input.breakdown.interdisciplinary)
+          : existing?.classroomActivityScore === null &&
+            existing.examScore === null &&
+            existing.interdisciplinaryScore === null;
         const unchanged =
           existing !== null &&
           Number(existing.score) === input.score &&
+          existingBreakdownMatches &&
           existing.examDate?.getTime() === examDate.getTime() &&
           existing.status === status;
         if (unchanged) return;
@@ -1314,6 +1378,7 @@ export class PrismaAccessService implements AccessService {
             where: { id: existing.id, version: existing.version },
             data: {
               score: input.score,
+              ...breakdownData,
               examDate,
               status,
               publishedAt: input.publish ? new Date() : null,
@@ -1325,6 +1390,7 @@ export class PrismaAccessService implements AccessService {
           await tx.grade.create({
             data: {
               score: input.score,
+              ...breakdownData,
               examDate,
               status,
               publishedAt: input.publish ? new Date() : null,

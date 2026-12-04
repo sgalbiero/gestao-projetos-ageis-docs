@@ -7,6 +7,7 @@ import {
   GradeComponent,
   PublicationStatus,
   Role,
+  TuitionChargeStatus,
 } from '../src/generated/prisma/enums.js';
 import { hashPassword } from '../src/security/password.js';
 
@@ -41,6 +42,11 @@ const accounts = {
     login: 'qa.visual.coordenador@example.test',
     role: Role.COORDINATOR,
   },
+  finance: {
+    name: 'QA Visual — Financeiro Fictício',
+    login: 'qa.visual.financeiro@example.test',
+    role: Role.FINANCE,
+  },
 } as const;
 
 function normalizedLogin(value: string) {
@@ -53,6 +59,8 @@ async function createOrReuseAccount(
   passwordHash: string,
 ) {
   const loginNormalized = normalizedLogin(definition.login);
+  const roles =
+    definition.role === Role.PROFESSOR ? [Role.PROFESSOR, Role.COORDINATOR] : [definition.role];
   const existing = await transaction.account.findUnique({ where: { loginNormalized } });
   if (existing) {
     if (existing.role !== definition.role || existing.name !== definition.name) {
@@ -62,7 +70,7 @@ async function createOrReuseAccount(
       where: { id: existing.id },
       data: {
         passwordHash,
-        roles: [definition.role],
+        roles,
         status: AccountStatus.ACTIVE,
         disabledAt: null,
         mustChangePassword: false,
@@ -81,7 +89,7 @@ async function createOrReuseAccount(
       login: definition.login,
       loginNormalized,
       role: definition.role,
-      roles: [definition.role],
+      roles,
       passwordHash,
       status: AccountStatus.ACTIVE,
       mustChangePassword: false,
@@ -283,7 +291,7 @@ async function applyFixture() {
 
       const created: string[] = [];
       const reused: string[] = [];
-      const fixtureAccounts = new Map<string, { id: string }>();
+      const fixtureAccounts = new Map<string, { id: string; roles: Role[] }>();
       for (const definition of Object.values(accounts)) {
         const ensured = await createOrReuseAccount(transaction, definition, passwordHash);
         fixtureAccounts.set(definition.login, ensured.account);
@@ -293,8 +301,12 @@ async function applyFixture() {
       const studentAccount = fixtureAccounts.get(accounts.student.login);
       const professorAccount = fixtureAccounts.get(accounts.professor.login);
       const coordinatorAccount = fixtureAccounts.get(accounts.coordinator.login);
-      if (!studentAccount || !professorAccount || !coordinatorAccount) {
+      const financeAccount = fixtureAccounts.get(accounts.finance.login);
+      if (!studentAccount || !professorAccount || !coordinatorAccount || !financeAccount) {
         throw new Error('Contas de QA incompletas.');
+      }
+      if (!professorAccount.roles.includes(Role.COORDINATOR)) {
+        throw new Error('A conta de professor de QA deve permitir o perfil Coordenador.');
       }
 
       const student = await transaction.student.upsert({
@@ -337,6 +349,83 @@ async function applyFixture() {
         },
         update: { active: true, classGroupId: scenarioClassGroup.id },
       });
+
+      const existingCharges = await transaction.tuitionCharge.findMany({
+        where: { enrollmentId: enrollment.id },
+        select: { id: true },
+      });
+      const existingChargeIds = existingCharges.map(({ id }) => id);
+      await transaction.paymentConfirmation.deleteMany({
+        where: { chargeId: { in: existingChargeIds } },
+      });
+      await transaction.tuitionCharge.updateMany({
+        where: { id: { in: existingChargeIds } },
+        data: { appliedScholarshipId: null },
+      });
+      await transaction.scholarshipBenefit.deleteMany({
+        where: { enrollmentId: enrollment.id },
+      });
+      await transaction.tuitionCharge.deleteMany({
+        where: { id: { in: existingChargeIds } },
+      });
+
+      const financialScenarios = [
+        { referenceMonth: '2026-07-01', dueOn: '2026-07-10', paidOn: '2026-07-08' },
+        { referenceMonth: '2026-08-01', dueOn: '2026-08-10', paidOn: '2026-08-08' },
+        { referenceMonth: '2026-09-01', dueOn: '2026-09-10', paidOn: '2026-09-08' },
+        { referenceMonth: '2026-10-01', dueOn: '2026-10-10', paidOn: '2026-10-08' },
+        { referenceMonth: '2026-11-01', dueOn: '2026-11-10', paidOn: null },
+        { referenceMonth: '2026-12-01', dueOn: '2026-12-10', paidOn: null },
+      ] as const;
+      for (const scenario of financialScenarios) {
+        const paid = scenario.paidOn !== null;
+        const charge = await transaction.tuitionCharge.create({
+          data: {
+            studentId: student.id,
+            enrollmentId: enrollment.id,
+            referenceMonth: new Date(`${scenario.referenceMonth}T00:00:00.000Z`),
+            dueOn: new Date(`${scenario.dueOn}T00:00:00.000Z`),
+            originalAmount: '1000.00',
+            appliedScholarshipPercentage: 0,
+            scholarshipAmount: '0.00',
+            finalAmount: '1000.00',
+            status: paid ? TuitionChargeStatus.PAID : TuitionChargeStatus.PENDING,
+            createdByAccountId: financeAccount.id,
+          },
+        });
+        if (scenario.paidOn) {
+          await transaction.paymentConfirmation.create({
+            data: {
+              chargeId: charge.id,
+              confirmedByAccountId: financeAccount.id,
+              confirmedAt: new Date(`${scenario.paidOn}T12:00:00.000Z`),
+            },
+          });
+        }
+      }
+
+      const financialState = {
+        charges: await transaction.tuitionCharge.count({
+          where: { enrollmentId: enrollment.id },
+        }),
+        paid: await transaction.tuitionCharge.count({
+          where: { enrollmentId: enrollment.id, status: TuitionChargeStatus.PAID },
+        }),
+        pending: await transaction.tuitionCharge.count({
+          where: { enrollmentId: enrollment.id, status: TuitionChargeStatus.PENDING },
+        }),
+        scholarships: await transaction.scholarshipBenefit.count({
+          where: { enrollmentId: enrollment.id },
+        }),
+      };
+      if (
+        financialState.charges !== 6 ||
+        financialState.paid !== 4 ||
+        financialState.pending !== 2 ||
+        financialState.scholarships !== 0
+      ) {
+        throw new Error('O cenário financeiro do aluno QA não ficou determinístico.');
+      }
       const professor = await transaction.professor.upsert({
         where: { accountId: professorAccount.id },
         create: { accountId: professorAccount.id },
@@ -379,6 +468,22 @@ async function applyFixture() {
         update: { active: true },
       });
 
+      const professorCoordinator = await transaction.courseCoordinator.upsert({
+        where: { accountId: professorAccount.id },
+        create: { accountId: professorAccount.id },
+        update: {},
+      });
+      await transaction.courseCoordinatorAssignment.upsert({
+        where: {
+          coordinatorId_courseId: {
+            coordinatorId: professorCoordinator.id,
+            courseId: scenarioCourse.id,
+          },
+        },
+        create: { coordinatorId: professorCoordinator.id, courseId: scenarioCourse.id },
+        update: { active: true },
+      });
+
       await transaction.grade.deleteMany({ where: { enrollmentId: enrollment.id } });
       const meetings = await transaction.classMeeting.findMany({
         where: { offeringId: { in: [...offeringByCode.values()].map((offering) => offering.id) } },
@@ -402,12 +507,31 @@ async function applyFixture() {
       ) => {
         const offering = offeringByCode.get(subjectCode);
         if (!offering) throw new Error(`Oferta ${subjectCode} ausente no ambiente fictício.`);
+        if (component === GradeComponent.INTERDISCIPLINARY)
+          throw new Error('Use o lançamento interdisciplinar da turma.');
+        const maxima = {
+          STAGE_1: { total: 25, classroom: 5, exam: 15, interdisciplinary: 5 },
+          STAGE_2: { total: 30, classroom: 5, exam: 15, interdisciplinary: 10 },
+          STAGE_3: { total: 35, classroom: 10, exam: 25, interdisciplinary: null },
+        } as const;
+        const maximum = maxima[component];
+        const classroomActivityScore = Number(
+          ((score * maximum.classroom) / maximum.total).toFixed(2),
+        );
+        const examScore = Number(((score * maximum.exam) / maximum.total).toFixed(2));
+        const interdisciplinaryScore =
+          maximum.interdisciplinary === null
+            ? null
+            : Number((score - classroomActivityScore - examScore).toFixed(2));
         await transaction.grade.create({
           data: {
             offeringId: offering.id,
             enrollmentId: enrollment.id,
             component,
             score,
+            classroomActivityScore,
+            examScore,
+            interdisciplinaryScore,
             status,
             examDate: today,
             publishedAt: status === PublicationStatus.PUBLISHED ? today : null,
@@ -415,7 +539,10 @@ async function applyFixture() {
         });
       };
 
-      await grade('MAT-DIS', GradeComponent.STAGE_1, 18, PublicationStatus.DRAFT);
+      await grade('MAT-DIS', GradeComponent.STAGE_1, 18, PublicationStatus.PUBLISHED);
+      await grade('MAT-DIS', GradeComponent.STAGE_2, 24, PublicationStatus.PUBLISHED);
+      await grade('MAT-DIS', GradeComponent.STAGE_3, 30, PublicationStatus.PUBLISHED);
+      await grade('ECO', GradeComponent.STAGE_1, 18, PublicationStatus.DRAFT);
       await grade('IHC', GradeComponent.STAGE_1, 0, PublicationStatus.PUBLISHED);
       await grade('POO-II', GradeComponent.STAGE_1, 20, PublicationStatus.PUBLISHED);
       await grade('POO-II', GradeComponent.STAGE_2, 24, PublicationStatus.PUBLISHED);
@@ -512,14 +639,16 @@ async function applyFixture() {
           ...(obsoleteCourse ? ['QA-VISUAL'] : []),
         ],
         accounts: Object.values(accounts).map(({ name, login, role }) => ({ name, login, role })),
+        financialState,
         scenarios: [
-          'quatro notas pendentes e zero faltas',
-          'rascunho oculto',
+          'Matemática com etapas publicadas e somente lançamento de faltas disponível',
+          'Economia com rascunho oculto e etapas pendentes',
           'nota zero publicada',
           'resultado parcial',
           'resultado final em Gestão de Projetos',
           'faltas de 0, 2 e 4 horários',
           'professor sem vínculo em oferta não atribuída',
+          'seis mensalidades sem bolsa: quatro pagas, uma vencida e uma pendente',
         ],
       };
     },

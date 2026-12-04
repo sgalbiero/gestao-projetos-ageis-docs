@@ -222,6 +222,13 @@ export const studentSubjectsResponseSchema = z.array(subjectSummarySchema);
 
 export const gradeComponentSchema = z.enum(['STAGE_1', 'STAGE_2', 'INTERDISCIPLINARY', 'STAGE_3']);
 export const regularGradeComponentSchema = z.enum(['STAGE_1', 'STAGE_2', 'STAGE_3']);
+export const gradeBreakdownSchema = z
+  .object({
+    classroomActivity: z.number().min(0),
+    exam: z.number().min(0),
+    interdisciplinary: z.number().min(0).nullable(),
+  })
+  .strict();
 export const academicRecordResponseSchema = z
   .object({
     offeringId: z.uuid(),
@@ -232,6 +239,7 @@ export const academicRecordResponseSchema = z
           maximum: z.number(),
           status: z.enum(['PENDING', 'PUBLISHED']),
           score: z.number().nullable(),
+          breakdown: gradeBreakdownSchema.nullable().optional(),
           publishedAt: z.string().nullable(),
         })
         .strict(),
@@ -267,6 +275,7 @@ export const saveGradeRequestSchema = z
     enrollmentId: z.uuid(),
     component: regularGradeComponentSchema,
     score: z.number().min(0),
+    breakdown: gradeBreakdownSchema.optional(),
     examDate: z.iso.date(),
     publish: z.boolean(),
     expectedVersion: z.int().positive().nullable(),
@@ -314,6 +323,7 @@ const editableGradeSchema = z
 
 const editableRegularGradeSchema = editableGradeSchema.extend({
   component: regularGradeComponentSchema,
+  breakdown: gradeBreakdownSchema.nullable().optional(),
 });
 
 const editableInterdisciplinaryGradeSchema = editableGradeSchema.omit({ component: true });

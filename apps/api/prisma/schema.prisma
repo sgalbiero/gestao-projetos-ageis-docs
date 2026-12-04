@@ -50,31 +50,31 @@ enum TuitionChargeStatus {
 }
 
 model Account {
-  id                  String               @id @default(uuid()) @db.Uuid
-  name                String               @db.VarChar(120)
-  login               String               @db.VarChar(254)
-  loginNormalized     String               @unique @map("login_normalized") @db.VarChar(254)
-  role                Role
-  roles               Role[]
-  passwordHash        String               @map("password_hash") @db.Text
-  status              AccountStatus        @default(ACTIVE)
-  mustChangePassword  Boolean              @default(true) @map("must_change_password")
-  version             Int                  @default(1)
-  disabledAt          DateTime?            @map("disabled_at") @db.Timestamptz(6)
-  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
-  student             Student?
-  professor           Professor?
-  coordinator         CourseCoordinator?
-  sessions            Session[]
-  passwordResetTokens PasswordResetToken[] @relation("ResetTokenAccount")
-  createdResetTokens  PasswordResetToken[] @relation("ResetTokenCreator")
-  idempotencyRecords  IdempotencyRecord[]
-  auditEvents         AuditEvent[]
-  grantedScholarships ScholarshipBenefit[] @relation("ScholarshipGrantor")
-  revokedScholarships ScholarshipBenefit[] @relation("ScholarshipRevoker")
-  createdCharges      TuitionCharge[]       @relation("ChargeCreator")
-  cancelledCharges    TuitionCharge[]       @relation("ChargeCanceller")
+  id                   String                @id @default(uuid()) @db.Uuid
+  name                 String                @db.VarChar(120)
+  login                String                @db.VarChar(254)
+  loginNormalized      String                @unique @map("login_normalized") @db.VarChar(254)
+  role                 Role
+  roles                Role[]
+  passwordHash         String                @map("password_hash") @db.Text
+  status               AccountStatus         @default(ACTIVE)
+  mustChangePassword   Boolean               @default(true) @map("must_change_password")
+  version              Int                   @default(1)
+  disabledAt           DateTime?             @map("disabled_at") @db.Timestamptz(6)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student              Student?
+  professor            Professor?
+  coordinator          CourseCoordinator?
+  sessions             Session[]
+  passwordResetTokens  PasswordResetToken[]  @relation("ResetTokenAccount")
+  createdResetTokens   PasswordResetToken[]  @relation("ResetTokenCreator")
+  idempotencyRecords   IdempotencyRecord[]
+  auditEvents          AuditEvent[]
+  grantedScholarships  ScholarshipBenefit[]  @relation("ScholarshipGrantor")
+  revokedScholarships  ScholarshipBenefit[]  @relation("ScholarshipRevoker")
+  createdCharges       TuitionCharge[]       @relation("ChargeCreator")
+  cancelledCharges     TuitionCharge[]       @relation("ChargeCanceller")
   paymentConfirmations PaymentConfirmation[]
 
   @@map("accounts")
@@ -143,15 +143,15 @@ model Institution {
 }
 
 model Course {
-  id            String              @id @default(uuid()) @db.Uuid
-  institutionId String?             @map("institution_id") @db.Uuid
-  code          String              @unique @db.VarChar(40)
-  name          String              @db.VarChar(160)
-  active        Boolean             @default(true)
-  version       Int                 @default(1)
-  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  institution   Institution?        @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  id            String                        @id @default(uuid()) @db.Uuid
+  institutionId String?                       @map("institution_id") @db.Uuid
+  code          String                        @unique @db.VarChar(40)
+  name          String                        @db.VarChar(160)
+  active        Boolean                       @default(true)
+  version       Int                           @default(1)
+  createdAt     DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  institution   Institution?                  @relation(fields: [institutionId], references: [id], onDelete: Restrict)
   classes       ClassGroup[]
   offerings     SubjectOffering[]
   enrollments   StudentEnrollment[]
@@ -177,23 +177,23 @@ model AcademicPeriod {
 }
 
 model ClassGroup {
-  id          String              @id @default(uuid()) @db.Uuid
-  courseId    String              @map("course_id") @db.Uuid
-  periodId    String              @map("period_id") @db.Uuid
-  termId      String              @map("term_id") @db.Uuid
-  code        String              @unique @db.VarChar(40)
-  name        String              @db.VarChar(160)
-  shift       String              @db.VarChar(40)
-  active      Boolean             @default(true)
-  version     Int                 @default(1)
-  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  course      Course              @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  period      AcademicPeriod      @relation(fields: [periodId], references: [id], onDelete: Restrict)
-  term        AcademicTerm        @relation(fields: [termId], references: [id], onDelete: Restrict)
-  offerings   SubjectOffering[]
-  enrollments StudentEnrollment[]
-  interdisciplinaryGrades Grade[] @relation("InterdisciplinaryClass")
+  id                      String              @id @default(uuid()) @db.Uuid
+  courseId                String              @map("course_id") @db.Uuid
+  periodId                String              @map("period_id") @db.Uuid
+  termId                  String              @map("term_id") @db.Uuid
+  code                    String              @unique @db.VarChar(40)
+  name                    String              @db.VarChar(160)
+  shift                   String              @db.VarChar(40)
+  active                  Boolean             @default(true)
+  version                 Int                 @default(1)
+  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  course                  Course              @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  period                  AcademicPeriod      @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  term                    AcademicTerm        @relation(fields: [termId], references: [id], onDelete: Restrict)
+  offerings               SubjectOffering[]
+  enrollments             StudentEnrollment[]
+  interdisciplinaryGrades Grade[]             @relation("InterdisciplinaryClass")
 
   @@index([courseId, periodId, active])
   @@map("class_groups")
@@ -254,10 +254,10 @@ model StudentEnrollment {
   term         AcademicTerm   @relation(fields: [termId], references: [id], onDelete: Restrict)
   classGroup   ClassGroup?    @relation(fields: [classGroupId], references: [id], onDelete: Restrict)
 
-  grades       Grade[]
-  attendanceEntries AttendanceEntry[]
+  grades              Grade[]
+  attendanceEntries   AttendanceEntry[]
   scholarshipBenefits ScholarshipBenefit[]
-  tuitionCharges TuitionCharge[]
+  tuitionCharges      TuitionCharge[]
 
   @@unique([studentId, courseId, periodId, termId])
   @@index([courseId, periodId, active])
@@ -283,7 +283,7 @@ model ScholarshipBenefit {
   updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   enrollment         StudentEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
   charge             TuitionCharge?    @relation("ChargeScholarships", fields: [chargeId], references: [id], onDelete: Restrict)
-  appliedCharges     TuitionCharge[]    @relation("AppliedScholarship")
+  appliedCharges     TuitionCharge[]   @relation("AppliedScholarship")
   grantedByAccount   Account           @relation("ScholarshipGrantor", fields: [grantedByAccountId], references: [id], onDelete: Restrict)
   revokedByAccount   Account?          @relation("ScholarshipRevoker", fields: [revokedByAccountId], references: [id], onDelete: Restrict)
 
@@ -293,30 +293,30 @@ model ScholarshipBenefit {
 }
 
 model TuitionCharge {
-  id                           String              @id @default(uuid()) @db.Uuid
-  studentId                    String              @map("student_id") @db.Uuid
-  enrollmentId                 String              @map("enrollment_id") @db.Uuid
-  referenceMonth               DateTime            @map("reference_month") @db.Date
-  dueOn                        DateTime            @map("due_on") @db.Date
-  originalAmount               Decimal             @map("original_amount") @db.Decimal(12, 2)
-  appliedScholarshipPercentage Int                 @default(0) @map("applied_scholarship_percentage")
-  scholarshipAmount            Decimal             @default(0) @map("scholarship_amount") @db.Decimal(12, 2)
-  finalAmount                  Decimal             @map("final_amount") @db.Decimal(12, 2)
-  status                       TuitionChargeStatus @default(PENDING)
-  appliedScholarshipId         String?             @map("applied_scholarship_id") @db.Uuid
-  createdByAccountId           String              @map("created_by_account_id") @db.Uuid
-  cancelledByAccountId         String?             @map("cancelled_by_account_id") @db.Uuid
-  cancelledAt                  DateTime?           @map("cancelled_at") @db.Timestamptz(6)
-  cancellationReason           String?             @map("cancellation_reason") @db.VarChar(500)
-  version                      Int                 @default(1)
-  createdAt                    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  student                      Student             @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  enrollment                   StudentEnrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  id                           String               @id @default(uuid()) @db.Uuid
+  studentId                    String               @map("student_id") @db.Uuid
+  enrollmentId                 String               @map("enrollment_id") @db.Uuid
+  referenceMonth               DateTime             @map("reference_month") @db.Date
+  dueOn                        DateTime             @map("due_on") @db.Date
+  originalAmount               Decimal              @map("original_amount") @db.Decimal(12, 2)
+  appliedScholarshipPercentage Int                  @default(0) @map("applied_scholarship_percentage")
+  scholarshipAmount            Decimal              @default(0) @map("scholarship_amount") @db.Decimal(12, 2)
+  finalAmount                  Decimal              @map("final_amount") @db.Decimal(12, 2)
+  status                       TuitionChargeStatus  @default(PENDING)
+  appliedScholarshipId         String?              @map("applied_scholarship_id") @db.Uuid
+  createdByAccountId           String               @map("created_by_account_id") @db.Uuid
+  cancelledByAccountId         String?              @map("cancelled_by_account_id") @db.Uuid
+  cancelledAt                  DateTime?            @map("cancelled_at") @db.Timestamptz(6)
+  cancellationReason           String?              @map("cancellation_reason") @db.VarChar(500)
+  version                      Int                  @default(1)
+  createdAt                    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student                      Student              @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  enrollment                   StudentEnrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
   scholarships                 ScholarshipBenefit[] @relation("ChargeScholarships")
-  appliedScholarship           ScholarshipBenefit? @relation("AppliedScholarship", fields: [appliedScholarshipId], references: [id], onDelete: Restrict)
-  createdByAccount             Account             @relation("ChargeCreator", fields: [createdByAccountId], references: [id], onDelete: Restrict)
-  cancelledByAccount           Account?            @relation("ChargeCanceller", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
+  appliedScholarship           ScholarshipBenefit?  @relation("AppliedScholarship", fields: [appliedScholarshipId], references: [id], onDelete: Restrict)
+  createdByAccount             Account              @relation("ChargeCreator", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  cancelledByAccount           Account?             @relation("ChargeCanceller", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
   paymentConfirmation          PaymentConfirmation?
 
   @@unique([enrollmentId, referenceMonth])
@@ -346,21 +346,23 @@ model CourseCoordinatorAssignment {
   createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   coordinator   CourseCoordinator @relation(fields: [coordinatorId], references: [id], onDelete: Restrict)
   course        Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
   @@unique([coordinatorId, courseId])
   @@map("course_coordinator_assignments")
 }
 
 model ClassMeeting {
-  id          String            @id @default(uuid()) @db.Uuid
-  offeringId  String            @map("offering_id") @db.Uuid
-  occurredOn  DateTime          @map("occurred_on") @db.Date
-  slot        Int
-  units       Int               @default(4)
-  version     Int               @default(1)
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  offering    SubjectOffering   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
-  entries     AttendanceEntry[]
+  id         String            @id @default(uuid()) @db.Uuid
+  offeringId String            @map("offering_id") @db.Uuid
+  occurredOn DateTime          @map("occurred_on") @db.Date
+  slot       Int
+  units      Int               @default(4)
+  version    Int               @default(1)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offering   SubjectOffering   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  entries    AttendanceEntry[]
+
   @@unique([offeringId, occurredOn, slot])
   @@map("class_meetings")
 }
@@ -375,26 +377,31 @@ model AttendanceEntry {
   updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   meeting      ClassMeeting      @relation(fields: [meetingId], references: [id], onDelete: Restrict)
   enrollment   StudentEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+
   @@unique([meetingId, enrollmentId])
   @@map("attendance_entries")
 }
 
 model Grade {
-  id           String             @id @default(uuid()) @db.Uuid
-  offeringId   String?            @map("offering_id") @db.Uuid
-  classGroupId String?            @map("class_group_id") @db.Uuid
-  enrollmentId String             @map("enrollment_id") @db.Uuid
-  component    GradeComponent
-  score        Decimal            @db.Decimal(5, 2)
-  status       PublicationStatus  @default(DRAFT)
-  examDate     DateTime?          @map("exam_date") @db.Date
-  publishedAt  DateTime?          @map("published_at") @db.Timestamptz(6)
-  version      Int                @default(1)
-  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
-  offering     SubjectOffering?   @relation(fields: [offeringId], references: [id], onDelete: Restrict)
-  classGroup   ClassGroup?        @relation("InterdisciplinaryClass", fields: [classGroupId], references: [id], onDelete: Restrict)
-  enrollment   StudentEnrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  id                     String            @id @default(uuid()) @db.Uuid
+  offeringId             String?           @map("offering_id") @db.Uuid
+  classGroupId           String?           @map("class_group_id") @db.Uuid
+  enrollmentId           String            @map("enrollment_id") @db.Uuid
+  component              GradeComponent
+  score                  Decimal           @db.Decimal(5, 2)
+  classroomActivityScore Decimal?          @map("classroom_activity_score") @db.Decimal(5, 2)
+  examScore              Decimal?          @map("exam_score") @db.Decimal(5, 2)
+  interdisciplinaryScore Decimal?          @map("interdisciplinary_score") @db.Decimal(5, 2)
+  status                 PublicationStatus @default(DRAFT)
+  examDate               DateTime?         @map("exam_date") @db.Date
+  publishedAt            DateTime?         @map("published_at") @db.Timestamptz(6)
+  version                Int               @default(1)
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  offering               SubjectOffering?  @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  classGroup             ClassGroup?       @relation("InterdisciplinaryClass", fields: [classGroupId], references: [id], onDelete: Restrict)
+  enrollment             StudentEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+
   @@unique([offeringId, enrollmentId, component])
   @@unique([classGroupId, enrollmentId, component])
   @@map("grades")

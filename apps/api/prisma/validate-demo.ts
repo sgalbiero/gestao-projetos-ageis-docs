@@ -272,6 +272,7 @@ async function validate() {
     (subject) => subject.classGroup?.code === 'ES-4-NOTURNO',
   );
   const absenceTotals: Record<string, number> = {};
+  let detailedRegularGrades = 0;
   for (const subject of principalSubjects) {
     const record = await service.getStudentAcademicRecord(
       preexistingAccount.id,
@@ -283,8 +284,23 @@ async function validate() {
       record.value.grades.every((grade) => grade.status === 'PUBLISHED'),
       `${subject.code} deve possuir Etapas 1–3 e Interdisciplinar publicadas.`,
     );
+    for (const grade of record.value.grades.filter(
+      (item) => item.component !== 'INTERDISCIPLINARY',
+    )) {
+      assert(grade.breakdown, `${subject.code}/${grade.component} deve possuir detalhamento.`);
+      const breakdownTotal =
+        grade.breakdown.classroomActivity +
+        grade.breakdown.exam +
+        (grade.breakdown.interdisciplinary ?? 0);
+      assert(
+        Math.abs(breakdownTotal - (grade.score ?? 0)) < 0.001,
+        `${subject.code}/${grade.component} possui detalhamento divergente do total.`,
+      );
+      detailedRegularGrades += 1;
+    }
     absenceTotals[subject.code] = record.value.attendance.totalAbsences;
   }
+  assert(detailedRegularGrades === 18, 'As seis matérias devem possuir três etapas detalhadas.');
   assert(
     absenceTotals['MAT-DIS'] === 4 &&
       absenceTotals.ECO === 4 &&
@@ -326,6 +342,7 @@ async function validate() {
         principalStudent: {
           login: preexistingStudentLogin,
           subjectsWithFinalResult: principalSubjects.length,
+          detailedRegularGrades,
           absenceTotals,
         },
       },

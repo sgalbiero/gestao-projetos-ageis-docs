@@ -107,14 +107,15 @@ async function validate() {
 
         const mathematicsProfessor = mathematics.assignments[0]?.professor.account;
         const interactionProfessor = interaction.assignments[0]?.professor.account;
-        const unrelatedProfessor = await transaction.account.findUnique({
-          where: { loginNormalized: 'anderson@example.com' },
-        });
+        assert(mathematicsProfessor, 'Professor de Matemática Discreta ausente.');
+        assert(interactionProfessor, 'Professor de IHC ausente.');
+        const unrelatedProfessor = classGroup.offerings
+          .flatMap((offering) => offering.assignments)
+          .map((assignment) => assignment.professor.account)
+          .find((account) => account.id !== mathematicsProfessor.id);
         const coordinator = await transaction.account.findUnique({
           where: { loginNormalized: 'felipe@example.com' },
         });
-        assert(mathematicsProfessor, 'Professor de Matemática Discreta ausente.');
-        assert(interactionProfessor, 'Professor de IHC ausente.');
         assert(unrelatedProfessor, 'Professor sem vínculo ativo com Matemática ausente.');
         assert(
           unrelatedProfessor.roles.includes('PROFESSOR'),
@@ -210,6 +211,7 @@ async function validate() {
             enrollmentId: targetEnrollment.id,
             component: 'STAGE_1',
             score: 0,
+            breakdown: { classroomActivity: 0, exam: 0, interdisciplinary: 0 },
             examDate: '2026-11-29',
             publish: true,
             expectedVersion: null,
@@ -226,6 +228,7 @@ async function validate() {
             enrollmentId: targetEnrollment.id,
             component: 'STAGE_1',
             score: 0,
+            breakdown: { classroomActivity: 0, exam: 0, interdisciplinary: 0 },
             examDate: '2026-11-29',
             publish: true,
             expectedVersion: null,

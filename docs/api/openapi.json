@@ -383,7 +383,8 @@
       "ChargeTargetOptionsResponse": { "type": "object", "additionalProperties": false, "required": ["enrollments"], "properties": { "enrollments": { "type": "array", "items": { "$ref": "#/components/schemas/EnrollmentFinancialOption" } } } },
       "ScholarshipTargetOptionsResponse": { "type": "object", "additionalProperties": false, "required": ["enrollments", "charges"], "properties": { "enrollments": { "type": "array", "items": { "$ref": "#/components/schemas/EnrollmentFinancialOption" } }, "charges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "enrollmentId", "studentName", "referenceMonth", "originalAmount", "version"], "properties": { "id": { "type": "string", "format": "uuid" }, "enrollmentId": { "type": "string", "format": "uuid" }, "studentName": { "type": "string" }, "referenceMonth": { "type": "string" }, "originalAmount": { "type": "string" }, "version": { "type": "integer" } } } } } },
       "FinanceChargeListResponse": { "type": "object", "additionalProperties": false, "required": ["items", "page", "pageSize", "total"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/TuitionCharge" } }, "page": { "type": "integer" }, "pageSize": { "type": "integer" }, "total": { "type": "integer" } } },
-      "SaveGradeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId","component","score","examDate","publish","expectedVersion"], "properties": { "enrollmentId": {"type":"string","format":"uuid"}, "component": {"type":"string","enum":["STAGE_1","STAGE_2","STAGE_3"]}, "score":{"type":"number","minimum":0}, "examDate":{"type":"string","format":"date"}, "publish":{"type":"boolean"}, "expectedVersion":{"type":["integer","null"],"minimum":1} } },
+      "GradeBreakdown": { "type": "object", "additionalProperties": false, "required": ["classroomActivity","exam","interdisciplinary"], "properties": { "classroomActivity": {"type":"number","minimum":0}, "exam":{"type":"number","minimum":0}, "interdisciplinary":{"type":["number","null"],"minimum":0} } },
+      "SaveGradeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId","component","score","examDate","publish","expectedVersion"], "properties": { "enrollmentId": {"type":"string","format":"uuid"}, "component": {"type":"string","enum":["STAGE_1","STAGE_2","STAGE_3"]}, "score":{"type":"number","minimum":0}, "breakdown":{"$ref":"#/components/schemas/GradeBreakdown"}, "examDate":{"type":"string","format":"date"}, "publish":{"type":"boolean"}, "expectedVersion":{"type":["integer","null"],"minimum":1} } },
       "SaveInterdisciplinaryGradeRequest": { "type": "object", "additionalProperties": false, "required": ["enrollmentId","score","examDate","publish","expectedVersion"], "properties": { "enrollmentId": {"type":"string","format":"uuid"}, "score":{"type":"number","minimum":0,"maximum":10}, "examDate":{"type":"string","format":"date"}, "publish":{"type":"boolean"}, "expectedVersion":{"type":["integer","null"],"minimum":1} } },
       "AttendanceBatchRequest": { "type": "object", "additionalProperties": false, "required": ["occurredOn","slot","units","expectedMeetingVersion","entries"], "properties": { "occurredOn":{"type":"string","format":"date"}, "slot":{"type":"integer","minimum":1}, "units":{"type":"integer","enum":[2,4]}, "expectedMeetingVersion":{"type":["integer","null"],"minimum":1}, "entries":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["enrollmentId","absenceUnits","expectedVersion"],"properties":{"enrollmentId":{"type":"string","format":"uuid"},"absenceUnits":{"type":"integer","minimum":0},"expectedVersion":{"type":["integer","null"],"minimum":1}}}} } },
       "Identity": {
@@ -656,6 +657,7 @@
                 "maximum": { "type": "number" },
                 "status": { "type": "string", "enum": ["PENDING", "PUBLISHED"] },
                 "score": { "type": ["number", "null"] },
+                "breakdown": { "oneOf": [{ "$ref": "#/components/schemas/GradeBreakdown" }, { "type": "null" }] },
                 "publishedAt": { "type": ["string", "null"] }
               }
             }
@@ -699,6 +701,7 @@
           "enrollmentId": { "type": "string", "format": "uuid" },
           "component": { "type": "string", "enum": ["STAGE_1", "STAGE_2", "STAGE_3"] },
           "score": { "type": "number" },
+          "breakdown": { "oneOf": [{ "$ref": "#/components/schemas/GradeBreakdown" }, { "type": "null" }] },
           "examDate": { "type": ["string", "null"], "format": "date" },
           "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] },
           "version": { "type": "integer", "minimum": 1 }
