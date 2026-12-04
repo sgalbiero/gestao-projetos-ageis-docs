@@ -104,7 +104,7 @@ export function RecentAccountOperations({
   return (
     <ContentSection
       title="Contas existentes"
-      description="Consulta persistente com ordenação por nome. Somente os campos necessários à manutenção administrativa são exibidos."
+      description="Encontre contas por nome, perfil ou situação e acesse somente as ações disponíveis."
     >
       <Stack spacing={2.5} aria-busy={loading || Boolean(busy)}>
         <Stack
@@ -187,8 +187,37 @@ export function RecentAccountOperations({
           />
         ) : (
           <>
-            <TableContainer sx={{ overflowX: 'auto' }}>
-              <Table aria-label="Contas administrativas" sx={{ minWidth: 880 }}>
+            <TableContainer sx={{ overflowX: { xs: 'visible', md: 'auto' } }}>
+              <Table
+                aria-label="Contas administrativas"
+                sx={{
+                  minWidth: { xs: 0, md: 880 },
+                  '& .MuiTableHead-root': { display: { xs: 'none', md: 'table-header-group' } },
+                  '& .MuiTableRow-root': {
+                    display: { xs: 'block', md: 'table-row' },
+                    mb: { xs: 2, md: 0 },
+                    p: { xs: 1.5, md: 0 },
+                    border: { xs: 1, md: 0 },
+                    borderColor: { xs: 'divider', md: 'transparent' },
+                    borderRadius: { xs: 2, md: 0 },
+                  },
+                  '& .MuiTableCell-root': {
+                    display: { xs: 'grid', md: 'table-cell' },
+                    gridTemplateColumns: { xs: 'minmax(105px, .7fr) minmax(0, 1.3fr)' },
+                    gap: { xs: 2, md: 0 },
+                    px: { xs: 0, md: 2 },
+                    py: { xs: 0.75, md: 2 },
+                    borderBottom: { xs: 0, md: 1 },
+                    textAlign: { xs: 'left', md: 'inherit' },
+                    '&::before': {
+                      display: { xs: 'block', md: 'none' },
+                      content: 'attr(data-label)',
+                      fontWeight: 700,
+                      color: 'text.secondary',
+                    },
+                  },
+                }}
+              >
                 <TableHead>
                   <TableRow>
                     <TableCell>Nome</TableCell>
@@ -204,10 +233,10 @@ export function RecentAccountOperations({
                     const rowBusy = busy?.accountId === account.id;
                     return (
                       <TableRow key={account.id}>
-                        <TableCell>{account.name}</TableCell>
-                        <TableCell>{account.login}</TableCell>
-                        <TableCell>{roleLabels[account.role]}</TableCell>
-                        <TableCell>
+                        <TableCell data-label="Nome">{account.name}</TableCell>
+                        <TableCell data-label="Login">{account.login}</TableCell>
+                        <TableCell data-label="Papel">{roleLabels[account.role]}</TableCell>
+                        <TableCell data-label="Situação">
                           <Chip
                             label={active ? 'Ativa' : 'Desabilitada'}
                             size="small"
@@ -215,7 +244,7 @@ export function RecentAccountOperations({
                             variant="outlined"
                           />
                         </TableCell>
-                        <TableCell align="right">
+                        <TableCell data-label="Ações" align="right">
                           <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
                             <Button
                               ref={

@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
+  Button,
   CardActionArea,
   Chip,
   Divider,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   LinearProgress,
   Paper,
   Stack,
@@ -40,14 +48,9 @@ const gradeComposition = {
   ],
 } as const;
 
-type RecordView = 'overview' | 'grades' | 'attendance';
-
 interface SubjectAcademicRecordProps {
   offeringId: string;
   subjectName: string;
-  view?: RecordView;
-  onOpenGrades?: () => void;
-  onOpenAttendance?: () => void;
 }
 
 function MetricCard({
@@ -63,6 +66,42 @@ function MetricCard({
   tone: 'primary' | 'warning';
   onClick: (() => void) | undefined;
 }) {
+  const content = (
+    <Stack spacing={0.5}>
+      <Typography
+        variant="overline"
+        noWrap
+        sx={{
+          color: `${tone}.dark`,
+          fontSize: { xs: '0.675rem', sm: '0.75rem' },
+          fontWeight: 800,
+          letterSpacing: { xs: '0.045em', sm: '0.08em' },
+          lineHeight: 1.35,
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        variant="h4"
+        component="p"
+        sx={{
+          color: `${tone}.dark`,
+          fontSize: { xs: '1.55rem', sm: '2.125rem' },
+          fontWeight: 800,
+        }}
+      >
+        {value}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ fontSize: { xs: '0.78rem', sm: '0.875rem' }, lineHeight: 1.45 }}
+      >
+        {detail} {onClick ? 'Ver histórico →' : ''}
+      </Typography>
+    </Stack>
+  );
+
   return (
     <Paper
       variant="outlined"
@@ -73,52 +112,29 @@ function MetricCard({
         bgcolor: tone === 'primary' ? 'primary.light' : 'warning.light',
       }}
     >
-      <CardActionArea
-        onClick={onClick}
-        disabled={!onClick}
-        aria-label={onClick ? `${label}: ${value}. ${detail}` : undefined}
-        sx={{
-          height: '100%',
-          minHeight: { xs: 156, sm: 132 },
-          p: { xs: 1.75, sm: 2.5 },
-          textAlign: 'left',
-          '&.Mui-disabled': { opacity: 1 },
-        }}
-      >
-        <Stack spacing={0.5}>
-          <Typography
-            variant="overline"
-            noWrap
-            sx={{
-              color: `${tone}.dark`,
-              fontSize: { xs: '0.675rem', sm: '0.75rem' },
-              fontWeight: 800,
-              letterSpacing: { xs: '0.045em', sm: '0.08em' },
-              lineHeight: 1.35,
-            }}
-          >
-            {label}
-          </Typography>
-          <Typography
-            variant="h4"
-            component="p"
-            sx={{
-              color: `${tone}.dark`,
-              fontSize: { xs: '1.55rem', sm: '2.125rem' },
-              fontWeight: 800,
-            }}
-          >
-            {value}
-          </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ fontSize: { xs: '0.78rem', sm: '0.875rem' }, lineHeight: 1.45 }}
-          >
-            {detail} {onClick ? 'Abrir detalhes →' : ''}
-          </Typography>
-        </Stack>
-      </CardActionArea>
+      {onClick ? (
+        <CardActionArea
+          onClick={onClick}
+          aria-label={`${label}: ${value}. ${detail}`}
+          sx={{
+            height: '100%',
+            minHeight: { xs: 156, sm: 132 },
+            p: { xs: 1.75, sm: 2.5 },
+            textAlign: 'left',
+          }}
+        >
+          {content}
+        </CardActionArea>
+      ) : (
+        <Box
+          sx={{
+            minHeight: { xs: 156, sm: 132 },
+            p: { xs: 1.75, sm: 2.5 },
+          }}
+        >
+          {content}
+        </Box>
+      )}
     </Paper>
   );
 }
@@ -133,52 +149,110 @@ function GradeCard({
   const published = grade.status === 'PUBLISHED';
   const scorePercentage = published ? (Number(grade.score) / grade.maximum) * 100 : 0;
   const composition = gradeComposition[grade.component];
+  const label = labels[grade.component];
+  const detailsId = `${grade.component.toLowerCase()}-details`;
+  const summaryId = `${grade.component.toLowerCase()}-summary`;
   return (
-    <Paper
+    <Accordion
       component="li"
-      variant="outlined"
+      disableGutters
       sx={{
-        p: { xs: 1.75, sm: 2.25 },
         minWidth: 0,
+        border: 1,
         borderColor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.main' : 'divider',
         bgcolor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.light' : 'background.paper',
+        borderRadius: '12px !important',
+        overflow: 'hidden',
+        boxShadow: 'none',
+        '&::before': { display: 'none' },
       }}
     >
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={{ xs: 1.5, sm: 2 }}
-        sx={{ alignItems: { sm: 'flex-start' } }}
+      <AccordionSummary
+        id={summaryId}
+        aria-controls={detailsId}
+        expandIcon={
+          <Typography component="span" aria-hidden="true" sx={{ fontSize: '1.35rem' }}>
+            ⌄
+          </Typography>
+        }
+        sx={{
+          px: { xs: 1.75, sm: 2.25 },
+          py: 0.75,
+          minHeight: 76,
+          '& .MuiAccordionSummary-content': { my: 1, minWidth: 0 },
+        }}
       >
-        <Box
-          aria-hidden="true"
-          sx={{
-            display: 'grid',
-            placeItems: 'center',
-            width: 36,
-            height: 36,
-            flex: '0 0 auto',
-            borderRadius: 2,
-            bgcolor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.main' : 'primary.light',
-            color:
-              grade.component === 'INTERDISCIPLINARY' ? 'secondary.contrastText' : 'primary.dark',
-            fontWeight: 800,
-          }}
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{ alignItems: 'center', width: '100%', minWidth: 0 }}
         >
-          {position}
-        </Box>
-        <Stack spacing={1.25} sx={{ flex: 1, minWidth: 0 }}>
+          <Box
+            aria-hidden="true"
+            sx={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 36,
+              height: 36,
+              flex: '0 0 auto',
+              borderRadius: 2,
+              bgcolor: grade.component === 'INTERDISCIPLINARY' ? 'secondary.main' : 'primary.light',
+              color:
+                grade.component === 'INTERDISCIPLINARY' ? 'secondary.contrastText' : 'primary.dark',
+              fontWeight: 800,
+            }}
+          >
+            {position}
+          </Box>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="subtitle1">{label}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              Toque para {published ? 'conferir a nota' : 'ver a situação'}
+            </Typography>
+          </Box>
+          <Stack spacing={0.5} sx={{ alignItems: 'flex-end', flex: '0 0 auto' }}>
+            <Chip
+              size="small"
+              color={published ? 'success' : 'default'}
+              label={published ? 'Publicada' : 'Pendente'}
+            />
+            <Typography variant="body2" sx={{ fontWeight: 800 }}>
+              {published
+                ? `${String(grade.score)}/${String(grade.maximum)}`
+                : `—/${String(grade.maximum)}`}
+            </Typography>
+          </Stack>
+        </Stack>
+      </AccordionSummary>
+      <AccordionDetails
+        id={detailsId}
+        aria-labelledby={summaryId}
+        sx={{ px: { xs: 1.75, sm: 2.25 }, pt: 0, pb: 2.25 }}
+      >
+        <Divider sx={{ mb: 2 }} />
+        <Stack spacing={1.5}>
           <Stack
             direction="row"
             spacing={1}
             useFlexGap
             sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
           >
-            <Typography variant="subtitle1">{labels[grade.component]}</Typography>
-            <Chip
-              size="small"
-              color={published ? 'success' : 'default'}
-              label={published ? 'Publicada' : 'Pendente'}
-            />
+            <Box>
+              <Typography variant="overline" color="text.secondary">
+                Nota da etapa
+              </Typography>
+              <Typography variant="h4" component="p" sx={{ fontWeight: 800 }}>
+                {published ? String(grade.score) : '—'}{' '}
+                <Typography component="span" color="text.secondary">
+                  de {String(grade.maximum)} pontos
+                </Typography>
+              </Typography>
+            </Box>
+            {published && (
+              <Typography variant="body2" color="text.secondary">
+                {scorePercentage.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% da etapa
+              </Typography>
+            )}
           </Stack>
           <Typography variant="caption" color="text.secondary">
             {grade.component === 'INTERDISCIPLINARY'
@@ -190,11 +264,14 @@ function GradeCard({
           <LinearProgress
             variant="determinate"
             value={scorePercentage}
-            aria-label={`${labels[grade.component]}: ${published ? `${String(grade.score)} de ${String(grade.maximum)}` : 'nota pendente'}`}
+            aria-label={`${label}: ${published ? `${String(grade.score)} de ${String(grade.maximum)}` : 'nota pendente'}`}
             sx={{ height: 7, borderRadius: 999 }}
           />
+          <Typography variant="subtitle2">
+            {published && grade.breakdown ? 'Pontos por atividade' : 'Composição máxima da etapa'}
+          </Typography>
           <Box
-            aria-label={`Composição máxima de ${labels[grade.component]}`}
+            aria-label={`${published && grade.breakdown ? 'Pontos por atividade' : 'Composição máxima'} de ${label}`}
             sx={{
               display: 'grid',
               gridTemplateColumns: {
@@ -204,53 +281,50 @@ function GradeCard({
               gap: 1,
             }}
           >
-            {composition.map((item) => (
-              <Box
-                key={item.label}
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: 1,
-                  px: 1.25,
-                  py: 0.75,
-                  borderRadius: 1.5,
-                  bgcolor: 'action.hover',
-                }}
-              >
-                <Typography variant="caption" color="text.secondary">
-                  {item.label}
-                </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>
-                  até {String(item.maximum)} pts
-                </Typography>
-              </Box>
-            ))}
+            {composition.map((item, index) => {
+              const obtained = grade.breakdown
+                ? index === 0
+                  ? grade.breakdown.classroomActivity
+                  : index === 1
+                    ? grade.breakdown.exam
+                    : grade.breakdown.interdisciplinary
+                : null;
+              return (
+                <Box
+                  key={item.label}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    px: 1.25,
+                    py: 0.75,
+                    borderRadius: 1.5,
+                    bgcolor: 'action.hover',
+                  }}
+                >
+                  <Typography variant="caption" color="text.secondary">
+                    {item.label}
+                  </Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>
+                    {obtained === null
+                      ? `até ${String(item.maximum)} pts`
+                      : `${String(obtained)}/${String(item.maximum)} pts`}
+                  </Typography>
+                </Box>
+              );
+            })}
           </Box>
         </Stack>
-        <Box sx={{ minWidth: { sm: 150 }, textAlign: { sm: 'right' } }}>
-          <Typography component="span" variant="h4" sx={{ fontWeight: 800 }}>
-            {published ? String(grade.score) : '—'}
-          </Typography>
-          <Typography component="span" color="text.secondary">
-            {' '}
-            / {String(grade.maximum)} pontos
-          </Typography>
-        </Box>
-      </Stack>
-    </Paper>
+      </AccordionDetails>
+    </Accordion>
   );
 }
 
-export function SubjectAcademicRecord({
-  offeringId,
-  subjectName,
-  view = 'overview',
-  onOpenGrades,
-  onOpenAttendance,
-}: SubjectAcademicRecordProps) {
+export function SubjectAcademicRecord({ offeringId, subjectName }: SubjectAcademicRecordProps) {
   const [record, setRecord] = useState<AcademicRecordResponse>();
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
+  const [attendanceOpen, setAttendanceOpen] = useState(false);
   const refresh = useCallback(() => {
     setRecord(undefined);
     setError(undefined);
@@ -314,91 +388,107 @@ export function SubjectAcademicRecord({
           value={String(record.attendance.totalAbsences)}
           detail={record.attendance.totalAbsences === 1 ? 'horário ausente.' : 'horários ausentes.'}
           tone="warning"
-          onClick={view === 'attendance' ? undefined : onOpenAttendance}
+          onClick={() => {
+            setAttendanceOpen(true);
+          }}
         />
         <MetricCard
           label="Total geral"
           value={`${String(record.total.score)}/${String(record.total.maximum)}`}
           detail={`${resultLabel}.`}
           tone="primary"
-          onClick={view === 'grades' ? undefined : onOpenGrades}
+          onClick={undefined}
         />
       </Box>
 
-      {view !== 'attendance' && (
-        <>
-          <Divider />
-          <Box>
-            <Typography variant="h3" component="h2">
-              Notas por etapa
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Acompanhe os totalizadores e a composição máxima em ordem. A Prova F é
-              interdisciplinar e aparece entre as etapas 2 e 3.
-            </Typography>
-          </Box>
-          <Stack
-            component="ol"
-            aria-label="Notas por etapa"
-            spacing={1.5}
-            sx={{ p: 0, m: 0, listStyle: 'none' }}
-          >
-            {orderedGrades.map((grade, index) => (
-              <GradeCard key={grade.component} grade={grade} position={index + 1} />
-            ))}
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            A composição mostra os limites de cada tipo de avaliação. A nota publicada continua
-            consolidada por etapa.
-          </Typography>
-          <Alert severity={record.total.status === 'FINAL' ? 'success' : 'info'}>
-            {record.total.status === 'PENDING'
-              ? 'Nenhuma nota foi publicada. Itens pendentes não contam como zero.'
-              : `${resultLabel}: ${String(record.total.score)}/100. Mínimo de referência: ${String(record.total.minimum)}.`}
-          </Alert>
-        </>
-      )}
+      <Divider />
+      <Box>
+        <Typography variant="h3" component="h2">
+          Notas por etapa
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          Expanda uma etapa para conferir a nota publicada e sua composição máxima. A Prova F é
+          interdisciplinar e aparece entre as etapas 2 e 3.
+        </Typography>
+      </Box>
+      <Stack
+        component="ol"
+        aria-label="Notas por etapa"
+        spacing={1.5}
+        sx={{ p: 0, m: 0, listStyle: 'none' }}
+      >
+        {orderedGrades.map((grade, index) => (
+          <GradeCard key={grade.component} grade={grade} position={index + 1} />
+        ))}
+      </Stack>
+      <Alert severity={record.total.status === 'FINAL' ? 'success' : 'info'}>
+        {record.total.status === 'PENDING'
+          ? 'Nenhuma nota foi publicada. Itens pendentes não contam como zero.'
+          : `${resultLabel}: ${String(record.total.score)}/100. Mínimo de referência: ${String(record.total.minimum)}.`}
+      </Alert>
 
-      {view === 'attendance' && (
-        <>
-          <Divider />
-          <Box>
-            <Typography variant="h3" component="h2">
-              Histórico de faltas
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Registros de horários ausentes nesta matéria.
-            </Typography>
-          </Box>
-          {record.attendance.entries.length === 0 ? (
-            <StatusPanel
-              state="empty"
-              title="Nenhuma falta registrada."
-              description="Não há horários ausentes publicados para esta matéria."
-            />
-          ) : (
-            <Stack component="ul" spacing={1.5} sx={{ p: 0, m: 0, listStyle: 'none' }}>
-              {record.attendance.entries.map((entry) => (
-                <Paper component="li" key={entry.id} variant="outlined" sx={{ p: 2 }}>
-                  <Stack
-                    direction={{ xs: 'column', sm: 'row' }}
-                    spacing={1}
-                    sx={{ justifyContent: 'space-between' }}
-                  >
-                    <Typography sx={{ fontWeight: 700 }}>
-                      {new Date(`${entry.occurredOn}T12:00:00`).toLocaleDateString('pt-BR')}
-                    </Typography>
-                    <Typography color="text.secondary">
-                      {entry.absenceUnits} de {entry.meetingUnits}{' '}
-                      {entry.absenceUnits === 1 ? 'horário ausente' : 'horários ausentes'}
-                    </Typography>
-                  </Stack>
-                </Paper>
-              ))}
-            </Stack>
-          )}
-        </>
-      )}
+      <Dialog
+        open={attendanceOpen}
+        onClose={() => {
+          setAttendanceOpen(false);
+        }}
+        aria-labelledby="attendance-dialog-title"
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle id="attendance-dialog-title">Faltas em {subjectName}</DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2}>
+            <Box>
+              <Typography variant="overline" color="text.secondary">
+                Total de faltas
+              </Typography>
+              <Typography variant="h3" component="p">
+                {String(record.attendance.totalAbsences)}{' '}
+                <Typography component="span" color="text.secondary">
+                  {record.attendance.totalAbsences === 1 ? 'horário ausente' : 'horários ausentes'}
+                </Typography>
+              </Typography>
+            </Box>
+            {record.attendance.entries.length === 0 ? (
+              <StatusPanel
+                state="empty"
+                title="Nenhuma falta registrada."
+                description="Não há horários ausentes publicados para esta matéria."
+              />
+            ) : (
+              <Stack component="ul" spacing={1.5} sx={{ p: 0, m: 0, listStyle: 'none' }}>
+                {record.attendance.entries.map((entry) => (
+                  <Paper component="li" key={entry.id} variant="outlined" sx={{ p: 2 }}>
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
+                      spacing={1}
+                      sx={{ justifyContent: 'space-between' }}
+                    >
+                      <Typography sx={{ fontWeight: 700 }}>
+                        {new Date(`${entry.occurredOn}T12:00:00`).toLocaleDateString('pt-BR')}
+                      </Typography>
+                      <Typography color="text.secondary">
+                        {entry.absenceUnits} de {entry.meetingUnits}{' '}
+                        {entry.absenceUnits === 1 ? 'horário ausente' : 'horários ausentes'}
+                      </Typography>
+                    </Stack>
+                  </Paper>
+                ))}
+              </Stack>
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => {
+              setAttendanceOpen(false);
+            }}
+          >
+            Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }

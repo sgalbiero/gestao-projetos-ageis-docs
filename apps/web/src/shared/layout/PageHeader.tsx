@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, type Ref } from 'react';
 
 import { Box, Stack, Typography } from '@mui/material';
 
@@ -7,9 +7,18 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   action?: ReactNode;
+  titleRef?: Ref<HTMLHeadingElement>;
+  titleTabIndex?: number;
 }
 
-export function PageHeader({ eyebrow, title, description, action }: PageHeaderProps) {
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  action,
+  titleRef,
+  titleTabIndex,
+}: PageHeaderProps) {
   return (
     <Stack
       component="header"
@@ -30,7 +39,7 @@ export function PageHeader({ eyebrow, title, description, action }: PageHeaderPr
             {eyebrow}
           </Typography>
         )}
-        <Typography variant="h1" component="h1">
+        <Typography ref={titleRef} tabIndex={titleTabIndex} variant="h1" component="h1">
           {title}
         </Typography>
         {description && (

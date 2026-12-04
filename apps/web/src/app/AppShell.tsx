@@ -25,12 +25,8 @@ export type Page =
   | 'access'
   | 'subjects'
   | 'subject-detail'
-  | 'student-results'
-  | 'student-attendance'
   | 'student-billing'
   | 'classes'
-  | 'professor-grades'
-  | 'professor-attendance'
   | 'coordinator-interdisciplinary'
   | 'admin-accounts'
   | 'admin-academic'
@@ -63,12 +59,8 @@ interface NavigationItem {
 const navigationItems: NavigationItem[] = [
   { page: 'access', label: 'Início', icon: 'I' },
   { page: 'subjects', label: 'Matérias', icon: 'M', roles: ['STUDENT'] },
-  { page: 'student-results', label: 'Notas e resultados', icon: 'N', roles: ['STUDENT'] },
-  { page: 'student-attendance', label: 'Faltas e frequência', icon: 'F', roles: ['STUDENT'] },
   { page: 'student-billing', label: 'Mensalidades', icon: 'M', roles: ['STUDENT'] },
   { page: 'classes', label: 'Turmas', icon: 'T', roles: ['PROFESSOR'] },
-  { page: 'professor-grades', label: 'Lançamento de notas', icon: 'N', roles: ['PROFESSOR'] },
-  { page: 'professor-attendance', label: 'Controle de faltas', icon: 'F', roles: ['PROFESSOR'] },
   {
     page: 'coordinator-interdisciplinary',
     label: 'Prova F interdisciplinar',
@@ -108,10 +100,10 @@ export function AppShell({ children, identity, page, onNavigate }: AppShellProps
       item.page === 'access' ||
       (identity && !identity.mustChangePassword && item.roles?.includes(identity.role)),
   );
-  const currentLabel =
-    page === 'subject-detail'
-      ? 'Detalhes da matéria'
-      : (visibleNavigationItems.find((item) => item.page === page)?.label ?? accessLabel);
+  const subjectPage = page === 'subject-detail';
+  const currentLabel = subjectPage
+    ? 'Matérias'
+    : (visibleNavigationItems.find((item) => item.page === page)?.label ?? accessLabel);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -182,11 +174,9 @@ export function AppShell({ children, identity, page, onNavigate }: AppShellProps
             return (
               <ListItemButton
                 key={`${item.page}-${item.label}`}
-                selected={
-                  page === item.page || (page === 'subject-detail' && item.page === 'subjects')
-                }
+                selected={page === item.page || (subjectPage && item.page === 'subjects')}
                 aria-current={
-                  page === item.page || (page === 'subject-detail' && item.page === 'subjects')
+                  page === item.page || (subjectPage && item.page === 'subjects')
                     ? 'page'
                     : undefined
                 }

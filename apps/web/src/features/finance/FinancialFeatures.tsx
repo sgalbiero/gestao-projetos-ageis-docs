@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState, type SyntheticEvent } from 'react';
 
 import {
   Alert,
+  Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -10,6 +12,7 @@ import {
   FormControl,
   InputLabel,
   MenuItem,
+  Paper,
   Select,
   Stack,
   Table,
@@ -50,6 +53,37 @@ const statusLabels: Record<TuitionCharge['status'], string> = {
   SCHOLARSHIP_EXEMPT: 'Isenta por bolsa',
 };
 
+const statusColors: Record<
+  TuitionCharge['status'],
+  'default' | 'info' | 'error' | 'success' | 'secondary'
+> = {
+  PENDING: 'info',
+  OVERDUE: 'error',
+  PAID: 'success',
+  CANCELLED: 'default',
+  SCHOLARSHIP_EXEMPT: 'secondary',
+};
+
+const currencyFormatter = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+});
+
+function currency(value: string | number) {
+  return currencyFormatter.format(Number(value));
+}
+
+function dateLabel(value: string) {
+  return new Date(`${value}T12:00:00`).toLocaleDateString('pt-BR');
+}
+
+function monthLabel(value: string) {
+  return new Date(`${value}-01T12:00:00`).toLocaleDateString('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 function ChargeTable({
   charges,
   onAction,
@@ -58,8 +92,37 @@ function ChargeTable({
   onAction?: (charge: TuitionCharge, action: 'pay' | 'cancel') => void;
 }) {
   return (
-    <TableContainer sx={{ overflowX: 'auto' }}>
-      <Table aria-label="Cobranças fictícias persistidas" size="small">
+    <TableContainer sx={{ overflowX: { xs: 'visible', sm: 'auto' } }}>
+      <Table
+        aria-label="Cobranças fictícias persistidas"
+        size="small"
+        sx={{
+          '& .MuiTableHead-root': { display: { xs: 'none', sm: 'table-header-group' } },
+          '& .MuiTableRow-root': {
+            display: { xs: 'block', sm: 'table-row' },
+            mb: { xs: 2, sm: 0 },
+            p: { xs: 1.5, sm: 0 },
+            border: { xs: 1, sm: 0 },
+            borderColor: { xs: 'divider', sm: 'transparent' },
+            borderRadius: { xs: 2, sm: 0 },
+          },
+          '& .MuiTableCell-root': {
+            display: { xs: 'grid', sm: 'table-cell' },
+            gridTemplateColumns: { xs: 'minmax(110px, .8fr) minmax(0, 1.2fr)' },
+            gap: { xs: 2, sm: 0 },
+            px: { xs: 0, sm: 2 },
+            py: { xs: 0.75, sm: 1 },
+            borderBottom: { xs: 0, sm: 1 },
+            textAlign: { xs: 'left', sm: 'inherit' },
+            '&::before': {
+              display: { xs: 'block', sm: 'none' },
+              content: 'attr(data-label)',
+              fontWeight: 700,
+              color: 'text.secondary',
+            },
+          },
+        }}
+      >
         <TableHead>
           <TableRow>
             <TableCell>Aluno</TableCell>
@@ -75,15 +138,15 @@ function ChargeTable({
         <TableBody>
           {charges.map((charge) => (
             <TableRow key={charge.id}>
-              <TableCell>{charge.studentName}</TableCell>
-              <TableCell>{charge.referenceMonth}</TableCell>
-              <TableCell>{charge.dueOn}</TableCell>
-              <TableCell>R$ {charge.originalAmount}</TableCell>
-              <TableCell>{charge.scholarshipPercentage}%</TableCell>
-              <TableCell>R$ {charge.finalAmount}</TableCell>
-              <TableCell>{statusLabels[charge.status]}</TableCell>
+              <TableCell data-label="Aluno">{charge.studentName}</TableCell>
+              <TableCell data-label="Competência">{charge.referenceMonth}</TableCell>
+              <TableCell data-label="Vencimento">{charge.dueOn}</TableCell>
+              <TableCell data-label="Valor original">R$ {charge.originalAmount}</TableCell>
+              <TableCell data-label="Bolsa">{charge.scholarshipPercentage}%</TableCell>
+              <TableCell data-label="Valor final">R$ {charge.finalAmount}</TableCell>
+              <TableCell data-label="Situação">{statusLabels[charge.status]}</TableCell>
               {onAction && (
-                <TableCell align="right">
+                <TableCell data-label="Ações" align="right">
                   <Stack
                     direction={{ xs: 'column', sm: 'row' }}
                     spacing={1}
@@ -614,12 +677,57 @@ export function StudentChargesFeature({ visible }: { visible: boolean }) {
     }
   }, [reload, visible]);
   if (!visible) return null;
+
+  const orderedCharges = [...charges].sort((left, right) =>
+    right.referenceMonth.localeCompare(left.referenceMonth),
+  );
+  const openAmount = charges
+    .filter((charge) => ['PENDING', 'OVERDUE'].includes(charge.status))
+    .reduce((total, charge) => total + Number(charge.finalAmount), 0);
+  const scholarshipSavings = charges.reduce(
+    (total, charge) => total + Number(charge.scholarshipAmount),
+    0,
+  );
+  const hasScholarship = charges.some((charge) => charge.scholarshipPercentage > 0);
+  const settledCount = charges.filter((charge) =>
+    ['PAID', 'SCHOLARSHIP_EXEMPT'].includes(charge.status),
+  ).length;
+  const summaryItems: {
+    label: string;
+    value: string;
+    detail: string;
+    tone: 'warning' | 'secondary' | 'success';
+  }[] = [
+    {
+      label: 'Em aberto',
+      value: currency(openAmount),
+      detail: 'Mensalidades pendentes ou vencidas',
+      tone: 'warning',
+    },
+    ...(hasScholarship
+      ? [
+          {
+            label: 'Economia com bolsas',
+            value: currency(scholarshipSavings),
+            detail: 'Total de descontos aplicados',
+            tone: 'secondary' as const,
+          },
+        ]
+      : []),
+    {
+      label: 'Resolvidas',
+      value: `${String(settledCount)} de ${String(charges.length)}`,
+      detail: hasScholarship ? 'Mensalidades pagas ou isentas' : 'Mensalidades pagas',
+      tone: 'success',
+    },
+  ];
+
   return (
     <Stack spacing={3}>
       <PageHeader
         eyebrow="Área do aluno"
         title="Mensalidades"
-        description="Consulte somente suas cobranças fictícias, bolsas aplicadas e confirmações."
+        description="Acompanhe valores, vencimentos e a situação de cada competência."
       />
       {error && (
         <StatusPanel
@@ -637,9 +745,159 @@ export function StudentChargesFeature({ visible }: { visible: boolean }) {
       ) : charges.length === 0 ? (
         <StatusPanel state="empty" title="Nenhuma mensalidade disponível" />
       ) : (
-        <ContentSection title="Histórico financeiro fictício">
-          <ChargeTable charges={charges} />
-        </ContentSection>
+        <>
+          <Box
+            aria-label="Resumo das mensalidades"
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: `repeat(${String(summaryItems.length)}, minmax(0, 1fr))`,
+              },
+              gap: 2,
+            }}
+          >
+            {summaryItems.map((item) => (
+              <Paper
+                key={item.label}
+                variant="outlined"
+                sx={{
+                  p: 2.5,
+                  borderColor: `${item.tone}.main`,
+                  bgcolor: `${item.tone}.light`,
+                }}
+              >
+                <Typography variant="overline" sx={{ color: `${item.tone}.dark`, fontWeight: 800 }}>
+                  {item.label}
+                </Typography>
+                <Typography variant="h4" component="p" sx={{ mt: 0.5, fontWeight: 800 }}>
+                  {item.value}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+                  {item.detail}
+                </Typography>
+              </Paper>
+            ))}
+          </Box>
+
+          <ContentSection
+            title="Histórico de mensalidades"
+            description="As competências mais recentes aparecem primeiro. Cada card mostra somente os detalhes aplicáveis à cobrança."
+          >
+            <Stack
+              component="ol"
+              aria-label="Mensalidades do aluno"
+              spacing={2}
+              sx={{ p: 0, m: 0, listStyle: 'none' }}
+            >
+              {orderedCharges.map((charge) => {
+                const chargeHasScholarship = charge.scholarshipPercentage > 0;
+                const details = [
+                  { label: 'Vencimento', value: dateLabel(charge.dueOn) },
+                  ...(chargeHasScholarship
+                    ? [
+                        { label: 'Valor original', value: currency(charge.originalAmount) },
+                        {
+                          label: 'Bolsa aplicada',
+                          value: `${String(charge.scholarshipPercentage)}%`,
+                        },
+                      ]
+                    : []),
+                  { label: 'Curso', value: charge.courseCode },
+                ];
+                return (
+                  <Paper
+                    component="li"
+                    key={charge.id}
+                    variant="outlined"
+                    sx={{
+                      p: { xs: 2, sm: 2.5 },
+                      borderLeft: 5,
+                      borderLeftColor:
+                        charge.status === 'CANCELLED'
+                          ? 'text.disabled'
+                          : `${statusColors[charge.status]}.main`,
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={1.5}
+                        sx={{ justifyContent: 'space-between', alignItems: { sm: 'flex-start' } }}
+                      >
+                        <Box>
+                          <Typography
+                            variant="overline"
+                            color="text.secondary"
+                            sx={{ textTransform: 'capitalize' }}
+                          >
+                            {monthLabel(charge.referenceMonth)}
+                          </Typography>
+                          <Typography variant="h4" component="h2" sx={{ fontWeight: 800 }}>
+                            {currency(charge.finalAmount)}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {chargeHasScholarship ? 'Valor após a bolsa' : 'Valor da mensalidade'}
+                          </Typography>
+                        </Box>
+                        <Chip
+                          label={statusLabels[charge.status]}
+                          color={statusColors[charge.status]}
+                          sx={{ alignSelf: { xs: 'flex-start', sm: 'center' }, fontWeight: 700 }}
+                        />
+                      </Stack>
+
+                      <Box
+                        sx={{
+                          display: 'grid',
+                          gridTemplateColumns: {
+                            xs: 'repeat(2, minmax(0, 1fr))',
+                            md: `repeat(${String(details.length)}, minmax(0, 1fr))`,
+                          },
+                          gap: 1.5,
+                        }}
+                      >
+                        {details.map((detail) => (
+                          <Box
+                            key={detail.label}
+                            sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover', minWidth: 0 }}
+                          >
+                            <Typography variant="caption" color="text.secondary">
+                              {detail.label}
+                            </Typography>
+                            <Typography
+                              variant="body2"
+                              sx={{ mt: 0.25, fontWeight: 800, overflowWrap: 'anywhere' }}
+                            >
+                              {detail.value}
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Box>
+
+                      {chargeHasScholarship && (
+                        <Alert severity="success" icon={false} sx={{ py: 0.5 }}>
+                          Sua bolsa reduziu esta mensalidade em{' '}
+                          <strong>{currency(charge.scholarshipAmount)}</strong>.
+                        </Alert>
+                      )}
+                      {charge.status === 'PAID' && charge.paidAt && (
+                        <Typography variant="caption" color="text.secondary">
+                          Pagamento confirmado em{' '}
+                          {new Date(charge.paidAt).toLocaleDateString('pt-BR')}.
+                        </Typography>
+                      )}
+                    </Stack>
+                  </Paper>
+                );
+              })}
+            </Stack>
+          </ContentSection>
+          <Alert severity="info">
+            Ambiente acadêmico: cobranças e confirmações são fictícias e não movimentam valores
+            reais.
+          </Alert>
+        </>
       )}
     </Stack>
   );

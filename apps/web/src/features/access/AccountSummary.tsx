@@ -111,6 +111,12 @@ export function AccountSummary({
           </Stack>
         </Stack>
       </Paper>
+      {identity.roles.length > 1 && (
+        <Alert severity="info">
+          Esta conta possui mais de um perfil. Para acessar a Prova F, selecione “Coordenador de
+          curso” em “Perfil ativo”; a plataforma abrirá a área correspondente automaticamente.
+        </Alert>
+      )}
       {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
       {logoutError && <Alert severity="error">{logoutError}</Alert>}
     </Stack>

@@ -21,22 +21,33 @@ import { userMessage } from '../../shared/errors/user-message.js';
 
 type ClassItem = ProfessorClassesResponse[number];
 type SubjectItem = ClassItem['subjects'][number];
+
+const gradeBreakdownMaximums = {
+  STAGE_1: { classroomActivity: 5, exam: 15, interdisciplinary: 5 },
+  STAGE_2: { classroomActivity: 5, exam: 15, interdisciplinary: 10 },
+  STAGE_3: { classroomActivity: 10, exam: 25, interdisciplinary: null },
+} as const;
+
 export function AcademicEntryPanel({
   classGroup,
   subject,
+  studentId,
   onRefresh,
 }: {
   classGroup: ClassItem;
   subject: SubjectItem;
+  studentId: string;
   onRefresh: () => Promise<void>;
 }) {
-  const [studentId, setStudentId] = useState(classGroup.students[0]?.enrollmentId ?? '');
   const [attendanceDate, setAttendanceDate] = useState('');
   const [meetingSlot, setMeetingSlot] = useState('1');
+  const [attendanceMode, setAttendanceMode] = useState<'individual' | 'batch'>('individual');
   const [component, setComponent] = useState<'STAGE_1' | 'STAGE_2' | 'STAGE_3'>('STAGE_1');
   const [gradeDraft, setGradeDraft] = useState({
     sourceKey: '',
-    score: '',
+    classroomActivity: '',
+    exam: '',
+    interdisciplinary: '',
     date: '',
     publish: true,
   });
@@ -52,20 +63,43 @@ export function AcademicEntryPanel({
   const gradeButtonRef = useRef<HTMLButtonElement>(null);
   const attendanceButtonRef = useRef<HTMLButtonElement>(null);
   const units = ['MAT-DIS', 'ECO'].includes(subject.code) ? 2 : 4;
-  const maximum = component === 'STAGE_1' ? 25 : component === 'STAGE_2' ? 30 : 35;
+  const gradeComponents = ['STAGE_1', 'STAGE_2', 'STAGE_3'] as const;
+  const pendingComponents = gradeComponents.filter((candidate) => {
+    const grade = subject.grades.find(
+      (item) => item.enrollmentId === studentId && item.component === candidate,
+    );
+    return !grade || grade.status === 'DRAFT';
+  });
+  const firstPendingComponent = pendingComponents[0];
+  const selectedComponentIsPending = pendingComponents.includes(component);
+  const activeComponent = selectedComponentIsPending
+    ? component
+    : (firstPendingComponent ?? component);
+  const maximum = activeComponent === 'STAGE_1' ? 25 : activeComponent === 'STAGE_2' ? 30 : 35;
+  const breakdownMaximum = gradeBreakdownMaximums[activeComponent];
   const currentGrade = subject.grades.find(
-    (item) => item.enrollmentId === studentId && item.component === component,
+    (item) => item.enrollmentId === studentId && item.component === activeComponent,
   );
   const currentMeeting = subject.attendanceMeetings.find(
     (item) => item.occurredOn === attendanceDate && item.slot === Number(meetingSlot),
   );
-  const gradeSourceKey = `${studentId}:${component}:${String(currentGrade?.version ?? 'new')}`;
+  const gradeSourceKey = `${studentId}:${activeComponent}:${String(currentGrade?.version ?? 'new')}`;
   const displayedGrade =
     gradeDraft.sourceKey === gradeSourceKey
       ? gradeDraft
       : {
           sourceKey: gradeSourceKey,
-          score: currentGrade ? String(currentGrade.score) : '',
+          classroomActivity:
+            currentGrade?.breakdown?.classroomActivity === undefined
+              ? ''
+              : String(currentGrade.breakdown.classroomActivity),
+          exam:
+            currentGrade?.breakdown?.exam === undefined ? '' : String(currentGrade.breakdown.exam),
+          interdisciplinary:
+            currentGrade?.breakdown?.interdisciplinary === undefined ||
+            currentGrade.breakdown.interdisciplinary === null
+              ? ''
+              : String(currentGrade.breakdown.interdisciplinary),
           date: currentGrade?.examDate ?? '',
           publish: currentGrade?.status !== 'DRAFT',
         };
@@ -79,8 +113,19 @@ export function AcademicEntryPanel({
             String(entry.absenceUnits),
           ]),
         );
-  const { score, publish } = displayedGrade;
+  const { classroomActivity, exam, interdisciplinary, publish } = displayedGrade;
+  const breakdownComplete =
+    classroomActivity !== '' &&
+    exam !== '' &&
+    (breakdownMaximum.interdisciplinary === null || interdisciplinary !== '');
+  const score = breakdownComplete
+    ? Number(classroomActivity) + Number(exam) + Number(interdisciplinary || 0)
+    : null;
   const gradeDate = displayedGrade.date;
+  const attendanceStudents =
+    attendanceMode === 'individual'
+      ? classGroup.students.filter((student) => student.enrollmentId === studentId)
+      : classGroup.students;
 
   useEffect(() => {
     if (conflictAction) reloadButtonRef.current?.focus();
@@ -92,8 +137,14 @@ export function AcademicEntryPanel({
     try {
       await saveGrade(subject.offeringId, {
         enrollmentId: studentId,
-        component,
-        score: Number(score),
+        component: activeComponent,
+        score: score ?? 0,
+        breakdown: {
+          classroomActivity: Number(classroomActivity),
+          exam: Number(exam),
+          interdisciplinary:
+            breakdownMaximum.interdisciplinary === null ? null : Number(interdisciplinary),
+        },
         examDate: gradeDate,
         publish,
         expectedVersion: currentGrade?.version ?? null,
@@ -119,7 +170,7 @@ export function AcademicEntryPanel({
         slot: Number(meetingSlot),
         units: units,
         expectedMeetingVersion: currentMeeting?.version ?? null,
-        entries: classGroup.students
+        entries: attendanceStudents
           .filter((student) => absenceUnits[student.enrollmentId] !== undefined)
           .map((student) => ({
             enrollmentId: student.enrollmentId,
@@ -138,7 +189,7 @@ export function AcademicEntryPanel({
       setBusy(false);
     }
   }
-  const attendanceValues = classGroup.students
+  const attendanceValues = attendanceStudents
     .map((student) => absenceUnits[student.enrollmentId])
     .filter((value): value is string => value !== undefined);
   const attendanceInvalid =
@@ -168,101 +219,174 @@ export function AcademicEntryPanel({
   return (
     <Stack spacing={1.5} sx={{ mt: 1.5, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
       <Typography variant="subtitle2">Lançamentos acadêmicos</Typography>
-      <TextField
-        select
-        size="small"
-        label="Aluno"
-        value={studentId}
-        onChange={(e) => {
-          setStudentId(e.target.value);
-        }}
-      >
-        {classGroup.students.map((s) => (
-          <MenuItem key={s.id} value={s.enrollmentId}>
-            {s.name}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        size="small"
-        type="date"
-        label="Data da avaliação"
-        value={gradeDate}
-        onChange={(e) => {
-          setGradeDraft({ ...displayedGrade, sourceKey: gradeSourceKey, date: e.target.value });
-        }}
-        slotProps={{ inputLabel: { shrink: true } }}
-      />
-      <TextField
-        select
-        size="small"
-        label="Componente"
-        value={component}
-        onChange={(e) => {
-          setComponent(e.target.value as 'STAGE_1' | 'STAGE_2' | 'STAGE_3');
-        }}
-      >
-        {[
-          ['STAGE_1', 'Etapa 1'],
-          ['STAGE_2', 'Etapa 2'],
-          ['STAGE_3', 'Etapa 3'],
-        ].map(([v, l]) => (
-          <MenuItem key={v} value={v}>
-            {l}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        size="small"
-        type="number"
-        label={`Nota (0 a ${String(maximum)})`}
-        value={score}
-        onChange={(e) => {
-          setGradeDraft({ ...displayedGrade, sourceKey: gradeSourceKey, score: e.target.value });
-        }}
-        slotProps={{ htmlInput: { min: 0, max: maximum, step: 0.01 } }}
-        helperText="Use até duas casas decimais."
-      />
-      <FormControlLabel
-        control={
-          <Switch
-            checked={publish}
+      {pendingComponents.length === 0 ? (
+        <Alert severity="success">
+          As três etapas desta disciplina já foram publicadas para este aluno. Não há nota pendente
+          para lançar.
+        </Alert>
+      ) : (
+        <Stack spacing={1.5}>
+          <Typography variant="subtitle2">Nota pendente</Typography>
+          <TextField
+            size="small"
+            type="date"
+            label="Data da avaliação"
+            value={gradeDate}
             onChange={(e) => {
-              setGradeDraft({
-                ...displayedGrade,
-                sourceKey: gradeSourceKey,
-                publish: e.target.checked,
-              });
+              setGradeDraft({ ...displayedGrade, sourceKey: gradeSourceKey, date: e.target.value });
             }}
+            slotProps={{ inputLabel: { shrink: true } }}
           />
-        }
-        label="Publicar nota agora"
-      />
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-        <Button
-          ref={gradeButtonRef}
-          disabled={
-            busy ||
-            !studentId ||
-            !gradeDate ||
-            score === '' ||
-            Number(score) < 0 ||
-            Number(score) > maximum
-          }
-          variant="contained"
-          onClick={() => {
-            setPendingAction('grade');
-          }}
-        >
-          {publish ? 'Publicar nota' : 'Salvar rascunho'}
-        </Button>
-      </Stack>
+          <TextField
+            select
+            size="small"
+            label="Etapa pendente"
+            value={activeComponent}
+            onChange={(e) => {
+              setComponent(e.target.value as 'STAGE_1' | 'STAGE_2' | 'STAGE_3');
+            }}
+          >
+            {pendingComponents.map((value) => (
+              <MenuItem key={value} value={value}>
+                {value === 'STAGE_1' ? 'Etapa 1' : value === 'STAGE_2' ? 'Etapa 2' : 'Etapa 3'}
+                {subject.grades.some(
+                  (item) =>
+                    item.enrollmentId === studentId &&
+                    item.component === value &&
+                    item.status === 'DRAFT',
+                )
+                  ? ' — rascunho'
+                  : ''}
+              </MenuItem>
+            ))}
+          </TextField>
+          {currentGrade && !currentGrade.breakdown && (
+            <Alert severity="info">
+              A nota anterior foi lançada somente como total. Informe cada parte para salvar o
+              detalhamento.
+            </Alert>
+          )}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+            <TextField
+              fullWidth
+              size="small"
+              type="number"
+              label={`Atividade em sala (0 a ${String(breakdownMaximum.classroomActivity)})`}
+              value={classroomActivity}
+              onChange={(e) => {
+                setGradeDraft({
+                  ...displayedGrade,
+                  sourceKey: gradeSourceKey,
+                  classroomActivity: e.target.value,
+                });
+              }}
+              slotProps={{
+                htmlInput: { min: 0, max: breakdownMaximum.classroomActivity, step: 0.01 },
+              }}
+            />
+            <TextField
+              fullWidth
+              size="small"
+              type="number"
+              label={`Prova (0 a ${String(breakdownMaximum.exam)})`}
+              value={exam}
+              onChange={(e) => {
+                setGradeDraft({
+                  ...displayedGrade,
+                  sourceKey: gradeSourceKey,
+                  exam: e.target.value,
+                });
+              }}
+              slotProps={{ htmlInput: { min: 0, max: breakdownMaximum.exam, step: 0.01 } }}
+            />
+            {breakdownMaximum.interdisciplinary !== null && (
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label={`Interdisciplinar (0 a ${String(breakdownMaximum.interdisciplinary)})`}
+                value={interdisciplinary}
+                onChange={(e) => {
+                  setGradeDraft({
+                    ...displayedGrade,
+                    sourceKey: gradeSourceKey,
+                    interdisciplinary: e.target.value,
+                  });
+                }}
+                slotProps={{
+                  htmlInput: { min: 0, max: breakdownMaximum.interdisciplinary, step: 0.01 },
+                }}
+              />
+            )}
+          </Stack>
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            Total da etapa: {score === null ? '—' : String(score)}/{String(maximum)} pontos
+          </Typography>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={publish}
+                onChange={(e) => {
+                  setGradeDraft({
+                    ...displayedGrade,
+                    sourceKey: gradeSourceKey,
+                    publish: e.target.checked,
+                  });
+                }}
+              />
+            }
+            label="Publicar nota agora"
+          />
+          <Button
+            ref={gradeButtonRef}
+            disabled={
+              busy ||
+              !gradeDate ||
+              !breakdownComplete ||
+              Number(classroomActivity) < 0 ||
+              Number(classroomActivity) > breakdownMaximum.classroomActivity ||
+              Number(exam) < 0 ||
+              Number(exam) > breakdownMaximum.exam ||
+              (breakdownMaximum.interdisciplinary !== null &&
+                (Number(interdisciplinary) < 0 ||
+                  Number(interdisciplinary) > breakdownMaximum.interdisciplinary)) ||
+              score === null ||
+              score > maximum
+            }
+            variant="contained"
+            onClick={() => {
+              setPendingAction('grade');
+            }}
+            sx={{ alignSelf: { sm: 'flex-start' } }}
+          >
+            {publish ? 'Publicar nota' : 'Salvar rascunho'}
+          </Button>
+        </Stack>
+      )}
       <Stack spacing={1.5} sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
         <Typography variant="subtitle2">Registrar faltas</Typography>
         <Typography variant="body2" color="text.secondary">
-          Preencha um aluno para lançamento individual ou vários para um lote atômico. Deixe os
-          demais em branco.
+          O lançamento individual usa o aluno escolhido. Use o lote somente quando precisar
+          registrar o mesmo encontro para vários alunos.
         </Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+          <Button
+            variant={attendanceMode === 'individual' ? 'contained' : 'outlined'}
+            onClick={() => {
+              setAttendanceMode('individual');
+            }}
+          >
+            Lançamento individual
+          </Button>
+          <Button
+            variant={attendanceMode === 'batch' ? 'contained' : 'outlined'}
+            onClick={() => {
+              setAttendanceMode('batch');
+            }}
+          >
+            Lançamento em lote
+          </Button>
+        </Stack>
         <TextField
           size="small"
           type="date"
@@ -283,7 +407,7 @@ export function AcademicEntryPanel({
           }}
           slotProps={{ htmlInput: { min: 1, step: 1 } }}
         />
-        {classGroup.students.map((student) => (
+        {attendanceStudents.map((student) => (
           <TextField
             key={student.enrollmentId}
             size="small"

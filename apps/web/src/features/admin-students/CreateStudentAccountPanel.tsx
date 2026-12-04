@@ -49,7 +49,7 @@ export function CreateStudentAccountPanel({
     <Box component="form" onSubmit={(event) => void submit(event)} aria-busy={createBusy}>
       <ContentSection
         title="Criar conta de aluno"
-        description="Cadastre a conta e o vínculo acadêmico inicial usando opções ativas do catálogo."
+        description="Cadastre a conta e selecione o curso e o período inicial do aluno."
       >
         <Stack spacing={3}>
           {feedback && <Alert severity={feedback.severity}>{feedback.message}</Alert>}
@@ -110,7 +110,7 @@ export function CreateStudentAccountPanel({
               Vínculo acadêmico
             </Typography>
             <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
-              Curso e período são selecionados de forma independente conforme o catálogo aprovado.
+              Selecione o curso e o período que correspondem ao vínculo inicial do aluno.
             </Typography>
           </Box>
           <Box

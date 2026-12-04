@@ -36,8 +36,9 @@ const classGroup: ProfessorClassesResponse[number] = {
           enrollmentId: '77777777-7777-4777-8777-777777777777',
           component: 'STAGE_1',
           score: 20,
+          breakdown: { classroomActivity: 4, exam: 12, interdisciplinary: 4 },
           examDate: '2026-11-29',
-          status: 'PUBLISHED',
+          status: 'DRAFT',
           version: 3,
         },
       ],
@@ -83,10 +84,22 @@ describe('concorrência dos lançamentos acadêmicos', () => {
     const subject = classGroup.subjects[0];
     if (!subject) throw new Error('Fixture acadêmico sem disciplina.');
 
-    render(<AcademicEntryPanel classGroup={classGroup} subject={subject} onRefresh={onRefresh} />);
+    render(
+      <AcademicEntryPanel
+        classGroup={classGroup}
+        subject={subject}
+        studentId="77777777-7777-4777-8777-777777777777"
+        onRefresh={onRefresh}
+      />,
+    );
 
-    expect(await screen.findByRole('spinbutton', { name: 'Nota (0 a 25)' })).toHaveValue(20);
+    expect(
+      await screen.findByRole('spinbutton', { name: 'Atividade em sala (0 a 5)' }),
+    ).toHaveValue(4);
+    expect(screen.getByRole('spinbutton', { name: 'Prova (0 a 15)' })).toHaveValue(12);
+    expect(screen.getByRole('spinbutton', { name: 'Interdisciplinar (0 a 5)' })).toHaveValue(4);
     expect(screen.getByLabelText('Data da avaliação')).toHaveValue('2026-11-29');
+    await user.click(screen.getByRole('switch', { name: 'Publicar nota agora' }));
     await user.click(screen.getByRole('button', { name: 'Publicar nota' }));
     await user.click(screen.getByRole('button', { name: 'Confirmar' }));
 
@@ -103,6 +116,7 @@ describe('concorrência dos lançamentos acadêmicos', () => {
         enrollmentId: '77777777-7777-4777-8777-777777777777',
         component: 'STAGE_1',
         score: 20,
+        breakdown: { classroomActivity: 4, exam: 12, interdisciplinary: 4 },
         examDate: '2026-11-29',
         publish: true,
         expectedVersion: 3,
@@ -116,6 +130,94 @@ describe('concorrência dos lançamentos acadêmicos', () => {
       expect(screen.getByRole('button', { name: 'Publicar nota' })).toHaveFocus();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('oculta o formulário de nota quando todas as etapas já estão publicadas', () => {
+    const subject = classGroup.subjects[0];
+    if (!subject) throw new Error('Fixture acadêmico sem disciplina.');
+    const baseGrade = subject.grades[0];
+    if (!baseGrade) throw new Error('Fixture acadêmico sem nota base.');
+    const completeSubject = {
+      ...subject,
+      grades: [
+        ...subject.grades.map((grade) => ({ ...grade, status: 'PUBLISHED' as const })),
+        {
+          ...baseGrade,
+          component: 'STAGE_2' as const,
+          score: 24,
+          status: 'PUBLISHED' as const,
+        },
+        {
+          ...baseGrade,
+          component: 'STAGE_3' as const,
+          score: 30,
+          status: 'PUBLISHED' as const,
+        },
+      ],
+    };
+
+    render(
+      <AcademicEntryPanel
+        classGroup={classGroup}
+        subject={completeSubject}
+        studentId="77777777-7777-4777-8777-777777777777"
+        onRefresh={() => Promise.resolve()}
+      />,
+    );
+
+    expect(screen.getByText(/não há nota pendente para lançar/i)).toBeVisible();
+    expect(screen.queryByLabelText('Data da avaliação')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publicar nota' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Registrar faltas' })).toBeDisabled();
+  });
+
+  it('resume duas disciplinas e abre a oferta escolhida sem confundi-las com duas turmas', async () => {
+    const baseSubject = classGroup.subjects[0];
+    if (!baseSubject) throw new Error('Fixture acadêmico sem disciplina.');
+    const baseGrade = baseSubject.grades[0];
+    if (!baseGrade) throw new Error('Fixture acadêmico sem nota base.');
+    const completeGrades = (['STAGE_1', 'STAGE_2', 'STAGE_3'] as const).map((component, index) => ({
+      ...baseGrade,
+      component,
+      score: [20, 24, 30][index] ?? 0,
+      status: 'PUBLISHED' as const,
+    }));
+    const professorClass = {
+      ...classGroup,
+      name: 'Turma sintética — estados acadêmicos',
+      subjects: [
+        { ...baseSubject, code: 'MAT-DIS', name: 'Matemática Discreta', grades: completeGrades },
+        {
+          ...baseSubject,
+          id: '99999999-9999-4999-8999-999999999999',
+          offeringId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+          code: 'ECO',
+          name: 'Economia',
+          grades: [],
+        },
+      ],
+    };
+    const onOpenOffering = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <ProfessorClassesPanel
+        classes={[professorClass]}
+        loading={false}
+        error={undefined}
+        onRefresh={() => Promise.resolve()}
+        role="PROFESSOR"
+        onOpenOffering={onOpenOffering}
+      />,
+    );
+
+    expect(screen.getByText(/2 disciplinas em 1 turma/i)).toBeVisible();
+    expect(screen.getByText('Matemática Discreta (MAT-DIS)')).toBeVisible();
+    expect(screen.getByText('Economia (ECO)')).toBeVisible();
+    expect(screen.getByText('Notas completas')).toBeVisible();
+    expect(screen.getByText('1 aluno com nota pendente')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir Economia' }));
+    expect(onOpenOffering).toHaveBeenCalledWith('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
   });
 
   it('renderiza um único formulário interdisciplinar por turma e usa a rota canônica', async () => {

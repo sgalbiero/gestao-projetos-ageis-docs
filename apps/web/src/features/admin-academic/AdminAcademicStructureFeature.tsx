@@ -166,11 +166,11 @@ export function AdminAcademicStructureFeature() {
       <PageHeader
         eyebrow="Administração"
         title="Estrutura acadêmica"
-        description="Consulte as turmas persistidas e seus vínculos estruturais. O nome da turma pode ser atualizado com controle de versão."
+        description="Consulte turmas, disciplinas, horários e docentes em um só lugar."
       />
       <ContentSection
         title="Turmas"
-        description="Instituição, curso, períodos e contagens são obtidos diretamente da base fictícia."
+        description="Busque pelo código ou nome para encontrar rapidamente uma turma."
       >
         <Stack spacing={2.5}>
           <Stack
@@ -343,7 +343,7 @@ export function AdminAcademicStructureFeature() {
         <Stack ref={detailRegion} role="region" aria-label="Detalhe da turma" tabIndex={-1}>
           <ContentSection
             title="Detalhe da turma"
-            description="Disciplinas, ofertas, horários e vínculos docentes persistidos. Somente o nome da turma pode ser alterado."
+            description="Confira disciplinas, horários e docentes. Nesta tela, somente o nome da turma pode ser alterado."
             action={
               <Button
                 onClick={() => {

@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import type { Identity } from '@gestao/shared';
 
 import type { Page } from '../../app/AppShell.js';
@@ -21,25 +21,17 @@ const modules: Record<Identity['role'], { page: Page; title: string; description
   STUDENT: [
     { page: 'subjects', title: 'Matérias', description: 'Disciplinas, horários e docentes.' },
     {
-      page: 'student-results',
-      title: 'Notas',
-      description: 'Pendências, parciais e resultado final.',
-    },
-    {
-      page: 'student-attendance',
-      title: 'Faltas',
-      description: 'Resumo e histórico por disciplina.',
-    },
-    {
       page: 'student-billing',
       title: 'Mensalidades',
       description: 'Cobranças próprias e bolsas aplicadas.',
     },
   ],
   PROFESSOR: [
-    { page: 'classes', title: 'Minhas turmas', description: 'Turmas, disciplinas e alunos.' },
-    { page: 'professor-grades', title: 'Notas', description: 'Rascunho, revisão e publicação.' },
-    { page: 'professor-attendance', title: 'Faltas', description: 'Chamada, lote e correções.' },
+    {
+      page: 'classes',
+      title: 'Minhas turmas',
+      description: 'Disciplinas, alunos, notas e faltas no mesmo contexto.',
+    },
   ],
   COORDINATOR: [
     {
@@ -67,8 +59,8 @@ export function RoleModulesOverview({
   return (
     <Stack spacing={3}>
       <ContentSection
-        title="Módulos disponíveis"
-        description="Entre em uma área integrada e coberta pelos testes do sistema."
+        title="Ações principais"
+        description="Escolha a área em que deseja trabalhar agora."
         accent
       >
         <Box
@@ -81,10 +73,7 @@ export function RoleModulesOverview({
           {modules[role].map((module) => (
             <Paper key={module.page} variant="outlined" sx={{ p: 2.5 }}>
               <Stack spacing={1.5} sx={{ height: '100%' }}>
-                <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}>
-                  <Typography variant="h3">{module.title}</Typography>
-                  <Chip size="small" label="Navegável" color="primary" variant="outlined" />
-                </Stack>
+                <Typography variant="h3">{module.title}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
                   {module.description}
                 </Typography>
@@ -94,7 +83,7 @@ export function RoleModulesOverview({
                     onNavigate(module.page);
                   }}
                 >
-                  Explorar módulo: {module.title}
+                  Abrir {module.title}
                 </Button>
               </Stack>
             </Paper>

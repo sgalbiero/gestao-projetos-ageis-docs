@@ -11,14 +11,12 @@ import { useAccessSession } from '../features/access/use-access-session.js';
 import { AdminStudentAccountsFeature } from '../features/admin-students/AdminStudentAccountsFeature.js';
 import { AdminAcademicStructureFeature } from '../features/admin-academic/AdminAcademicStructureFeature.js';
 import { ProfessorClassesFeature } from '../features/professor-classes/ProfessorClassesFeature.js';
-import { ProfessorClassesShortcut } from '../features/professor-classes/ProfessorClassesShortcut.js';
 import {
   AdminScholarshipsFeature,
   FinanceChargesFeature,
   StudentChargesFeature,
 } from '../features/finance/FinancialFeatures.js';
 import { StudentSubjectsFeature } from '../features/student-subjects/StudentSubjectsFeature.js';
-import { StudentSubjectsShortcut } from '../features/student-subjects/StudentSubjectsShortcut.js';
 import { SubjectDetailPage } from '../features/student-subjects/SubjectDetailPage.js';
 import { AboutPage } from './AboutPage.js';
 import { AppShell, type Page } from './AppShell.js';
@@ -31,24 +29,29 @@ export function App() {
     ? `${session.identity.id}:${session.identity.role}`
     : undefined;
   const previousIdentityContext = useRef(identityContext);
-  const studentSubjectListVisible =
-    page === 'subjects' ||
-    ((page === 'student-results' || page === 'student-attendance') && !selectedSubject);
-  const realProfessorAcademicPage = [
-    'classes',
-    'professor-grades',
-    'professor-attendance',
-  ].includes(page);
+  const studentSubjectListVisible = page === 'subjects';
+  const realProfessorAcademicPage = page === 'classes';
 
   useEffect(() => {
     if (previousIdentityContext.current === identityContext) return;
+    const previousIdentityId = previousIdentityContext.current?.split(':')[0];
     previousIdentityContext.current = identityContext;
     setSelectedSubject(undefined);
+    if (session.identity && previousIdentityId === session.identity.id) {
+      setPage(
+        session.identity.role === 'COORDINATOR'
+          ? 'coordinator-interdisciplinary'
+          : session.identity.role === 'PROFESSOR'
+            ? 'classes'
+            : 'access',
+      );
+      return;
+    }
     setPage('access');
-  }, [identityContext]);
+  }, [identityContext, session.identity]);
 
   function navigate(nextPage: Page) {
-    if (['subjects', 'student-results', 'student-attendance'].includes(nextPage)) {
+    if (nextPage === 'subjects') {
       setSelectedSubject(undefined);
     }
     setPage(nextPage);
@@ -86,77 +89,25 @@ export function App() {
           )}
           {!session.identity.mustChangePassword && session.identity.role === 'ADMIN' && (
             <>
-              <AdminStudentAccountsFeature
-                visible={page === 'access' || page === 'admin-accounts'}
-              />
+              <AdminStudentAccountsFeature visible={page === 'admin-accounts'} />
               <AdminScholarshipsFeature visible={page === 'admin-scholarships'} />
               {page === 'admin-academic' && <AdminAcademicStructureFeature />}
             </>
           )}
           {!session.identity.mustChangePassword && session.identity.role === 'STUDENT' && (
             <>
-              {page === 'access' && (
-                <StudentSubjectsShortcut
-                  onOpen={() => {
-                    navigate('subjects');
-                  }}
-                />
-              )}
               <StudentSubjectsFeature
                 visible={studentSubjectListVisible}
                 onOpenSubject={(subject) => {
-                  const subjectPage =
-                    page === 'student-results'
-                      ? 'student-results'
-                      : page === 'student-attendance'
-                        ? 'student-attendance'
-                        : 'subject-detail';
                   setSelectedSubject(subject);
-                  setPage(subjectPage);
+                  setPage('subject-detail');
                 }}
               />
               {page === 'subject-detail' && selectedSubject && (
                 <SubjectDetailPage
                   subject={selectedSubject}
-                  view="overview"
                   onBack={() => {
                     navigate('subjects');
-                  }}
-                  onOpenGrades={() => {
-                    setPage('student-results');
-                  }}
-                  onOpenAttendance={() => {
-                    setPage('student-attendance');
-                  }}
-                />
-              )}
-              {page === 'student-results' && selectedSubject && (
-                <SubjectDetailPage
-                  subject={selectedSubject}
-                  view="grades"
-                  onBack={() => {
-                    setPage('subject-detail');
-                  }}
-                  onOpenGrades={() => {
-                    setPage('student-results');
-                  }}
-                  onOpenAttendance={() => {
-                    setPage('student-attendance');
-                  }}
-                />
-              )}
-              {page === 'student-attendance' && selectedSubject && (
-                <SubjectDetailPage
-                  subject={selectedSubject}
-                  view="attendance"
-                  onBack={() => {
-                    setPage('subject-detail');
-                  }}
-                  onOpenGrades={() => {
-                    setPage('student-results');
-                  }}
-                  onOpenAttendance={() => {
-                    setPage('student-attendance');
                   }}
                 />
               )}
@@ -166,18 +117,6 @@ export function App() {
           {!session.identity.mustChangePassword &&
             ['PROFESSOR', 'COORDINATOR'].includes(session.identity.role) && (
               <>
-                {page === 'access' && (
-                  <ProfessorClassesShortcut
-                    role={session.identity.role as 'PROFESSOR' | 'COORDINATOR'}
-                    onOpen={() => {
-                      setPage(
-                        session.identity?.role === 'COORDINATOR'
-                          ? 'coordinator-interdisciplinary'
-                          : 'classes',
-                      );
-                    }}
-                  />
-                )}
                 <ProfessorClassesFeature
                   visible={
                     realProfessorAcademicPage ||

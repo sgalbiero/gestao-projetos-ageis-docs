@@ -203,6 +203,9 @@ describe('navegação inicial', () => {
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(await screen.findByRole('heading', { name: 'Olá, Administrador' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Ações principais' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Criar conta de aluno' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     expect(screen.getByRole('heading', { name: 'Criar conta de aluno' })).toBeVisible();
     expect(await screen.findByRole('combobox', { name: 'Curso' })).toBeEnabled();
     expect(fetchMock).toHaveBeenCalledTimes(4);
@@ -229,7 +232,8 @@ describe('navegação inicial', () => {
             csrfToken: 'd'.repeat(43),
           }),
         ),
-      );
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify([])));
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -237,15 +241,26 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'felipe@example.com');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(
+      await screen.findByText(/para acessar a Prova F, selecione “Coordenador de curso”/i),
+    ).toBeVisible();
     await user.click(await screen.findByRole('combobox', { name: 'Perfil ativo' }));
     await user.click(screen.getByRole('option', { name: 'Coordenador de curso' }));
 
     expect(await screen.findByRole('button', { name: 'Prova F interdisciplinar' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Prova F interdisciplinar', level: 1 }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Prova F interdisciplinar' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     expect(screen.queryByRole('button', { name: 'Curso e turmas' })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Acompanhamento de notas' }),
     ).not.toBeInTheDocument();
     expect(fetchMock.mock.calls[2]?.[0]).toBe('/api/v1/session/role');
+    expect(fetchMock.mock.calls[3]?.[0]).toBe('/api/v1/professors/me/classes');
   });
 
   it('busca, filtra e pagina a listagem persistente de contas', async () => {
@@ -276,6 +291,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     expect(await screen.findByRole('table', { name: 'Contas administrativas' })).toBeVisible();
 
     await user.type(screen.getByRole('textbox', { name: 'Buscar nome ou login' }), 'aluna');
@@ -410,6 +426,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     await screen.findByRole('heading', { name: 'Criar conta de aluno' });
 
     await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Aluna Fictícia');
@@ -427,6 +444,7 @@ describe('navegação inicial', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sobre' }));
     await user.click(screen.getByRole('button', { name: 'Administração' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Aluna Fictícia');
     await user.type(
       screen.getByRole('textbox', { name: 'Login fictício' }),
@@ -491,6 +509,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     expect(await screen.findByText('Nenhuma conta encontrada')).toBeVisible();
     expect(screen.queryByText('Aluno QA 01')).not.toBeInTheDocument();
     expect(
@@ -603,6 +622,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Aluna Fictícia');
     await user.type(
       screen.getByRole('textbox', { name: 'Login fictício' }),
@@ -669,6 +689,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     await screen.findByRole('heading', { name: 'Criar conta de aluno' });
 
     await user.type(screen.getByRole('textbox', { name: 'Nome' }), 'Aluna Fictícia');
@@ -715,6 +736,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
 
     expect(
       await screen.findByText('Não há curso e período ativos disponíveis para o cadastro.'),
@@ -749,6 +771,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
 
     expect(await screen.findByText('Não foi possível carregar cursos e períodos.')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
@@ -803,6 +826,7 @@ describe('navegação inicial', () => {
 
     expect(await screen.findByText('Senha atualizada.')).toBeVisible();
     expect(screen.queryByRole('heading', { name: 'Troca obrigatória de senha' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Abrir Contas de alunos' }));
     expect(await screen.findByRole('heading', { name: 'Criar conta de aluno' })).toBeVisible();
   });
 
@@ -836,8 +860,8 @@ describe('navegação inicial', () => {
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByRole('button', { name: 'Matérias' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Suas matérias' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Acessar matérias' }));
+    expect(screen.getByRole('heading', { name: 'Ações principais' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir Matérias' }));
     expect(screen.getByRole('button', { name: 'Matérias' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -866,6 +890,7 @@ describe('navegação inicial', () => {
           maximum: 25,
           status: 'PUBLISHED',
           score: 20,
+          breakdown: { classroomActivity: 4, exam: 12, interdisciplinary: 4 },
           publishedAt: '2026-11-29T12:00:00.000Z',
         },
         {
@@ -873,6 +898,7 @@ describe('navegação inicial', () => {
           maximum: 30,
           status: 'PUBLISHED',
           score: 0,
+          breakdown: { classroomActivity: 0, exam: 0, interdisciplinary: 0 },
           publishedAt: '2026-11-29T12:00:00.000Z',
         },
         {
@@ -893,7 +919,6 @@ describe('navegação inicial', () => {
       total: { status: 'PARTIAL', score: 20, maximum: 100, minimum: 60 },
       attendance: { totalAbsences: 2, entries: [] },
     };
-    let academicRecordRequest = 0;
     const academicRecordWithSeveralAbsences = {
       ...academicRecord,
       attendance: {
@@ -959,16 +984,7 @@ describe('navegação inicial', () => {
           ]),
         ),
       )
-      .mockImplementation(() => {
-        academicRecordRequest += 1;
-        return Promise.resolve(
-          new Response(
-            JSON.stringify(
-              academicRecordRequest === 4 ? academicRecordWithSeveralAbsences : academicRecord,
-            ),
-          ),
-        );
-      });
+      .mockResolvedValue(new Response(JSON.stringify(academicRecordWithSeveralAbsences)));
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     render(<App />);
@@ -976,7 +992,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'aluna@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    await user.click(await screen.findByRole('button', { name: 'Acessar matérias' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir Matérias' }));
 
     expect(await screen.findByText('1 matéria')).toBeVisible();
     expect(
@@ -1001,72 +1017,54 @@ describe('navegação inicial', () => {
     expect(within(gradeList).getByRole('heading', { name: 'Etapa 2' })).toBeVisible();
     expect(within(gradeList).getByRole('heading', { name: 'Prova F' })).toBeVisible();
     expect(within(gradeList).getByRole('heading', { name: 'Etapa 3' })).toBeVisible();
-    const stageOneComposition = screen.getByLabelText('Composição máxima de Etapa 1');
+    const stageOneToggle = within(gradeList).getByRole('button', { name: /Etapa 1/ });
+    expect(screen.getByLabelText('Pontos por atividade de Etapa 1')).not.toBeVisible();
+    await user.click(stageOneToggle);
+    const stageOneComposition = screen.getByLabelText('Pontos por atividade de Etapa 1');
     expect(within(stageOneComposition).getByText('Atividade em sala')).toBeVisible();
-    expect(within(stageOneComposition).getByText('até 15 pts')).toBeVisible();
+    expect(within(stageOneComposition).getAllByText('4/5 pts')).toHaveLength(2);
+    expect(within(stageOneComposition).getByText('12/15 pts')).toBeVisible();
     expect(within(stageOneComposition).getByText('Interdisciplinar')).toBeVisible();
-    const stageTwoComposition = screen.getByLabelText('Composição máxima de Etapa 2');
-    expect(within(stageTwoComposition).getByText('até 10 pts')).toBeVisible();
+    expect(screen.getByLabelText('Etapa 1: 20 de 25')).toBeVisible();
+    expect(screen.getByText('80% da etapa')).toBeVisible();
+    await user.click(within(gradeList).getByRole('button', { name: /Etapa 2/ }));
+    const stageTwoComposition = screen.getByLabelText('Pontos por atividade de Etapa 2');
+    expect(within(stageTwoComposition).getByText('0/10 pts')).toBeVisible();
+    await user.click(within(gradeList).getByRole('button', { name: /Prova F/ }));
     const finalExamComposition = screen.getByLabelText('Composição máxima de Prova F');
     expect(within(finalExamComposition).getByText('Prova F interdisciplinar')).toBeVisible();
     expect(screen.getByText('Nota única aplicada a todas as matérias do período.')).toBeVisible();
-    const publishedZeroCard = screen
-      .getByRole('heading', { name: 'Etapa 2' })
-      .closest('.MuiPaper-root');
+    const publishedZeroCard = within(gradeList)
+      .getByRole('button', { name: /Etapa 2/ })
+      .closest('li');
     expect(publishedZeroCard).not.toBeNull();
     expect(within(publishedZeroCard as HTMLElement).getByText('Publicada')).toBeVisible();
     expect(within(publishedZeroCard as HTMLElement).getByText('0')).toBeVisible();
-    const pendingCard = screen.getByRole('heading', { name: 'Etapa 3' }).closest('.MuiPaper-root');
+    const pendingCard = within(gradeList)
+      .getByRole('button', { name: /Etapa 3/ })
+      .closest('li');
     expect(pendingCard).not.toBeNull();
     expect(within(pendingCard as HTMLElement).getByText('Pendente')).toBeVisible();
-    expect(within(pendingCard as HTMLElement).getByText('—')).toBeVisible();
-    expect(screen.getByRole('button', { name: /Total de faltas: 2/ })).toBeVisible();
-    const gradesSummary = screen.getByRole('button', { name: /Total geral: 20\/100/ });
-    await user.click(gradesSummary);
+    expect(within(pendingCard as HTMLElement).getByText('—/35')).toBeVisible();
+    const attendanceSummary = screen.getByRole('button', { name: /Total de faltas: 2/ });
+    expect(screen.queryByRole('button', { name: /Total geral: 20\/100/ })).not.toBeInTheDocument();
+    expect(screen.getByText('20/100')).toBeVisible();
+    await user.click(attendanceSummary);
     expect(
-      await screen.findByRole('heading', { name: 'Notas de Gestão de Projetos', level: 1 }),
+      await screen.findByRole('dialog', { name: 'Faltas em Gestão de Projetos' }),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Notas e resultados' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(screen.getByText('20/11/2026')).toBeVisible();
+    expect(screen.getByText('27/11/2026')).toBeVisible();
+    expect(screen.getAllByText('1 de 2 horário ausente')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Fechar' }));
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole('main'));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(attendanceSummary).toHaveFocus();
     });
-    await user.click(screen.getByRole('button', { name: '← Voltar para a matéria' }));
     expect(screen.getByRole('button', { name: 'Matérias' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    const attendanceSummary = await screen.findByRole('button', { name: /Total de faltas: 2/ });
-    await user.click(attendanceSummary);
-    expect(
-      await screen.findByRole('heading', { name: 'Faltas em Gestão de Projetos', level: 1 }),
-    ).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Histórico de faltas' })).toBeVisible();
-    expect(screen.getByText('20/11/2026')).toBeVisible();
-    expect(screen.getByText('27/11/2026')).toBeVisible();
-    expect(screen.getAllByText('1 de 2 horário ausente')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Faltas e frequência' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-
-    await user.click(screen.getByRole('button', { name: 'Notas e resultados' }));
-    expect(await screen.findByRole('heading', { name: 'Suas matérias', level: 1 })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Abrir Gestão de Projetos' }));
-    expect(
-      await screen.findByRole('heading', { name: 'Notas de Gestão de Projetos', level: 1 }),
-    ).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Faltas e frequência' }));
-    expect(await screen.findByRole('heading', { name: 'Suas matérias', level: 1 })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Abrir Gestão de Projetos' }));
-    expect(
-      await screen.findByRole('heading', { name: 'Faltas em Gestão de Projetos', level: 1 }),
-    ).toBeVisible();
-    expect(screen.getByText('Nenhuma falta registrada.')).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(9);
   });
 
   it('mostra ao professor suas disciplinas, horários e alunos vinculados', async () => {
@@ -1177,14 +1175,28 @@ describe('navegação inicial', () => {
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('heading', { name: 'Turmas e lançamentos' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Abrir minhas turmas' }));
+    expect(await screen.findByRole('heading', { name: 'Ações principais' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir Minhas turmas' }));
     expect(await screen.findByRole('heading', { name: 'Minhas turmas' })).toBeVisible();
     expect(screen.getByText('Gestão de Projetos (GP)')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: /Gestão de Projetos/ }));
+    expect(
+      screen.getByText(
+        '1 disciplina em 1 turma. Abra uma disciplina para escolher o aluno e lançar somente o que estiver disponível.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByText('1 aluno com nota pendente')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Abrir Gestão de Projetos' }));
+    expect(await screen.findByRole('heading', { name: 'Gestão de Projetos (GP)' })).toBeVisible();
     expect(screen.getByText('Quinta-feira — 18:50 às 20:15 (85 min)')).toBeVisible();
-    expect(screen.getAllByText('João Augusto').length).toBeGreaterThan(0);
-    expect(screen.getByRole('spinbutton', { name: 'Nota (0 a 25)' })).toBeVisible();
+    expect(screen.getByText(/selecione um aluno para ver notas pendentes/i)).toBeVisible();
+    expect(
+      screen.queryByRole('spinbutton', { name: 'Atividade em sala (0 a 5)' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Aluno' }));
+    await user.click(screen.getByRole('option', { name: 'João Augusto' }));
+    expect(screen.getByRole('spinbutton', { name: 'Atividade em sala (0 a 5)' })).toBeVisible();
+    expect(screen.getByRole('spinbutton', { name: 'Prova (0 a 15)' })).toBeVisible();
+    expect(screen.getByRole('spinbutton', { name: 'Interdisciplinar (0 a 5)' })).toBeVisible();
     expect(
       screen.getByRole('spinbutton', { name: 'Faltas de João Augusto (0 a 4)' }),
     ).toBeVisible();
@@ -1234,12 +1246,12 @@ describe('navegação inicial', () => {
       }),
     );
 
-    await user.click(screen.getByRole('button', { name: 'Lançamento de notas' }));
-    expect(await screen.findByRole('heading', { name: 'Minhas turmas' })).toBeVisible();
-    expect(screen.queryByText(/os dados desta tela são sintéticos/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Controle de faltas' }));
-    expect(await screen.findByRole('heading', { name: 'Minhas turmas' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Turmas' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('button', { name: 'Lançamento de notas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Controle de faltas' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar faltas' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '← Voltar para turmas' }));
+    expect(await screen.findByRole('heading', { name: 'Minhas turmas' })).toBeVisible();
   });
 
   it('identifica o coordenador corretamente e oculta ações docentes incompatíveis', async () => {
@@ -1270,7 +1282,7 @@ describe('navegação inicial', () => {
 
     expect((await screen.findAllByText('Coordenador de curso')).length).toBeGreaterThan(0);
     expect(screen.queryByText('Financeiro')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Abrir coordenação' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir Prova F interdisciplinar' }));
     expect(await screen.findByText('Nenhuma turma vinculada.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Registrar faltas' })).not.toBeInTheDocument();
   });
@@ -1302,13 +1314,13 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin@piloto.invalid');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await screen.findByRole('combobox', { name: 'Curso' })).toBeEnabled();
+    expect(await screen.findByRole('heading', { name: 'Ações principais' })).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Sobre' }));
     await user.click(screen.getByRole('button', { name: 'Administração' }));
 
-    expect(await screen.findByRole('combobox', { name: 'Curso' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'Explorar módulo: Estrutura acadêmica' }));
+    expect(screen.queryByRole('combobox', { name: 'Curso' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Abrir Estrutura acadêmica' }));
     expect(
       await screen.findByRole('table', { name: 'Turmas da estrutura acadêmica' }),
     ).toBeVisible();
@@ -1316,7 +1328,7 @@ describe('navegação inicial', () => {
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
-  it('direciona notas e faltas do aluno para a consulta acadêmica real', async () => {
+  it('concentra notas e faltas do aluno dentro das matérias', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
@@ -1341,7 +1353,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'aluno.qa@example.test');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Notas' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir Matérias' }));
 
     expect(await screen.findByRole('heading', { name: 'Suas matérias' })).toBeVisible();
     expect(screen.getByText('Nenhuma disciplina vinculada.')).toBeVisible();
@@ -1449,7 +1461,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'financeiro.qa@example.test');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Mensalidades' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir Mensalidades' }));
 
     expect(await screen.findByRole('heading', { name: 'Mensalidades' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Acompanhamento' })).not.toBeInTheDocument();
@@ -1500,6 +1512,36 @@ describe('navegação inicial', () => {
               version: 1,
               paidAt: null,
             },
+            {
+              id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+              enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              studentName: 'Aluno QA',
+              courseCode: 'ES',
+              referenceMonth: '2026-10',
+              dueOn: '2026-10-30',
+              originalAmount: '1000.00',
+              scholarshipPercentage: 25,
+              scholarshipAmount: '250.00',
+              finalAmount: '750.00',
+              status: 'PAID',
+              version: 2,
+              paidAt: '2026-10-28T12:00:00.000Z',
+            },
+            {
+              id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+              enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              studentName: 'Aluno QA',
+              courseCode: 'ES',
+              referenceMonth: '2026-12',
+              dueOn: '2026-12-10',
+              originalAmount: '1000.00',
+              scholarshipPercentage: 0,
+              scholarshipAmount: '0.00',
+              finalAmount: '1000.00',
+              status: 'OVERDUE',
+              version: 1,
+              paidAt: null,
+            },
           ]),
         ),
       );
@@ -1509,10 +1551,83 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'aluno.qa@example.test');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Mensalidades' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir Mensalidades' }));
     expect(await screen.findByText('Isenta por bolsa')).toBeVisible();
-    expect(screen.getByRole('table', { name: 'Cobranças fictícias persistidas' })).toBeVisible();
+    const summary = screen.getByLabelText('Resumo das mensalidades');
+    expect(within(summary).getByText('R$ 1.000,00')).toBeVisible();
+    expect(within(summary).getByText('R$ 1.250,00')).toBeVisible();
+    expect(within(summary).getByText('2 de 3')).toBeVisible();
+    const charges = screen.getByRole('list', { name: 'Mensalidades do aluno' });
+    const chargeItems = within(charges).getAllByRole('listitem');
+    expect(chargeItems).toHaveLength(3);
+    const [firstCharge, secondCharge] = chargeItems;
+    if (!firstCharge || !secondCharge) throw new Error('Cards de mensalidade ausentes');
+    expect(within(firstCharge).getByText('dezembro de 2026')).toBeVisible();
+    expect(within(firstCharge).getByText('Vencida')).toBeVisible();
+    expect(within(firstCharge).getByText('Valor da mensalidade')).toBeVisible();
+    expect(within(firstCharge).queryByText('Bolsa aplicada')).not.toBeInTheDocument();
+    expect(within(firstCharge).queryByText('Valor original')).not.toBeInTheDocument();
+    expect(within(secondCharge).getByText('Bolsa aplicada')).toBeVisible();
+    expect(within(secondCharge).getByText('Valor após a bolsa')).toBeVisible();
+    expect(within(charges).getByText('Vencida')).toBeVisible();
+    expect(within(charges).getByText('Paga')).toBeVisible();
+    expect(within(charges).getAllByText('ES')).toHaveLength(3);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText(/não movimentam valores reais/i)).toBeVisible();
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('oculta referências a bolsa quando o aluno não possui benefício aplicado', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'c'.repeat(43) })))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            identity: {
+              id: '11111111-1111-4111-8111-111111111111',
+              name: 'Aluno sem benefício',
+              role: 'STUDENT',
+              mustChangePassword: false,
+            },
+            csrfToken: 'd'.repeat(43),
+          }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+              enrollmentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              studentName: 'Aluno sem benefício',
+              courseCode: 'ES',
+              referenceMonth: '2026-12',
+              dueOn: '2026-12-10',
+              originalAmount: '1000.00',
+              scholarshipPercentage: 0,
+              scholarshipAmount: '0.00',
+              finalAmount: '1000.00',
+              status: 'PENDING',
+              version: 1,
+              paidAt: null,
+            },
+          ]),
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: 'Login' }), 'sem.bolsa@example.test');
+    await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir Mensalidades' }));
+
+    expect(await screen.findByText('Valor da mensalidade')).toBeVisible();
+    expect(screen.queryByText('Economia com bolsas')).not.toBeInTheDocument();
+    expect(screen.queryByText('Bolsa aplicada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Valor original')).not.toBeInTheDocument();
+    expect(screen.queryByText(/isentas/i)).not.toBeInTheDocument();
   });
 
   it('reserva ao administrador a concessão real de bolsa por curso', async () => {
@@ -1570,7 +1685,7 @@ describe('navegação inicial', () => {
     await user.type(screen.getByRole('textbox', { name: 'Login' }), 'admin.qa@example.test');
     await user.type(screen.getByLabelText(/^Senha/), 'senha-ficticia');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
-    await user.click(await screen.findByRole('button', { name: 'Explorar módulo: Bolsas' }));
+    await user.click(await screen.findByRole('button', { name: 'Abrir Bolsas' }));
     await user.click(await screen.findByRole('combobox', { name: 'Aluno e curso' }));
     await user.click(screen.getByRole('option', { name: 'Aluno QA · ES' }));
     await user.type(screen.getByRole('spinbutton', { name: 'Percentual' }), '50');
